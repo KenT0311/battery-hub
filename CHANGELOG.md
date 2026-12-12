@@ -7,6 +7,8 @@ All notable changes to this project are documented here. Versions follow
 ## [Unreleased]
 
 ### Added
+- Glorious Series One PRO Wireless (258a:2031 and its cable 2018, issue #472), Model O PRO Wireless and Model D PRO Wireless: Glorious CORE reads them the same way as the Model O 2 PRO. Not confirmed on hardware yet.
+- BEITONG BTP-KP70A on its XInput dongle (20bc:5130, issue #458): level and charging, as BEITONG's own iControl app reads them, instead of Windows' coarse Xbox reading. Not confirmed on hardware yet.
 - ASUS ROG Cetra Open Wireless (0b05:1cac, issue #479): both earbuds' levels (the card shows the lower one) and charging, asked the way ASUS's own Gear Link web app asks. Not confirmed on hardware yet.
 - Logitech G522 LIGHTSPEED (046d:0b18, issue #436): level and charging, asked through the receiver the way HeadsetControl, tested on a G522, asks. Not confirmed on hardware yet.
 - ENDORFY Viro Wireless on its other receivers (3738:0072, the black headset, issue #474, and 3738:00f0), which ENDORFY's own Viro Studio installs as the same device as the 00ee already read. Not confirmed on hardware yet.

@@ -79,3 +79,24 @@ test('Logitech G522 046d:0b18: battery feature looked up through the bridge, the
   assert.strictEqual(battery.parse(fill(hx('50 23 0b 00 03 10 00 06 00 05 0a 46 46 01')), 0x0b18, reading), null);
   assert.ok(require('../src/main/hid/unconfirmed').IDS.has('046d:0b18'));
 });
+
+test('Glorious Series One PRO, Model O/D PRO Wireless go to the CORE MouseV2Pro read (#472)', () => {
+  const { detectDriver } = require('../src/main/hid/drivers');
+  const ch = [{ usagePage: 0xffff, usage: 0, interface: 2, path: 'a' }, { usagePage: 0xffa0, usage: 1, interface: 1, path: 'b' }];
+  for (const pid of [0x2031, 0x2018, 0x2027, 0x2015, 0x2029, 0x2017]) {
+    assert.strictEqual(detectDriver({ vendorId: 0x258a, productId: pid, product: 'Glorious', channels: ch })?.id, 'sinowealth', pid.toString(16));
+  }
+  assert.ok(require('../src/main/hid/unconfirmed').IDS.has('258a:2031'));
+});
+
+test('BEITONG BTP-KP70A dongle 20bc:5130: iControl 02 15 base info, the owner\'s 84 % (#458)', () => {
+  const { find } = require('../src/main/hid/drivers/table');
+  const entry = find({ vendorId: 0x20bc, productId: 0x5130, channels: [{ usagePage: 0x00ff, usage: 3 }] });
+  assert.ok(entry && /KP70A/.test(entry.name));
+  const [step] = entry.steps;
+  assert.deepStrictEqual(step.request.slice(0, 3), [0x02, 0x15, 0x00]);
+  assert.deepStrictEqual(step.parse(fill(hx('02 15 54 00 50 01 01 f0 0f 00 00 f2 ab e7'))), { capacity: 84, charging: false });
+  assert.deepStrictEqual(step.parse(fill(hx('02 15 32 00 01'))), { capacity: 50, charging: true });
+  assert.strictEqual(step.parse(fill(hx('02 21 00 12 02 45 58 e7'))), null);
+  assert.ok(require('../src/main/hid/unconfirmed').IDS.has('20bc:5130'));
+});

@@ -1335,6 +1335,21 @@ const DEVICES = [
     }],
   },
   {
+    // BEITONG BTP-KP70A on its XInput dongle 20bc:5130 (issue #458), as BEITONG's own iControl 1.0.6 reads
+    // it (kp70.js, read 2026-12-12): the 0x00FF/0x0003 collection, 64-byte reports, report 2. Its base-info
+    // request is header 0x15 (command 5, sub 1); the answer 02 15 <level> .. <charge state, low nibble,
+    // 1 = charging>. The owner's scan caught one by itself: 02 15 54 00 .. = 84 %, while Windows' coarse
+    // Xbox reading said full. The bytes iControl's native module appends to the request weren't read, so
+    // the dongle's own 02 15 reports are taken too. Not confirmed on hardware.
+    name: 'BEITONG BTP-KP70A', kind: 'controller', vendorId: 0x20bc, productIds: [0x5130],
+    channel: { usagePage: 0x00ff, usage: 0x03 },
+    steps: [{
+      request: pad([0x02, 0x15], 64), timeoutMs: 2000,
+      parse: (f) => (f.length < 5 || f[0] !== 0x02 || f[1] !== 0x15 || f[2] < 1 || f[2] > 100 ? null
+        : { capacity: f[2], charging: (f[4] & 0x0f) === 1 }),
+    }],
+  },
+  {
     // MCHOSE K87 V3 / G87 V3 on the 2.4G receiver 3837:1015 (issue #305), as MCHOSE's own M HUB reads it
     // (CZ SDK QhwSDK.getBattery, command 2308 = 0x0904, filter 0xFF80/0x0001; re-checked 2026-12-01; also
     // Wireless-Device-Battery-Monitor mchose_qhw.rs): 4D 01 03 00 04 09 00 <seq> <xor of bytes 2-7>; the
