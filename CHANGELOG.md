@@ -7,6 +7,9 @@ All notable changes to this project are documented here. Versions follow
 ## [Unreleased]
 
 ### Added
+- ASUS ROG Cetra Open Wireless (0b05:1cac, issue #479): both earbuds' levels (the card shows the lower one) and charging, asked the way ASUS's own Gear Link web app asks. Not confirmed on hardware yet.
+- Logitech G522 LIGHTSPEED (046d:0b18, issue #436): level and charging, asked through the receiver the way HeadsetControl, tested on a G522, asks. Not confirmed on hardware yet.
+- ENDORFY Viro Wireless on its other receivers (3738:0072, the black headset, issue #474, and 3738:00f0), which ENDORFY's own Viro Studio installs as the same device as the 00ee already read. Not confirmed on hardware yet.
 - Rapoo VT9 PRO 4K (the first version) on its receiver (24ae:1205, issue #466): level, from the message the mouse sends by itself, read the way Rapoo's own AHUB driver reads its Telink mice (the owner's scan reads 99 % at their 99 %). Nothing is written to it. Not confirmed on hardware yet.
 
 ### Changed

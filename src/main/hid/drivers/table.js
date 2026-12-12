@@ -322,6 +322,15 @@ function akkoBattery(f) {
   return g[1] >= 1 && g[1] <= 100 ? { capacity: g[1], charging: false } : null;
 }
 
+// ASUS Gear Link's earbud battery reply (the Cetra Open entry): CC 12 12 00 00 <left> <right> <case>.
+function cetraOpenLevel(f) {
+  if (f.length < 8 || f[0] !== 0xcc) return null;
+  if (f[1] === 0xff && f[2] === 0xaa) return OFFLINE;
+  if (f[1] !== 0x12 || f[2] !== 0x12) return null; // the receiver's own events (22 ..) and other replies
+  const buds = [f[5], f[6]].filter((v) => v >= 1 && v <= 100);
+  return buds.length ? { capacity: Math.min(...buds) } : OFFLINE;
+}
+
 // ATK HUB's EVISION_V2 keyboard replies (the YOGO 75 PRO entry): AA, byte 2 = FF an error, the request code
 // echoed at bytes 5-6, data from byte 8.
 const atkEvisionReply = (f, code) => f.length >= 10 && f[0] === 0xaa && f[5] === code && f[6] === 0;
@@ -1486,8 +1495,10 @@ const DEVICES = [
     // ENDORFY Viro Wireless on its 2.4G receiver 3738:00ee (issue #401), as ENDORFY's own Viro Studio 1.0.0.4
     // reads it (C-Media's CmHidra SDK; read 2026-12-10): it writes 55 65 01 (64 bytes) to the collection with
     // report 0x55 ("Set Battery HID") and takes 55 65 <level> <state> back, state 3 = charging, 0x1A = no
-    // level yet. The same C-Media message as the MCHOSE V9 PRO. Not confirmed on hardware.
-    name: 'ENDORFY Viro Wireless', kind: 'headset', vendorId: 0x3738, productIds: [0x00ee],
+    // level yet. The same C-Media message as the MCHOSE V9 PRO. Viro Studio's own driver files name 0072
+    // (the black Viro Wireless, issue #474) and 00F0 as the same device (read 2026-12-12). Not confirmed on
+    // hardware.
+    name: 'ENDORFY Viro Wireless', kind: 'headset', vendorId: 0x3738, productIds: [0x00ee, 0x0072, 0x00f0],
     channel: { usagePage: 0xff13, usage: 0x01 },
     steps: [{ request: pad([0x55, 0x65, 0x01], 64), parse: mchoseStatus }],
   },
@@ -1644,6 +1655,23 @@ const DEVICES = [
     }],
   },
   {
+    // ASUS ROG CETRA OPEN WIRELESS 0b05:1cac (issue #479), as ASUS's own Gear Link web driver reads it
+    // (gearlink.asus.com/view/7340, page 1.00.23, read 2026-12-12): report CC on the FF00 collection,
+    // <get 12> <key> 00 00, answered with the same four bytes and the values from byte 5. Key 0x12 is the
+    // battery: left, right, case (above 100 = not there); key 0x11 the charging state: 1 left, 2 right, 3
+    // both. FF AA is the firmware's error. The same framing Gear Link uses for the Delta II above (key 7).
+    // The card shows the lower earbud. Not confirmed on hardware.
+    name: 'ASUS ROG Cetra Open Wireless', kind: 'headset', vendorId: 0x0b05, productIds: [0x1cac],
+    channel: { usagePage: 0xff00, usage: 0x01 },
+    steps: [{
+      request: pad([0xcc, 0x12, 0x12, 0x00, 0x00], 64),
+      parse: cetraOpenLevel,
+    }, {
+      request: pad([0xcc, 0x12, 0x11, 0x00, 0x00], 64),
+      parse: (f) => (f.length < 6 || f[0] !== 0xcc || f[1] !== 0x12 || f[2] !== 0x11 ? null : { charging: (f[5] & 0x03) !== 0 }),
+    }],
+  },
+  {
     name: 'ASUS ROG Strix Go 2.4 (cable)', kind: 'headset', wired: true, vendorId: 0x0b05, productIds: [0x18d7],
     steps: [avneraStep([0xff, 0x08, 0x00, 0xfd, 0x04, 0x12, 0xf1, 0x03, 0x52, 0x01], (f) => {
       const reading = strixGo(f);
@@ -1719,6 +1747,27 @@ const DEVICES = [
       request: pad([0x50, 0x23, 0x0b, 0x00, 0x03, 0x1a, 0x00, 0x03, 0x00, 0x07, 0x0a], 64),
       parse: (f) => (f.length < 14 || f[0] !== 0x50 || f[1] !== 0x23 || f[2] !== 0x0b || f[5] !== 0x10 || f[9] !== 0x07 ? null
         : f[12] >= 1 && f[12] <= 100 ? { capacity: f[12], charging: f[13] === 0x02 } : null),
+    }],
+  },
+  {
+    // Logitech G522 LIGHTSPEED 046d:0b18 (issue #436), HeadsetControl's G522 and Centurion code (PR #501,
+    // tested on a G522 against G HUB captures; G HUB's own device files come from its update service and
+    // couldn't be read): 50 23 <length> 00 <payload>, the headset reached through the receiver's bridge
+    // at index 3 (as in the owner's scans). First the headset is asked where its battery feature 0x0104
+    // is (Root.getFeature, the answer's byte 11), then for the battery: <level> <next> <state>, state 1
+    // or 2 charging. Software id 0x0a, so G HUB's own answers (0x0b, 0x0f) are skipped. Not confirmed on
+    // hardware.
+    name: 'Logitech G522', kind: 'headset', vendorId: LOGITECH, productIds: [0x0b18],
+    channel: LOGITECH_CENTURION,
+    steps: [{
+      request: pad([0x50, 0x23, 0x0a, 0x00, 0x03, 0x1a, 0x00, 0x05, 0x00, 0x00, 0x0a, 0x01, 0x04], 64),
+      parse: (f) => (f.length < 12 || f[0] !== 0x50 || f[1] !== 0x23 || f[4] !== 0x03 || f[5] !== 0x10
+        || f[9] !== 0x00 || f[10] !== 0x0a || f[11] === 0 ? null : { _battery: f[11] }),
+    }, {
+      request: (reading) => (reading._battery ? pad([0x50, 0x23, 0x08, 0x00, 0x03, 0x1a, 0x00, 0x03, 0x00, reading._battery, 0x0a], 64) : null),
+      parse: (f, productId, reading) => (f.length < 14 || f[0] !== 0x50 || f[1] !== 0x23 || f[4] !== 0x03 || f[5] !== 0x10
+        || f[9] !== reading._battery || f[10] !== 0x0a || f[11] < 1 || f[11] > 100 ? null
+        : { capacity: f[11], charging: f[13] === 1 || f[13] === 2 }),
     }],
   },
   {

@@ -42,3 +42,40 @@ test('Rapoo VT9 PRO 4K receiver 24ae:1205 is read from its BB B0 frame, listenin
   assert.strictEqual(rapoo.parseStatus([0xbc, 0x51, 0x06, 0x00, 0x19, 0x00, 0x7f, 0x00, 0x84, 0x01]), null);
   assert.ok(require('../src/main/hid/unconfirmed').IDS.has ? require('../src/main/hid/unconfirmed').IDS.has('24ae:1205') : require('../src/main/hid/unconfirmed').IDS.includes('24ae:1205'));
 });
+
+const hx = (s) => s.split(' ').map((x) => parseInt(x, 16));
+const fill = (bytes) => [...bytes, ...new Array(64 - bytes.length).fill(0)];
+
+test('ROG Cetra Open Wireless 0b05:1cac: Gear Link CC 12 12 earbuds, CC 12 11 charging (#479)', () => {
+  const { find } = require('../src/main/hid/drivers/table');
+  const entry = find({ vendorId: 0x0b05, productId: 0x1cac, channels: [{ usagePage: 0xff00, usage: 1 }] });
+  assert.ok(entry && /Cetra Open/.test(entry.name));
+  const [level, charging] = entry.steps;
+  assert.deepStrictEqual(level.request.slice(0, 5), hx('cc 12 12 00 00'));
+  assert.deepStrictEqual(level.parse(fill(hx('cc 12 12 00 00 5f 60 50'))), { capacity: 95 });
+  assert.deepStrictEqual(level.parse(fill(hx('cc 12 12 00 00 ff 40 50'))), { capacity: 64 }); // one bud in the case
+  assert.ok(level.parse(fill(hx('cc 12 12 00 00 ff ff 50'))).offline);
+  assert.ok(level.parse(fill(hx('cc ff aa 12 12'))).offline);
+  assert.strictEqual(level.parse(fill(hx('cc 22 12 00 00 5f 60 50'))), null); // an event, not the answer
+  assert.deepStrictEqual(charging.parse(fill(hx('cc 12 11 00 00 03 00'))), { charging: true });
+  assert.deepStrictEqual(charging.parse(fill(hx('cc 12 11 00 00 00 01'))), { charging: false });
+  assert.ok(require('../src/main/hid/unconfirmed').IDS.has('0b05:1cac'));
+});
+
+test('Logitech G522 046d:0b18: battery feature looked up through the bridge, then read (#436)', () => {
+  const { find } = require('../src/main/hid/drivers/table');
+  const entry = find({ vendorId: 0x046d, productId: 0x0b18, channels: [{ usagePage: 0xffa0, usage: 1, interface: 3 }] });
+  assert.ok(entry && /G522/.test(entry.name));
+  const [lookup, battery] = entry.steps;
+  assert.deepStrictEqual(lookup.request.slice(0, 13), hx('50 23 0a 00 03 1a 00 05 00 00 0a 01 04'));
+  assert.strictEqual(lookup.parse(fill(hx('50 23 03 00 03 1a'))), null); // the bridge's acknowledgement
+  assert.strictEqual(lookup.parse(fill(hx('50 23 0b 00 03 10 00 06 00 00 0f 05 00 03'))), null); // G HUB's
+  const reading = { charging: null, ...lookup.parse(fill(hx('50 23 0b 00 03 10 00 06 00 00 0a 06 00 00'))) };
+  assert.strictEqual(reading._battery, 6);
+  assert.deepStrictEqual(battery.request(reading).slice(0, 11), hx('50 23 08 00 03 1a 00 03 00 06 0a'));
+  assert.strictEqual(battery.request({ charging: null }), null);
+  assert.deepStrictEqual(battery.parse(fill(hx('50 23 0b 00 03 10 00 06 00 06 0a 2f 32 00')), 0x0b18, reading), { capacity: 47, charging: false });
+  assert.deepStrictEqual(battery.parse(fill(hx('50 23 0b 00 03 10 00 06 00 06 0a 46 46 01')), 0x0b18, reading), { capacity: 70, charging: true });
+  assert.strictEqual(battery.parse(fill(hx('50 23 0b 00 03 10 00 06 00 05 0a 46 46 01')), 0x0b18, reading), null);
+  assert.ok(require('../src/main/hid/unconfirmed').IDS.has('046d:0b18'));
+});
