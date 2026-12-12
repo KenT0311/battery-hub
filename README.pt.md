@@ -33,8 +33,7 @@ O Battery Hub lê o nível de bateria dos seus dispositivos sem fio direto dos r
   <a href="#primeiros-passos">Primeiros passos</a> •
   <a href="#dispositivos-compatíveis">Dispositivos compatíveis</a> •
   <a href="#solução-de-problemas">Solução de problemas</a> •
-  <a href="#privacidade">Privacidade</a> •
-  <a href="#compilar-a-partir-do-código-fonte">Compilar a partir do código-fonte</a>
+  <a href="#privacidade">Privacidade</a>
 </p>
 
 ## Recursos
@@ -118,18 +117,6 @@ Veja a [lista completa de dispositivos](README.md#supported-devices) (em inglês
 ## Privacidade
 
 O Battery Hub roda inteiramente no seu PC e não coleta nada. Ele só se conecta ao GitHub: para procurar e baixar atualizações, e para a verificação de versão em **Configurações → Ajuda**. Relatórios de dispositivos e pedidos de suporte abrem no navegador um formulário do GitHub já preenchido, e nada é enviado até que você mesmo envie. O histórico de bateria e as configurações ficam em `%APPDATA%\battery-hub`.
-
-## Compilar a partir do código-fonte
-
-Requer [Node.js](https://nodejs.org).
-
-```bash
-npm install
-npm start          # executar em modo de desenvolvimento
-npm test           # executar os testes
-npm run dist       # gerar o instalador do Windows em dist/
-npm run installer  # empacotá-lo na janela do instalador
-```
 
 ## Como contribuir
 

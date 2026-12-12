@@ -39,7 +39,7 @@ const T = {
     download: 'Download for Windows',
     alt: { release: 'Latest release', downloads: 'Downloads', license: 'License', platform: 'Platform: Windows 10/11', coffee: 'Buy me a coffee', shot: 'The Battery Hub dashboard with five devices, their charge rings, history sparklines and time-left estimates' },
     intro: 'Battery Hub reads the battery level of your wireless devices straight from their receivers, cables and Bluetooth, shows them on one live dashboard and in the system tray, and warns you before anything runs flat. It\'s free, open source and runs entirely on your PC.',
-    h: { features: 'Features', install: 'Installation', start: 'Getting started', devices: 'Supported devices', trouble: 'Troubleshooting', privacy: 'Privacy', build: 'Building from source', contrib: 'Contributing', thanks: 'Acknowledgements', support: 'Support the project', license: 'License' },
+    h: { features: 'Features', install: 'Installation', start: 'Getting started', devices: 'Supported devices', trouble: 'Troubleshooting', privacy: 'Privacy', contrib: 'Contributing', thanks: 'Acknowledgements', support: 'Support the project', license: 'License' },
     features: [
       ['Every device in one place', 'mice, keyboards, headsets and controllers, each with a colour-coded charge ring.'],
       ['Tray icons', 'a live battery indicator for each device, next to the clock.'],
@@ -83,8 +83,6 @@ const T = {
       ['Logs', 'are written to `%APPDATA%\\battery-hub\\battery-hub.log`.'],
     ],
     privacy: 'Battery Hub runs entirely on your PC and collects nothing. It goes online only to reach GitHub: to check for and download updates, and for the version check in **Settings → Help**. Device reports and support requests open a filled-in GitHub form in your browser, and nothing is sent until you submit it yourself. Battery history and settings stay in `%APPDATA%\\battery-hub`.',
-    buildReq: 'Requires [Node.js](https://nodejs.org).',
-    buildCmds: ['run in development', 'run the tests', 'build the Windows installer into dist/', 'wrap it in the branded installer window'],
     contrib: 'Device requests, translations and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) to get started, [CHANGELOG.md](CHANGELOG.md) for the release history and [SECURITY.md](SECURITY.md) to report a security issue.',
     thanks: 'The device protocols build on the work of these open-source projects, and each driver names its sources:',
     linux: 'the Linux kernel\'s HID drivers',
@@ -96,7 +94,7 @@ const T = {
     download: 'Descargar para Windows',
     alt: { release: 'Última versión', downloads: 'Descargas', license: 'Licencia', platform: 'Plataforma: Windows 10/11', coffee: 'Invítame a un café', shot: 'El panel de Battery Hub con cinco dispositivos, sus anillos de carga, gráficos de historial y estimaciones de tiempo restante' },
     intro: 'Battery Hub lee el nivel de batería de tus dispositivos inalámbricos directamente desde sus receptores, cables y Bluetooth, los muestra en un panel en vivo y en la bandeja del sistema, y te avisa antes de que alguno se quede sin carga. Es gratuito, de código abierto y funciona por completo en tu PC.',
-    h: { features: 'Características', install: 'Instalación', start: 'Primeros pasos', devices: 'Dispositivos compatibles', trouble: 'Solución de problemas', privacy: 'Privacidad', build: 'Compilar desde el código fuente', contrib: 'Contribuir', thanks: 'Agradecimientos', support: 'Apoya el proyecto', license: 'Licencia' },
+    h: { features: 'Características', install: 'Instalación', start: 'Primeros pasos', devices: 'Dispositivos compatibles', trouble: 'Solución de problemas', privacy: 'Privacidad', contrib: 'Contribuir', thanks: 'Agradecimientos', support: 'Apoya el proyecto', license: 'Licencia' },
     features: [
       ['Todos tus dispositivos en un lugar', 'ratones, teclados, auriculares y mandos, cada uno con un anillo de carga por colores.'],
       ['Iconos en la bandeja', 'un indicador de batería en vivo para cada dispositivo, junto al reloj.'],
@@ -139,8 +137,6 @@ const T = {
       ['Los registros', 'se guardan en `%APPDATA%\\battery-hub\\battery-hub.log`.'],
     ],
     privacy: 'Battery Hub funciona por completo en tu PC y no recopila nada. Solo se conecta a GitHub: para buscar y descargar actualizaciones, y para la comprobación de versión en **Ajustes → Ayuda**. Los informes de dispositivos y las solicitudes de soporte abren en tu navegador un formulario de GitHub ya rellenado, y no se envía nada hasta que tú lo envíes. El historial de batería y los ajustes se quedan en `%APPDATA%\\battery-hub`.',
-    buildReq: 'Necesitas [Node.js](https://nodejs.org).',
-    buildCmds: ['ejecutar en modo desarrollo', 'ejecutar las pruebas', 'compilar el instalador de Windows en dist/', 'envolverlo en la ventana del instalador'],
     contrib: 'Se agradecen las solicitudes de dispositivos, las traducciones y los pull requests. Consulta [CONTRIBUTING.md](CONTRIBUTING.md) para empezar, [CHANGELOG.md](CHANGELOG.md) para el historial de versiones y [SECURITY.md](SECURITY.md) para informar de un problema de seguridad.',
     thanks: 'Los protocolos de los dispositivos se basan en el trabajo de estos proyectos de código abierto, y cada controlador cita sus fuentes:',
     linux: 'los controladores HID del kernel de Linux',
@@ -152,7 +148,7 @@ const T = {
     download: '下载 Windows 版',
     alt: { release: '最新版本', downloads: '下载量', license: '许可证', platform: '平台：Windows 10/11', coffee: '请我喝杯咖啡', shot: 'Battery Hub 仪表板，显示五个设备的电量环、历史曲线和剩余时间估计' },
     intro: 'Battery Hub 直接从接收器、数据线和蓝牙读取无线设备的电量，在实时仪表板和系统托盘中显示，并在设备电量耗尽前提醒你。它免费、开源，并且完全在你的电脑上运行。',
-    h: { features: '功能', install: '安装', start: '快速上手', devices: '支持的设备', trouble: '故障排除', privacy: '隐私', build: '从源代码构建', contrib: '参与贡献', thanks: '致谢', support: '支持本项目', license: '许可证' },
+    h: { features: '功能', install: '安装', start: '快速上手', devices: '支持的设备', trouble: '故障排除', privacy: '隐私', contrib: '参与贡献', thanks: '致谢', support: '支持本项目', license: '许可证' },
     features: [
       ['所有设备一目了然', '鼠标、键盘、耳机和手柄，每个都有按颜色区分的电量环。'],
       ['托盘图标', '每个设备都有一个实时电量图标，显示在时钟旁边。'],
@@ -195,8 +191,6 @@ const T = {
       ['日志', '保存在 `%APPDATA%\\battery-hub\\battery-hub.log`。'],
     ],
     privacy: 'Battery Hub 完全在你的电脑上运行，不收集任何数据。它只连接 GitHub：检查和下载更新，以及 **设置 → 帮助** 中的版本检查。设备报告和支持请求会在浏览器中打开一份已填好的 GitHub 表单，在你亲自提交之前不会发送任何内容。电量历史和设置保存在 `%APPDATA%\\battery-hub`。',
-    buildReq: '需要 [Node.js](https://nodejs.org)。',
-    buildCmds: ['以开发模式运行', '运行测试', '将 Windows 安装程序构建到 dist/', '封装为带品牌界面的安装程序'],
     contrib: '欢迎提交设备请求、翻译和拉取请求。请参阅 [CONTRIBUTING.md](CONTRIBUTING.md) 了解如何开始，[CHANGELOG.md](CHANGELOG.md) 查看版本历史，[SECURITY.md](SECURITY.md) 报告安全问题。',
     thanks: '设备协议建立在以下开源项目的成果之上，每个驱动都注明了其来源：',
     linux: 'Linux 内核的 HID 驱动',
@@ -209,7 +203,7 @@ const T = {
     download: 'הורדה ל-Windows',
     alt: { release: 'הגרסה האחרונה', downloads: 'הורדות', license: 'רישיון', platform: 'פלטפורמה: Windows 10/11', coffee: 'קנו לי קפה', shot: 'לוח הבקרה של Battery Hub עם חמישה מכשירים, טבעות טעינה, גרפי היסטוריה והערכות זמן שנותר' },
     intro: 'Battery Hub קורא את רמת הסוללה של המכשירים האלחוטיים שלכם ישירות מהמקלטים, מהכבלים ומ-Bluetooth, מציג אותם בלוח בקרה חי ובמגש המערכת, ומזהיר אתכם לפני שמשהו נכבה. הוא חינמי, בקוד פתוח ופועל כולו על המחשב שלכם.',
-    h: { features: 'תכונות', install: 'התקנה', start: 'צעדים ראשונים', devices: 'מכשירים נתמכים', trouble: 'פתרון בעיות', privacy: 'פרטיות', build: 'בנייה מקוד המקור', contrib: 'תרומה לפרויקט', thanks: 'תודות', support: 'תמיכה בפרויקט', license: 'רישיון' },
+    h: { features: 'תכונות', install: 'התקנה', start: 'צעדים ראשונים', devices: 'מכשירים נתמכים', trouble: 'פתרון בעיות', privacy: 'פרטיות', contrib: 'תרומה לפרויקט', thanks: 'תודות', support: 'תמיכה בפרויקט', license: 'רישיון' },
     features: [
       ['כל המכשירים במקום אחד', 'עכברים, מקלדות, אוזניות ושלטים, לכל אחד טבעת טעינה צבעונית.'],
       ['סמלים במגש המערכת', 'מחוון סוללה חי לכל מכשיר, ליד השעון.'],
@@ -252,8 +246,6 @@ const T = {
       ['יומנים', 'נשמרים ב-`%APPDATA%\\battery-hub\\battery-hub.log`.'],
     ],
     privacy: 'Battery Hub פועל כולו על המחשב שלכם ולא אוסף שום מידע. הוא מתחבר לאינטרנט רק אל GitHub: כדי לבדוק ולהוריד עדכונים, ולבדיקת הגרסה ב**הגדרות ← עזרה**. דוחות מכשיר ובקשות תמיכה פותחים בדפדפן טופס GitHub ממולא, ושום דבר לא נשלח עד שתשלחו אותו בעצמכם. היסטוריית הסוללה וההגדרות נשמרות ב-`%APPDATA%\\battery-hub`.',
-    buildReq: 'נדרש [Node.js](https://nodejs.org).',
-    buildCmds: ['run in development', 'run the tests', 'build the Windows installer into dist/', 'wrap it in the branded installer window'],
     contrib: 'בקשות למכשירים, תרגומים ו-pull requests יתקבלו בברכה. ראו [CONTRIBUTING.md](CONTRIBUTING.md) כדי להתחיל, [CHANGELOG.md](CHANGELOG.md) להיסטוריית הגרסאות ו-[SECURITY.md](SECURITY.md) לדיווח על בעיית אבטחה.',
     thanks: 'פרוטוקולי המכשירים מבוססים על העבודה של פרויקטי הקוד הפתוח האלה, וכל דרייבר מציין את המקורות שלו:',
     linux: 'דרייברי ה-HID של ליבת Linux',
@@ -265,7 +257,7 @@ const T = {
     download: 'Baixar para Windows',
     alt: { release: 'Última versão', downloads: 'Downloads', license: 'Licença', platform: 'Plataforma: Windows 10/11', coffee: 'Pague um café', shot: 'O painel do Battery Hub com cinco dispositivos, seus anéis de carga, gráficos de histórico e estimativas de tempo restante' },
     intro: 'O Battery Hub lê o nível de bateria dos seus dispositivos sem fio direto dos receptores, cabos e Bluetooth, mostra tudo em um painel ao vivo e na bandeja do sistema, e avisa antes que algum fique sem carga. É gratuito, de código aberto e roda inteiramente no seu PC.',
-    h: { features: 'Recursos', install: 'Instalação', start: 'Primeiros passos', devices: 'Dispositivos compatíveis', trouble: 'Solução de problemas', privacy: 'Privacidade', build: 'Compilar a partir do código-fonte', contrib: 'Como contribuir', thanks: 'Agradecimentos', support: 'Apoie o projeto', license: 'Licença' },
+    h: { features: 'Recursos', install: 'Instalação', start: 'Primeiros passos', devices: 'Dispositivos compatíveis', trouble: 'Solução de problemas', privacy: 'Privacidade', contrib: 'Como contribuir', thanks: 'Agradecimentos', support: 'Apoie o projeto', license: 'Licença' },
     features: [
       ['Todos os dispositivos em um só lugar', 'mouses, teclados, headsets e controles, cada um com um anel de carga colorido.'],
       ['Ícones na bandeja', 'um indicador de bateria ao vivo para cada dispositivo, ao lado do relógio.'],
@@ -308,8 +300,6 @@ const T = {
       ['Os logs', 'são gravados em `%APPDATA%\\battery-hub\\battery-hub.log`.'],
     ],
     privacy: 'O Battery Hub roda inteiramente no seu PC e não coleta nada. Ele só se conecta ao GitHub: para procurar e baixar atualizações, e para a verificação de versão em **Configurações → Ajuda**. Relatórios de dispositivos e pedidos de suporte abrem no navegador um formulário do GitHub já preenchido, e nada é enviado até que você mesmo envie. O histórico de bateria e as configurações ficam em `%APPDATA%\\battery-hub`.',
-    buildReq: 'Requer [Node.js](https://nodejs.org).',
-    buildCmds: ['executar em modo de desenvolvimento', 'executar os testes', 'gerar o instalador do Windows em dist/', 'empacotá-lo na janela do instalador'],
     contrib: 'Pedidos de dispositivos, traduções e pull requests são bem-vindos. Veja [CONTRIBUTING.md](CONTRIBUTING.md) para começar, [CHANGELOG.md](CHANGELOG.md) para o histórico de versões e [SECURITY.md](SECURITY.md) para relatar um problema de segurança.',
     thanks: 'Os protocolos dos dispositivos se baseiam no trabalho destes projetos de código aberto, e cada driver cita suas fontes:',
     linux: 'os drivers HID do kernel Linux',
@@ -321,7 +311,7 @@ const T = {
     download: 'Скачать для Windows',
     alt: { release: 'Последний релиз', downloads: 'Загрузки', license: 'Лицензия', platform: 'Платформа: Windows 10/11', coffee: 'Угостить кофе', shot: 'Панель Battery Hub с пятью устройствами, индикаторами заряда, графиками истории и прогнозом оставшегося времени' },
     intro: 'Battery Hub считывает уровень заряда беспроводных устройств напрямую через их приёмники, кабели и Bluetooth, показывает его на единой панели и в области уведомлений и предупреждает, пока что-нибудь не разрядилось. Приложение бесплатное, с открытым исходным кодом и работает полностью на вашем компьютере.',
-    h: { features: 'Возможности', install: 'Установка', start: 'Начало работы', devices: 'Поддерживаемые устройства', trouble: 'Устранение неполадок', privacy: 'Конфиденциальность', build: 'Сборка из исходного кода', contrib: 'Участие в разработке', thanks: 'Благодарности', support: 'Поддержать проект', license: 'Лицензия' },
+    h: { features: 'Возможности', install: 'Установка', start: 'Начало работы', devices: 'Поддерживаемые устройства', trouble: 'Устранение неполадок', privacy: 'Конфиденциальность', contrib: 'Участие в разработке', thanks: 'Благодарности', support: 'Поддержать проект', license: 'Лицензия' },
     features: [
       ['Все устройства в одном месте', 'мыши, клавиатуры, гарнитуры и геймпады, у каждого цветной индикатор заряда.'],
       ['Значки в области уведомлений', 'живой индикатор заряда для каждого устройства рядом с часами.'],
@@ -364,8 +354,6 @@ const T = {
       ['Журналы', 'сохраняются в `%APPDATA%\\battery-hub\\battery-hub.log`.'],
     ],
     privacy: 'Battery Hub работает полностью на вашем компьютере и ничего не собирает. В интернет он выходит только к GitHub: чтобы проверить и скачать обновления и для проверки версии в **Настройки → Помощь**. Отчёты об устройствах и запросы в поддержку открывают в браузере заполненную форму GitHub, и ничего не отправляется, пока вы сами её не отправите. История заряда и настройки хранятся в `%APPDATA%\\battery-hub`.',
-    buildReq: 'Требуется [Node.js](https://nodejs.org).',
-    buildCmds: ['запуск в режиме разработки', 'запуск тестов', 'сборка установщика Windows в dist/', 'упаковка в фирменное окно установщика'],
     contrib: 'Запросы на поддержку устройств, переводы и pull request-ы приветствуются. Смотрите [CONTRIBUTING.md](CONTRIBUTING.md), чтобы начать, [CHANGELOG.md](CHANGELOG.md) с историей релизов и [SECURITY.md](SECURITY.md), чтобы сообщить о проблеме безопасности.',
     thanks: 'Протоколы устройств основаны на работе этих проектов с открытым исходным кодом, и каждый драйвер указывает свои источники:',
     linux: 'HID-драйверы ядра Linux',
@@ -373,7 +361,6 @@ const T = {
   },
 };
 
-// The build commands keep English comments in Hebrew: mixed-direction code is unreadable otherwise.
 const PROJECTS = [
   ['HeadsetControl', 'https://github.com/Sapd/HeadsetControl'],
   ['OpenRazer', 'https://github.com/openrazer/openrazer'],
@@ -426,7 +413,7 @@ function build(code) {
     const active = c === code;
     return `  <a href="${file}"><img src="${ART}/lang-${c}${active ? '-active' : ''}.svg" height="34" alt="${name}" /></a>`;
   }).join('\n');
-  const nav = ['features', 'install', 'start', 'devices', 'trouble', 'privacy', 'build']
+  const nav = ['features', 'install', 'start', 'devices', 'trouble', 'privacy']
     .map((k) => `<a href="${anchor(t.h[k])}">${t.h[k]}</a>`).join(' •\n  ');
   const fence = '```';
   const out = [];
@@ -530,10 +517,6 @@ ${t.report}
     out.push(`${t.fullList}
 `);
   }
-  const cmds = ['npm install', 'npm start', 'npm test', 'npm run dist', 'npm run installer'];
-  const comments = t.rtl ? T.en.buildCmds : t.buildCmds;
-  const width = Math.max(...cmds.map((c) => c.length)) + 2;
-  const cmdBlock = cmds.map((c, i) => (i === 0 ? c : `${c.padEnd(width)}# ${comments[i - 1]}`)).join('\n');
   out.push(`## ${t.h.trouble}
 
 ${t.trouble.map(([a, b]) => `- **${a}** ${b}`).join('\n')}
@@ -541,14 +524,6 @@ ${t.trouble.map(([a, b]) => `- **${a}** ${b}`).join('\n')}
 ## ${t.h.privacy}
 
 ${t.privacy}
-
-## ${t.h.build}
-
-${t.buildReq}
-
-${fence}bash
-${cmdBlock}
-${fence}
 
 ## ${t.h.contrib}
 

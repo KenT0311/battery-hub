@@ -33,8 +33,7 @@ Battery Hub reads the battery level of your wireless devices straight from their
   <a href="#getting-started">Getting started</a> •
   <a href="#supported-devices">Supported devices</a> •
   <a href="#troubleshooting">Troubleshooting</a> •
-  <a href="#privacy">Privacy</a> •
-  <a href="#building-from-source">Building from source</a>
+  <a href="#privacy">Privacy</a>
 </p>
 
 ## Features
@@ -201,18 +200,6 @@ If a device misbehaves, please [report it](https://github.com/battery-hub/batter
 ## Privacy
 
 Battery Hub runs entirely on your PC and collects nothing. It goes online only to reach GitHub: to check for and download updates, and for the version check in **Settings → Help**. Device reports and support requests open a filled-in GitHub form in your browser, and nothing is sent until you submit it yourself. Battery history and settings stay in `%APPDATA%\battery-hub`.
-
-## Building from source
-
-Requires [Node.js](https://nodejs.org).
-
-```bash
-npm install
-npm start          # run in development
-npm test           # run the tests
-npm run dist       # build the Windows installer into dist/
-npm run installer  # wrap it in the branded installer window
-```
 
 ## Contributing
 
