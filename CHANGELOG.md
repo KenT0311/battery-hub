@@ -6,6 +6,17 @@ All notable changes to this project are documented here. Versions follow
 
 ## [Unreleased]
 
+### Added
+- Rapoo VT9 PRO 4K (the first version) on its receiver (24ae:1205, issue #466): level, from the message the mouse sends by itself, read the way Rapoo's own AHUB driver reads its Telink mice (the owner's scan reads 99 % at their 99 %). Nothing is written to it. Not confirmed on hardware yet.
+
+### Changed
+- Confirmed by their owners: XP-Pen tablets over Bluetooth (Deco mini7W V2, issue #329), the AULA S75 Pro on its 2.4G dongle (issue #81) and the Redragon M602-KS on its receiver (issue #271). The Keychron M3 on the Keychron Link works when added with Set up (issue #460).
+
+### Fixed
+- A device that came back with another serial number (the ROG OMNI RECEIVER, issue #424) showed "not connected" on its card while Add device offered it as a new device, and adding it again made one more card each time. Its card now follows it, when it is the only one of its kind connected.
+- At start, the tray showed Battery Hub's own icon until each device's first reading, which for a device read through Windows took a whole poll interval (issue #468, thanks @linlinglin for the detailed write-up). The tray now starts on the last saved readings, and a card that waits for Windows' first scan is read again a few seconds later.
+- A card made with Set up before Battery Hub could read the device itself (a Rapoo MT760PRO, issue #413) kept its own way of reading, and kept timing out. When that read fails, Battery Hub's own reader for the device now gets a turn.
+
 ## [2.1.0] - 2026-12-10
 
 ### Added

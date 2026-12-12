@@ -16,7 +16,9 @@ const VENDOR = 0x24ae;
 // Rapoo's AHUB web driver (Telink8273_Mouse, as X-Battery quotes it) only listens for it: byte 5 = 1 means
 // byte 6 is the level, 0 that it isn't. MyFinder captured BB B0 01 40 06 01 58 (88 %) from an MT760
 // receiver (1870); the MT760PRO NearLink receiver 186a (issue #413) sent BB B0 02 00 00 01 31 01 at 49 %
-// (owner: 50 %). Nothing is written to these. Charging isn't known for this frame. Not confirmed on hardware.
+// (owner: 50 %). The first VT9 PRO 4K's receiver 1205 (issue #466) sends it every few seconds:
+// BB B0 51 00 19 01 63 at the owner's 99 %. Nothing is written to these. Charging isn't known for this
+// frame. Not confirmed on hardware.
 // Rapoo's V700DIY keyboards push a third frame on the same channel, report 0xBD, about every 5 s:
 //   BD 01 00 6E 64 64 00 <state: 01 battery, 02 charging> <percent> <15 changing bytes>
 // The V700DIY-98's receiver 1905 (issue #439): its owner's Set up profile reads byte 8 of this 24-byte
@@ -24,7 +26,7 @@ const VENDOR = 0x24ae;
 // 69 %). The layout and the charging byte are from
 // Wireless-Device-Battery-Monitor (rapoo_v700.rs, captured live on a V700DIY-75, receiver 1907).
 // Rapoo's web driver was not reachable here. Nothing is written. The built-in read is not confirmed on hardware.
-const LISTEN_ONLY = new Set([0x186a, 0x1905, 0x1906]);
+const LISTEN_ONLY = new Set([0x186a, 0x1205, 0x1905, 0x1906]);
 const PRODUCTS = new Set([0x1413, 0x1417, 0x14a1, 0x14a9, 0x4613, 0x46a1, ...LISTEN_ONLY]);
 const UNLOCK = [0x06, 0xa5, 0xa3].concat(new Array(30).fill(0));
 const TIMEOUT_MS = 4000;

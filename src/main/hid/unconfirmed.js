@@ -8,7 +8,6 @@ const IDS = new Set([
   '04a5:800a', // BenQ ZOWIE DW mice 4K receiver (README, CHANGELOG, zowie.js)
   '04a5:800d', // BenQ ZOWIE EC-DW cable (README, CHANGELOG, zowie.js)
   '056d:c077', // EWEADN DK87/DK68/DK75/T75 receiver (README, CHANGELOG, table.js)
-  '05ac:024f', // AULA S75 Pro on its 2.4G dongle (#81, table.js); the AJAZZ AF82 on this id is confirmed
   '03f0:0ac1', // HyperX Cloud Flight 2 Wireless (#150, table.js)
   '046d:0b39', // Logitech G321 LIGHTSPEED receiver (#84, table.js)
   '0b05:18e5', // ASUS ROG Chakram receiver (#437, table.js, quarters)
@@ -47,6 +46,7 @@ const IDS = new Set([
   '19f5:2620', // NuPhy Node series U1 dongle (README, CHANGELOG, table.js)
   '19f5:8f01', // NuPhy WH80 dongle (README, CHANGELOG, table.js)
   '1b1c:1b50', // CORSAIR K63 Wireless receiver (README, CHANGELOG, corsair-nxp.js)
+  '24ae:1205', // Rapoo VT9 PRO 4K (first version) receiver (#466, BB B0 frame as Rapoo AHUB listens)
   '24ae:14a1', // Rapoo VT0 Air MAX dongle (#388, rapoo.js)
   '24ae:46a1', // Rapoo VT0 Air MAX on its cable (#388, rapoo.js)
   '24ae:186a', // Rapoo MT760PRO NearLink receiver (#413, rapoo.js BB frame)

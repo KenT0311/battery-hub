@@ -63,9 +63,6 @@ Download `Battery-Hub-Installer-x.y.z.exe` from the [latest release](https://git
 > [!NOTE]
 > The installer isn't code-signed, so Windows SmartScreen may show **"Windows protected your PC"**. Select **More info → Run anyway**. Signing certificates cost a yearly fee that this free project can't cover.
 
-> [!WARNING]
-> Battery Hub is only published at [github.com/battery-hub/battery-hub](https://github.com/battery-hub/battery-hub), [battery-hub.github.io/battery-hub](https://battery-hub.github.io/battery-hub/) and winget (`DORON177.BatteryHub`). Other sites using the name, such as battery-hub.net, are not this project. Don't download from them.
-
 <details>
 <summary><strong>Verifying a download</strong></summary>
 <br>
@@ -142,7 +139,7 @@ Battery Hub reads the devices below directly, plus any Bluetooth device that rep
 | MSI | VERSA 300 Elite Wireless, VERSA PRO Wireless; not confirmed yet: GM41 Lightweight Wireless (receiver 0db0:0d4c and cable) |
 | HUAWEI | not confirmed yet: CD28-S mouse on its NearLink receiver (12d1:10db) |
 | ENDORFY | not confirmed yet: Viro Wireless headset on its 2.4G receiver (3738:00ee) |
-| XP-Pen | not confirmed yet: pen tablets over Bluetooth, such as the Deco mini7W V2 (read the way XP-Pen's own driver reads them) |
+| XP-Pen | Pen tablets over Bluetooth, such as the Deco mini7W V2 (read the way XP-Pen's own driver reads them) |
 | Bloody | R73 Pro and other Bloody wireless mice |
 | Waizowl | OGM 8K |
 | NZXT | Lift Elite Wireless |
@@ -161,16 +158,16 @@ Battery Hub reads the devices below directly, plus any Bluetooth device that rep
 | ATK headsets | N9 PRO, N9 Ultra (first generation) |
 | ATK keyboards | not confirmed yet: YOGO 75 PRO on its 2.4G dongle (373b:11ff) |
 | GameSir | not confirmed yet: Nova 2 Lite and Nova 2 (receiver 3537:1098), Super Nova (receiver 3537:103e). The Nova Lite on its receiver 3537:1040 can't be read yet |
-| Redragon | M690 PRO (receiver), M901P-KS; M913 and other mice on Compx receivers; not confirmed yet: M602-KS (receiver) |
+| Redragon | M690 PRO (receiver), M901P-KS, M602-KS (receiver); M913 and other mice on Compx receivers |
 | Darmoshark | M3, N5 and other Darmoshark mice and receivers |
-| AULA, EWEADN, AJAZZ | Keyboards on their SONiX 2.4G receivers, AULA F108 Pro dongle, AJAZZ AF82 (2.4G dongle); not confirmed yet: AULA S75 Pro (2.4G dongle), AJAZZ AK820 MAX, AULA F87 Pro V2C, AULA MINI60 HE (cable), AULA keyboards on BY Tech's 8K Wireless Receiver (372e:106c, such as the HERO 68 XS), Weikav NUT75, NUT65 V2 and MOX65 (2.4G receiver 0c45:fef9) and EWEADN DK87, DK68, DK75 and T75 (2.4G receiver 056d:c077) |
+| AULA, EWEADN, AJAZZ | Keyboards on their SONiX 2.4G receivers, AULA F108 Pro dongle, AJAZZ AF82 and AULA S75 Pro (2.4G dongle); not confirmed yet: AJAZZ AK820 MAX, AULA F87 Pro V2C, AULA MINI60 HE (cable), AULA keyboards on BY Tech's 8K Wireless Receiver (372e:106c, such as the HERO 68 XS), Weikav NUT75, NUT65 V2 and MOX65 (2.4G receiver 0c45:fef9) and EWEADN DK87, DK68, DK75 and T75 (2.4G receiver 056d:c077) |
 | Lofree | Flow Lite84 |
 | GANSS | GS3075T (2.4G) |
 | Alienware | Pro Wireless Gaming Keyboard |
 | Red Square | Alumix TKL |
 | CHERRY | MX 3.0S Wireless, XTRFY K63W Pro and other EVision wireless keyboards |
 | 1EA7 2.4G receiver | Generic 2.4G mice on 1ea7:0064 and 0066: shows whether the mouse is on; this receiver gives no battery level |
-| Rapoo | VT7 and VT9 Pro / VT3 MAX mice (24ae:1413, 1417), VT9 Pro V2, VT7 on its cable (not confirmed yet: VT0 Air MAX, MT760PRO on its NearLink receiver 24ae:186a, V700DIY-98 keyboard 24ae:1905, V700-DIY 87 keyboard 24ae:1906) |
+| Rapoo | VT7 and VT9 Pro / VT3 MAX mice (24ae:1413, 1417), VT9 Pro V2, VT7 on its cable (not confirmed yet: VT0 Air MAX, the first VT9 PRO 4K on its receiver 24ae:1205, MT760PRO on its NearLink receiver 24ae:186a, V700DIY-98 keyboard 24ae:1905, V700-DIY 87 keyboard 24ae:1906) |
 | DAREU | not confirmed yet: A950 Air mouse (260d:1174, its receiver 1175), keyboards on the 2.4G receiver 260d:0042 |
 | KRUX | not confirmed yet: Drox keyboard on its 2.4G dongle (3299:2736) |
 | I-CHIP | not confirmed yet: Icefall PRO G375 (379a:0921) |
@@ -179,7 +176,7 @@ Battery Hub reads the devices below directly, plus any Bluetooth device that rep
 | Akko, Telink, Wobkey | Mice on the Akko 8K receiver, and Telink mice and Wobkey keyboards on the same platform, and keyboards on Akko's 2.4G receiver (not confirmed yet) |
 | Ardor Gaming | not confirmed yet: Renegade mouse (2.4G receiver 25a7:fa4a) |
 | VGN | Dragonfly 3 MasterGT, Dragonfly Y2 / F1 V2, F1 V2 Extreme, Falcon3 Extreme and other VGN mice; N75 V2, V108, V87 V2, V98pro V3 keyboard dongles; not confirmed yet: V98Pro V4 (2.4G dongle) |
-| Keychron, SKN | Mice on the Ultra-Link 8K receiver; Nape Pro trackball |
+| Keychron, SKN | Mice on the Ultra-Link 8K receiver; Nape Pro trackball; Keychron M3 on the Keychron Link (added with Set up) |
 | YJX-chip 2.4G receiver | AJAZZ, XCTECH and other mice on YJX receivers (the same platform as MCHOSE G-series mice) |
 | Compx 2.4G receiver | AULA F87 Pro and F99 Pro, Lingbao K98, MCHOSE G75 keyboards; not confirmed yet: HATOR HELLYBERRY HK75WL, BASIKE BA-KEY391 and Royal Kludge keyboards on the receiver 258a:0150, the Zebronics mouse receiver (3554:fc0a) |
 
@@ -192,7 +189,6 @@ A device connected two ways, such as a controller on its cable and over Bluetoot
 ## Troubleshooting
 
 - **Something isn't working.** Open **Settings → Help** and press **Run check**. It tests your install, your PC and your devices, tells you where the problem is, and can open a filled-in support request.
-- **The icon isn't on the taskbar.** Windows hides new tray icons behind the **^** arrow. Drag Battery Hub's icon from there onto the taskbar, or turn it on in Windows **Settings → Personalization → Taskbar → Other system tray icons**.
 - **A device isn't recognised.** After two scans that find nothing, or three failed reads in a row, a **Send device report** button appears. It opens a filled-in device request on GitHub for you to check and submit.
 - **Nothing is captured during a scan.** Run it again and turn the device off and on while it runs.
 - **"Can't read this device's battery."** Some devices block battery requests in their driver and can't be read.

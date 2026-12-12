@@ -63,9 +63,6 @@ Descarga `Battery-Hub-Installer-x.y.z.exe` de la [última versión](https://gith
 > [!NOTE]
 > El instalador no está firmado digitalmente, así que Windows SmartScreen puede mostrar **"Windows protegió su PC"**. Selecciona **Más información → Ejecutar de todas formas**. Los certificados de firma tienen un coste anual que este proyecto gratuito no puede cubrir.
 
-> [!WARNING]
-> Battery Hub solo se publica en [github.com/battery-hub/battery-hub](https://github.com/battery-hub/battery-hub), [battery-hub.github.io/battery-hub](https://battery-hub.github.io/battery-hub/) y winget (`DORON177.BatteryHub`). Otros sitios que usan el nombre, como battery-hub.net, no son este proyecto. No descargues desde ellos.
-
 <details>
 <summary><strong>Verificar una descarga</strong></summary>
 <br>
@@ -108,7 +105,6 @@ Consulta la [lista completa de dispositivos](README.md#supported-devices) (en in
 ## Solución de problemas
 
 - **Algo no funciona.** Abre **Ajustes → Ayuda** y pulsa **Comprobar**. Revisa tu instalación, tu PC y tus dispositivos, te dice dónde está el problema y puede abrir una solicitud de soporte ya rellenada.
-- **El icono no aparece en la barra de tareas.** Windows oculta los iconos nuevos tras la flecha **^**. Arrastra el icono de Battery Hub desde ahí a la barra de tareas, o actívalo en **Configuración → Personalización → Barra de tareas → Otros iconos de la bandeja del sistema** de Windows.
 - **Un dispositivo no se reconoce.** Tras dos escaneos sin resultados, o tres lecturas fallidas seguidas, aparece el botón **Enviar informe del dispositivo**. Abre en GitHub una solicitud ya rellenada para que la revises y la envíes.
 - **El escaneo no captura nada.** Vuelve a ejecutarlo y apaga y enciende el dispositivo mientras se escanea.
 - **"No se puede leer la batería de este dispositivo."** Algunos dispositivos bloquean las consultas de batería en su controlador y no se pueden leer.

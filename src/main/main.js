@@ -123,12 +123,24 @@ async function applyStartupTask({ ask = true } = {}) {
   }
 }
 
+// The tray's devices from the readings the last run saved (see where the tray starts).
+function seedTray() {
+  for (const device of Object.values(store.getDevices())) {
+    if (!device.hidden) pushTray(device);
+  }
+}
+
 // Single place that fans a device update out to the UI, tray, and notifications.
 function broadcast(deviceState) {
   if (mainWindow && !mainWindow.isDestroyed()) {
     mainWindow.webContents.send('battery-update', deviceState);
   }
   try { notifier.check(deviceState); } catch (e) { logLine('ERROR', `notifier failed: ${e && e.stack || e}`); }
+  pushTray(deviceState);
+}
+
+// What the tray shows for one card: its icon, tooltip and menu.
+function pushTray(deviceState) {
   if (store.getSetting('trayEnabled')) {
     const reading = deviceState.lastReading;
     try {
@@ -293,6 +305,9 @@ app.whenReady().then(() => {
   tray.setShowType(store.getSetting('trayShowType'));
   tray.setSortMode(store.getSetting('sortMode'));
   tray.setMode(store.getSetting('trayMode'));
+  // The tray starts on the readings the last run saved, instead of the app's own icon until this run's
+  // first reading (issue #468). Not through broadcast(): an old reading must not raise an alert again.
+  seedTray();
   if (store.getSetting('trayEnabled')) tray.start();
   tray.watchTaskbarTheme(nativeTheme);
   // The installer opens the window whatever the startup setting. Started hidden, there is no window
