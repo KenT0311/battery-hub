@@ -65,6 +65,9 @@ winget install DORON177.BatteryHub
 > [!NOTE]
 > ‏קובץ ההתקנה לא חתום דיגיטלית, ולכן Windows SmartScreen עשוי להציג **"Windows הגן על המחשב שלך"**. בחרו **מידע נוסף ← הפעל בכל זאת**. אישורי חתימה עולים תשלום שנתי שהפרויקט החינמי הזה לא יכול לממן.
 
+> [!WARNING]
+> ‏Battery Hub מתפרסם רק ב-[github.com/battery-hub/battery-hub](https://github.com/battery-hub/battery-hub), ב-[battery-hub.github.io/battery-hub](https://battery-hub.github.io/battery-hub/) וב-winget (`DORON177.BatteryHub`). אתרים אחרים שמשתמשים בשם, כמו battery-hub.net, אינם הפרויקט הזה. אל תורידו מהם.
+
 <details>
 <summary><strong>אימות ההורדה</strong></summary>
 <br>
@@ -107,6 +110,7 @@ Get-FileHash .\Battery-Hub-Installer-*.exe -Algorithm SHA256
 ## ‏פתרון בעיות
 
 - ‏**משהו לא עובד.** פתחו **הגדרות ← עזרה** ולחצו **הפעלת בדיקה**. הבדיקה בודקת את ההתקנה, את המחשב ואת המכשירים, אומרת איפה הבעיה ויכולה לפתוח בקשת תמיכה ממולאת.
+- ‏**הסמל לא מופיע בשורת המשימות.** Windows מסתירה סמלים חדשים מאחורי החץ **^**. גררו משם את הסמל של Battery Hub אל שורת המשימות, או הפעילו אותו ב-Windows ב**הגדרות ← התאמה אישית ← שורת המשימות ← סמלים אחרים במגש המערכת**.
 - ‏**מכשיר לא מזוהה.** אחרי שתי סריקות בלי תוצאה, או שלוש קריאות שנכשלו ברצף, מופיע הכפתור **שליחת דוח מכשיר**. הוא פותח ב-GitHub בקשה ממולאת לבדיקה ולשליחה שלכם.
 - ‏**הסריקה לא קלטה כלום.** הריצו אותה שוב, וכבו והדליקו את המכשיר בזמן הסריקה.
 - ‏**"לא ניתן לקרוא את הסוללה של המכשיר הזה."** חלק מהמכשירים חוסמים בקשות סוללה בדרייבר שלהם ואי אפשר לקרוא אותם.
@@ -128,15 +132,6 @@ npm test           # run the tests
 npm run dist       # build the Windows installer into dist/
 npm run installer  # wrap it in the branded installer window
 ```
-
-| נתיב | תפקיד |
-| --- | --- |
-| `src/main` | התהליך הראשי של Electron: קריאת מכשירים, מגש, התראות ועדכונים |
-| `src/main/hid/drivers` | דרייברי סוללה לכל משפחת מכשירים; `table.js` מרכז את המכשירים עם בקשה ותשובה פשוטות |
-| `src/renderer` | הממשק והתרגומים שלו |
-| `scripts` | כלי בנייה, סמלים וצילום המסך (`npx electron scripts/screenshot.js`) |
-
-‏`node-hid` רץ בתהליך נפרד, כך שתקלה בדרייבר לא יכולה להפיל את האפליקציה.
 
 ## ‏תרומה לפרויקט
 

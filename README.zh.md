@@ -63,6 +63,9 @@ winget install DORON177.BatteryHub
 > [!NOTE]
 > 安装程序没有代码签名，因此 Windows SmartScreen 可能会显示 **"Windows 已保护你的电脑"**。请选择 **更多信息 → 仍要运行**。签名证书需要每年付费，而这个免费项目无力承担。
 
+> [!WARNING]
+> Battery Hub 只在 [github.com/battery-hub/battery-hub](https://github.com/battery-hub/battery-hub)、[battery-hub.github.io/battery-hub](https://battery-hub.github.io/battery-hub/) 和 winget（`DORON177.BatteryHub`）发布。其他使用这个名字的网站（例如 battery-hub.net）都不是本项目，请不要从那里下载。
+
 <details>
 <summary><strong>验证下载</strong></summary>
 <br>
@@ -105,6 +108,7 @@ Battery Hub 可直接读取罗技、雷蛇、赛睿、HyperX、海盗船、华�
 ## 故障排除
 
 - **出现问题。** 打开 **设置 → 帮助** 并点击 **开始检查**。它会检查安装、电脑和设备，告诉你问题所在，并可打开一份已填好的支持请求。
+- **任务栏上看不到图标。** Windows 会把新的托盘图标藏在 **^** 箭头里。把 Battery Hub 的图标从那里拖到任务栏上，或在 Windows **设置 → 个性化 → 任务栏 → 其他系统托盘图标** 中把它打开。
 - **设备无法识别。** 两次扫描都没有结果，或连续三次读取失败后，会出现 **发送设备报告** 按钮。它会在 GitHub 上打开一份已填好的设备请求，供你检查后提交。
 - **扫描没有捕获到任何内容。** 重新扫描，并在扫描时将设备关闭再打开。
 - **"无法读取此设备的电量。"** 有些设备在驱动层面阻止电量查询，无法读取。
@@ -126,15 +130,6 @@ npm test           # 运行测试
 npm run dist       # 将 Windows 安装程序构建到 dist/
 npm run installer  # 封装为带品牌界面的安装程序
 ```
-
-| 路径 | 用途 |
-| --- | --- |
-| `src/main` | Electron 主进程：设备轮询、托盘、通知和更新 |
-| `src/main/hid/drivers` | 各设备系列的电量驱动；`table.js` 列出简单的请求-应答设备 |
-| `src/renderer` | 界面及其翻译 |
-| `scripts` | 构建工具、图标和截图（`npx electron scripts/screenshot.js`） |
-
-`node-hid` 在独立的工具进程中运行，驱动出错也不会导致应用崩溃。
 
 ## 参与贡献
 

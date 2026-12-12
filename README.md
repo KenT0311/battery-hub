@@ -63,6 +63,9 @@ Download `Battery-Hub-Installer-x.y.z.exe` from the [latest release](https://git
 > [!NOTE]
 > The installer isn't code-signed, so Windows SmartScreen may show **"Windows protected your PC"**. Select **More info → Run anyway**. Signing certificates cost a yearly fee that this free project can't cover.
 
+> [!WARNING]
+> Battery Hub is only published at [github.com/battery-hub/battery-hub](https://github.com/battery-hub/battery-hub), [battery-hub.github.io/battery-hub](https://battery-hub.github.io/battery-hub/) and winget (`DORON177.BatteryHub`). Other sites using the name, such as battery-hub.net, are not this project. Don't download from them.
+
 <details>
 <summary><strong>Verifying a download</strong></summary>
 <br>
@@ -183,13 +186,12 @@ Battery Hub reads the devices below directly, plus any Bluetooth device that rep
 
 </details>
 
-Tested on real hardware: VXE NordicMouse, MCHOSE V9 Turbo+, DualSense on USB and Bluetooth, Logitech MX Master 4 over Bluetooth, INZONE Buds on their USB dongle and the ELECOM BlueLED Mouse over Bluetooth. The rest are built from the protocols documented by the projects under [Acknowledgements](#acknowledgements) and checked against those byte layouts, so please [report a device](https://github.com/battery-hub/battery-hub/issues/new?template=device-support.yml) if one misbehaves.
-
-A device connected two ways, such as a controller on its cable and over Bluetooth, shows as one card when both connections report the same Bluetooth address. Reading a PlayStation controller over Bluetooth switches it to its full report mode until it's turned off, as Steam and DS4Windows do; a few older games may not see the controller in that mode until it's turned off and on.
+If a device misbehaves, please [report it](https://github.com/battery-hub/battery-hub/issues/new?template=device-support.yml).
 
 ## Troubleshooting
 
 - **Something isn't working.** Open **Settings → Help** and press **Run check**. It tests your install, your PC and your devices, tells you where the problem is, and can open a filled-in support request.
+- **The icon isn't on the taskbar.** Windows hides new tray icons behind the **^** arrow. Drag Battery Hub's icon from there onto the taskbar, or turn it on in Windows **Settings → Personalization → Taskbar → Other system tray icons**.
 - **A device isn't recognised.** After two scans that find nothing, or three failed reads in a row, a **Send device report** button appears. It opens a filled-in device request on GitHub for you to check and submit.
 - **Nothing is captured during a scan.** Run it again and turn the device off and on while it runs.
 - **"Can't read this device's battery."** Some devices block battery requests in their driver and can't be read.
@@ -211,15 +213,6 @@ npm test           # run the tests
 npm run dist       # build the Windows installer into dist/
 npm run installer  # wrap it in the branded installer window
 ```
-
-| Path | Purpose |
-| --- | --- |
-| `src/main` | Electron main process: device polling, tray, notifications and updates |
-| `src/main/hid/drivers` | Battery drivers for each device family; `table.js` lists the simple request-and-reply devices |
-| `src/renderer` | The interface and its translations |
-| `scripts` | Build tooling, icons and the screenshot (`npx electron scripts/screenshot.js`) |
-
-`node-hid` runs in a separate utility process, so a driver fault can't take the app down.
 
 ## Contributing
 
