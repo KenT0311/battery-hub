@@ -880,19 +880,18 @@ test('VGN Dragonfly 3 uses the VXE protocol, VGN YJX mice use YJX, and LAMZU 0x3
   assert.equal(detectDriver({ vendorId: 0x37b0, productId: 0x0001, channels: [ch(0xffa0, 1), ch(0xffff, 1)] }).id, 'sinowealth');
 });
 
-test('ROG Claymore II asks 12 01 and the 1EA7 receiver answers at register 0x94 or in its heartbeat', () => {
+test('ROG Claymore II asks 12 01; the 1EA7 receiver\'s register 0x94 and heartbeat carry a link flag', () => {
   const rog = entry(0x0b05, 0x196b).steps[0];
   assert.deepEqual(rog.request.slice(0, 3), [0x00, 0x12, 0x01]);
   assert.deepEqual(rog.parse(frame([0x12, 0x01, 0, 0, 0, 0x4d, 0, 0, 1])), { capacity: 77, charging: true });
   assert.equal(rog.parse(frame([0x12, 0x01, 0, 0, 0, 0xff, 0xaa, 0, 0])).offline, true);
   assert.equal(rog.parse(frame([0x12, 0x02, 0, 0, 0, 50, 0, 0, 0])), null);
-  const mouse = entry(0x1ea7, 0x0064).steps[0];
-  assert.deepEqual(mouse.request, [0xb5, 0x05, 0, 0, 0, 0, 0, 0]);
-  // The byte TaskbarVitals read is a link flag (#447: Raigor III dumps, 0x40 from empty to full).
-  assert.throws(() => mouse.parse([0xb5, 0x05, 0x94, 0x04, 0xff, 0x09, 0x40, 0x38]), / no battery level /);
-  assert.throws(() => mouse.parse([0xb5, 0x67, 0x8e, 0x38, 0x89, 0xff, 0x09, 0x40]), / no battery level /);
-  assert.equal(mouse.parse([0xb5, 0x67, 0x8e, 0x38, 0x89, 0xff, 0x09, 0x00]).offline, true);
-  assert.equal(mouse.parse([0xb5, 0x05, 0x93, 0x04, 0, 0, 63, 0]), null);
+  // The 1EA7 receiver moved to hs6209.js: the byte TaskbarVitals read is a link flag (#447: Raigor III
+  // dumps, 0x40 from empty to full), the level comes from command 01.
+  const { parseFrame } = require('../src/main/hid/drivers/hs6209');
+  assert.deepEqual(parseFrame([0xb5, 0x05, 0x94, 0x04, 0xff, 0x09, 0x40, 0x38]), { link: 0x40 });
+  assert.deepEqual(parseFrame([0xb5, 0x67, 0x8e, 0x38, 0x89, 0xff, 0x09, 0x00]), { link: 0 });
+  assert.equal(parseFrame([0xb5, 0x05, 0x93, 0x04, 0, 0, 63, 0]), null);
 });
 
 test('ASUS ROG mice, MSI VERSA 300, Waizowl OGM 8K and the Void v2 on its cable', () => {

@@ -167,7 +167,7 @@ const ASLEEP = /^(not connected|waiting\b)|\bis (off|asleep)$/i;
 const TURNED_OFF_IN_SETTINGS = /in Settings$/;
 const NEEDS_PYTHON = /^needs Python/;
 const NO_ANSWER = /timeout|timed out|not answering/i;
-// The device answers but its receiver doesn't pass a level on (the 1EA7 receiver, NuPhy's U1 dongle).
+// The device answers but its receiver doesn't pass a level on (NuPhy's U1 dongle).
 const NO_LEVEL = / no battery level /;
 const OFF_OR_ASLEEP = /\bis (off|not answering)$/i;
 

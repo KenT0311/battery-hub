@@ -1000,26 +1000,6 @@ const DEVICES = [
     }],
   },
   {
-    // 2.4G mice on the 1EA7 receiver (issues #48, #447, #457, #395): report B5 on 0xFFB5/0x0001, 8 bytes.
-    // B5 05 makes the dongle send its registers as B5 05 <address> 04 ..; the heartbeat it sends on its
-    // own, B5 67 .., ends in the same byte as register 0x94's byte 6. TaskbarVitals took that byte for the
-    // percent, but it is a link flag: full status-page dumps of a Raigor III on 1ea7:0066 (ferloom issue
-    // #904) keep it at 0x40 from nearly empty to full and drop it to 00 when the mouse is switched off,
-    // and #447's card stayed at 49 % for days. So the receiver tells only whether the mouse is on.
-    name: '2.4G mouse (1EA7 receiver)', kind: 'mouse', vendorId: 0x1ea7, productIds: [0x0064, 0x0066],
-    channel: { usagePage: 0xffb5, usage: 0x01 },
-    steps: [{
-      request: [0xb5, 0x05, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00],
-      parse(f) {
-        if (f.length < 8 || f[0] !== 0xb5) return null;
-        const link = f[1] === 0x05 && f[2] === 0x94 ? f[6] : f[1] === 0x67 ? f[7] : null;
-        if (link === null) return null;
-        if (link === 0) return OFFLINE;
-        throw new Error('mouse gives no battery level over this receiver');
-      },
-    }],
-  },
-  {
     // ASUS ROG mice (see asusMouse): the Gladius III AimPoint (issue #118) takes 12 07 unnumbered,
     // the ROG OMNI receiver (issues #86, #424) has its own driver, rog-omni.js.
     name: 'ASUS ROG Gladius III AimPoint', kind: 'mouse', vendorId: 0x0b05, productIds: [0x1a72],
