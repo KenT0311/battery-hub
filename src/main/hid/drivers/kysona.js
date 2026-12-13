@@ -118,6 +118,12 @@ function commandChannels(logicalDevice) {
 // per step of this table (mV), straight between steps, 100 above the last (99 while charging). The
 // configurator also nudges 0 and 15 up by one. The mouse's own byte is kept when no voltage came.
 const PULSAR = 0x3710;
+// Redragon's King Pro 4K (M916-PRO-4K) software (v1.0.0.4, its HIDUsb.dll and Cfg BatteryParam; read 2026-12-13,
+// issue #432) works the level out from the voltage with this same table and the same steps, for its receivers
+// 3554:f54c / f54f and the mouse on its cable f54d. Exact ids: 3554 is also VXE's.
+const VOLTAGE_LEVEL = new Set(['3554:f54c', '3554:f54f', '3554:f54d']);
+const usesVoltage = (d) => d.vendorId === PULSAR
+  || VOLTAGE_LEVEL.has(`${(d.vendorId || 0).toString(16).padStart(4, '0')}:${(d.productId || 0).toString(16).padStart(4, '0')}`);
 const PULSAR_MV = [3050, 3420, 3480, 3540, 3600, 3660, 3720, 3760, 3800, 3840, 3880, 3920, 3940, 3960, 3980, 4000,
   4020, 4040, 4060, 4080, 4110];
 function pulsarLevel(mv, charging) {
@@ -154,7 +160,7 @@ async function readMouse(logicalDevice) {
   for (const channel of channels) {
     try {
       const reading = await readFrom(channel, channel === channels[0] ? answers : null, tenths);
-      return logicalDevice.vendorId === PULSAR ? pulsarReading(reading) : reading;
+      return usesVoltage(logicalDevice) ? pulsarReading(reading) : reading;
     } catch (e) {
       if (!/cannot write|could not read/i.test(e.message)) throw e;
       failures.push({ channel, error: e });
@@ -331,4 +337,4 @@ async function readByInput(channel, tenths = false) {
 }
 
 // The mouse reappears under another product id while charging over its cable.
-module.exports = { id: 'kysona', hasWiredIdentity: true, matches, parseFrame, parseStatus, readBattery, readMouse, readsTenths, pulsarLevel };
+module.exports = { id: 'kysona', hasWiredIdentity: true, matches, parseFrame, parseStatus, readBattery, readMouse, readsTenths, pulsarLevel, usesVoltage };

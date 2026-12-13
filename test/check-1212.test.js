@@ -193,3 +193,27 @@ test('12-13 waiting issues: PRO X 2 lookup, ONIONITE, Maono, 1919, Yealink, Darm
   const ids = require('../src/main/hid/unconfirmed').IDS;
   for (const id of ['352f:0414', '1919:1919', '6993:b204', '1915:0725', '373b:100f', '373b:1242', '24ae:187b', '342d:e411']) assert.ok(ids.has(id), id);
 });
+
+test('Keychron Link mouse bridge (#72), Link-KM (#342) and the PMO 2.4G receiver (#342)', () => {
+  const table = require('../src/main/hid/drivers/table');
+  const link = table.find({ vendorId: 0x3434, productId: 0xd030 }).steps[0];
+  assert.strictEqual(link.via, 'feature');
+  assert.deepStrictEqual(link.request.slice(0, 2), [0x51, 0x06]);
+  const f = new Array(21).fill(0); f[0] = 0x51; f[1] = 0x06; f[11] = 63; f[12] = 1;
+  assert.deepStrictEqual(link.parse(f), { capacity: 63, charging: true });
+  f[11] = 0; assert.strictEqual(link.parse(f), null);
+  assert.strictEqual(table.find({ vendorId: 0x362d, productId: 0xd107 }).name, 'Keychron Link-KM');
+  const pmo = table.find({ vendorId: 0x36b0, productId: 0x3002 });
+  const r = new Array(32).fill(0); r[0] = 0xaa; r[1] = 0x30; r[7] = 0x55; r[8] = 36; r[9] = 1;
+  assert.deepStrictEqual(pmo.steps[1].parse(r), { capacity: 36, charging: true });
+  assert.strictEqual(table.find({ vendorId: 0x3299, productId: 0x2736 }).steps, pmo.steps);
+});
+
+test('Redragon King Pro 4K receivers use the voltage table, other 3554 ids keep the mouse\'s byte (#432)', () => {
+  const k = require('../src/main/hid/drivers/kysona');
+  const { detectDriver } = require('../src/main/hid/drivers');
+  assert.ok(k.usesVoltage({ vendorId: 0x3554, productId: 0xf54f }));
+  assert.ok(k.usesVoltage({ vendorId: 0x3710, productId: 0x5406 }));
+  assert.ok(!k.usesVoltage({ vendorId: 0x3554, productId: 0xf58c }));
+  assert.strictEqual(detectDriver({ vendorId: 0x3554, productId: 0xf54f, channels: [{ usagePage: 0xff02, usage: 0x02, path: 'a' }, { usagePage: 0xff04, usage: 0x02, path: 'b' }] }).id, 'kysona');
+});

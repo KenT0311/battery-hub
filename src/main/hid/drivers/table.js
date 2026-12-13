@@ -367,6 +367,15 @@ function atkEvisionPower(f) {
 
 // PMO's SDK replies (KRUX Drox): AA <cmd> echoed, 55 at byte 7 when done.
 const pmoReply = (f, cmd) => f.length >= 9 && f[0] === 0xaa && f[1] === cmd && f[7] === 0x55;
+// PMOHub's battery status (AA 30, length 0x18): {battery: min(100, t[8]), charging: t[9]}.
+const PMO_STEPS = [
+  { request: pad([0x00, 0xaa, 0x10, 0, 0, 0], 33), parse: (f) => (pmoReply(f, 0x10) ? {} : null) },
+  {
+    request: pad([0x00, 0xaa, 0x30, 0, 0, 0x18], 33),
+    parse: (f) => (!pmoReply(f, 0x30) || f[8] < 1 ? null : { capacity: Math.min(f[8], 100), charging: f.length > 9 && f[9] > 0 }),
+  },
+  { request: pad([0x00, 0xaa, 0x11, 0, 0, 0], 33), noReply: true, wait: 30, parse: () => null },
+];
 
 // The U1 dongle 19f5:2620 refuses NuPhy IO's reads: on a real Air75 V3 ISO Dongle it answered GetBase and
 // GetFunc (offsets 20, 60, A0) with AA <cmd> FF <the request's bytes 3-7> and no data, and pushed nothing
@@ -1468,6 +1477,9 @@ const DEVICES = [
     }],
   })),
   ...[[0x3434, 'Keychron Ultra-Link 8K', [0xd028]], [0x362d, 'SKN Ultra-Link 8K', [0xd028]],
+    // Keychron's Wireless Link-KM 362d:d107 (Type A, issue #342) / d108 (Type C): the Launcher always uses this
+    // 8K mouse protocol when 0xFFC1/0x0001 is there (read 2026-12-13). Not confirmed on hardware.
+    [0x362d, 'Keychron Link-KM', [0xd107, 0xd108]],
     // VGN's "vgn-kc2" mice read the same b3 06 (its web driver; vendor driver decoded): cables and receivers.
     [0x391d, 'VGN (Keychron platform)', [0x103c, 0x103d, 0x1045, 0x1023, 0x1024, 0x1042, 0x1043, 0x1025, 0x1026, 0x1a35, 0x1a36, 0x1a3e, 0x1a20, 0x1a21, 0x1a3b, 0x1a3c, 0x1a22, 0x1a23]],
   ].map(([vendorId, name, productIds]) => ({
@@ -2039,14 +2051,29 @@ const DEVICES = [
     // confirmed on hardware.
     name: 'KRUX Drox (dongle)', kind: 'keyboard', vendorId: 0x3299, productIds: [0x2736],
     channel: { usagePage: 0xff60, usage: 0x61 },
-    steps: [
-      { request: pad([0x00, 0xaa, 0x10, 0, 0, 0], 33), parse: (f) => (pmoReply(f, 0x10) ? {} : null) },
-      {
-        request: pad([0x00, 0xaa, 0x30, 0, 0, 0x18], 33),
-        parse: (f) => (!pmoReply(f, 0x30) || f[8] < 1 ? null : { capacity: Math.min(f[8], 100) }),
-      },
-      { request: pad([0x00, 0xaa, 0x11, 0, 0, 0], 33), noReply: true, wait: 30, parse: () => null },
-    ],
+    steps: PMO_STEPS,
+  },
+  {
+    // PMO's shared 2.4G receiver 36b0:3002 (Aurora 80, PMO P75, WAVE 75, PMO 80; issue #342): PMOHub 2.1.11
+    // (pmohub.cn, read 2026-12-13) lists it as RECEIVER_24G and reads it with these same AA frames on
+    // 0xFF60/0x61. Not confirmed on hardware.
+    name: 'PMO keyboard (2.4G receiver)', kind: 'keyboard', vendorId: 0x36b0, productIds: [0x3002],
+    channel: { usagePage: 0xff60, usage: 0x61 },
+    steps: PMO_STEPS,
+  },
+  {
+    // A Keychron mouse behind the Keychron Link 3434:d030 (issue #72). Keychron's Launcher (launcher.keychron.com,
+    // read 2026-12-13) talks to it through the Link's "bridge" collection 0x008C/0x0001 with its 1K mouse
+    // protocol: feature report 0x51 06 (20 data bytes), 200 ms, then GetFeature 0x51: 06 <version 2> <vid 2>
+    // <pid 2> .. <mode at 10> <level at 11> <state at 12, non-zero charging>. Keychron keyboards on the Link
+    // have no battery command (Keychron's QMK firmware), so they give no reading. Not confirmed on hardware.
+    name: 'Keychron mouse (Keychron Link)', kind: 'mouse', vendorId: 0x3434, productIds: [0xd030],
+    channel: { usagePage: 0x008c, usage: 0x0001 },
+    steps: [{
+      via: 'feature', request: pad([0x51, 0x06], 21), reportId: 0x51, length: 21, wait: 200, tries: 4,
+      parse: (f) => (f.length < 13 || f[0] !== 0x51 || f[1] !== 0x06 || f[11] < 1 || f[11] > 100 ? null
+        : { capacity: f[11], charging: (f[12] & 3) !== 0 }),
+    }],
   },
   {
     // ATK "Waizowl" mice (ATK's web hub, class Qr; vendor driver decoded, not hardware-confirmed): report

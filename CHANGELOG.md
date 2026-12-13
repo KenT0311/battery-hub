@@ -7,6 +7,9 @@ All notable changes to this project are documented here. Versions follow
 ## [Unreleased]
 
 ### Added
+- Keychron mice behind the Keychron Link (3434:d030, issue #72) and the Wireless Link-KM (362d:d107 / d108, issue #342), asked the way Keychron's Launcher asks them. Not confirmed on hardware yet.
+- PMO keyboards (Aurora 80, PMO P75, WAVE 75, PMO 80) on PMO's 2.4G receiver 36b0:3002 (issue #342), read as PMOHub reads them, with charging. Not confirmed on hardware yet.
+- Redragon King Pro 4K (M916-PRO-4K, 3554:f54c / f54f, issue #432): the level is worked out from the mouse's voltage, as Redragon's own software does. Not confirmed on hardware yet.
 - Darmoshark M5 Pro on its MOJI 8K receiver (1915:0725, issue #483), read as Darmoshark's own web driver reads it. Not confirmed on hardware yet.
 - FGG MADLIONS MAD G on its MAG 1K dongle (373b:100f / 1010, issue #492), read as FGG's own FGG HUB reads it, with charging. Not confirmed on hardware yet.
 - Dark Project ONIONITE 87 on its 2.4G receiver (342d:e411, issues #484, #486), asked the way Dark Project's own WEB LAB asks it. No charging flag. Not confirmed on hardware yet.
@@ -27,6 +30,7 @@ All notable changes to this project are documented here. Versions follow
 
 ### Changed
 - Logitech G PRO X 2 LIGHTSPEED (issue #256): the headset is first asked where its battery feature is, as HeadsetControl now does, and the fixed position is only the fallback.
+- KRUX Drox: charging now shows too (byte 9 of the battery answer, as PMOHub reads it).
 - Pulsar mice (such as the TenZ 2.0 on the LINK 2 dongle, issue #467): the level is now worked out from the battery voltage the mouse sends, the way Pulsar's own configurator does, so it matches what Pulsar's software shows.
 - Confirmed by their owners: XP-Pen tablets over Bluetooth (Deco mini7W V2, issue #329), the AULA S75 Pro on its 2.4G dongle (issue #81) and the Redragon M602-KS on its receiver (issue #271) and the Razer Barracuda X (2022) on its 2.4 GHz dongle 1532:0550 (issue #480). The Keychron M3 on the Keychron Link works when added with Set up (issue #460).
 

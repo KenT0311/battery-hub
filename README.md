@@ -161,13 +161,14 @@ Battery Hub reads the devices below directly, plus any Bluetooth device that rep
 | ATK keyboards | not confirmed yet: YOGO 75 PRO on its 2.4G dongle (373b:11ff), A87 Ultra, A98 Ultra and RS8 Neo on their 8K receivers (373b:1242, 1244, 1255) |
 | BEITONG | not confirmed yet: BTP-KP70A on its XInput dongle (20bc:5130) |
 | GameSir | not confirmed yet: Nova 2 Lite and Nova 2 (receiver 3537:1098), Super Nova (receiver 3537:103e), Cyclone 2. The Nova Lite on its receiver 3537:1040 can't be read yet |
-| Redragon | M690 PRO (receiver), M901P-KS, M602-KS (receiver); M913 and other mice on Compx receivers |
+| Redragon | M690 PRO (receiver), M901P-KS, M602-KS (receiver); M913 and other mice on Compx receivers; not confirmed yet: King Pro 4K (M916-PRO-4K, 3554:f54c / f54f), with the level worked out from the voltage as Redragon's software does |
 | Darmoshark | M3, N5 and other Darmoshark mice and receivers; not confirmed yet: M5 Pro on its MOJI 8K receiver (1915:0725) |
 | AULA, EWEADN, AJAZZ | Keyboards on their SONiX 2.4G receivers, AULA F108 Pro dongle, AJAZZ AF82 and AULA S75 Pro (2.4G dongle); not confirmed yet: AJAZZ AK820 MAX, AULA F87 Pro V2C, AULA MINI60 HE (cable), AULA keyboards on BY Tech's 8K Wireless Receiver (372e:106c, such as the HERO 68 XS), Weikav NUT75, NUT65 V2 and MOX65 (2.4G receiver 0c45:fef9) and EWEADN DK87, DK68, DK75 and T75 (2.4G receiver 056d:c077) |
 | Lofree | Flow Lite84 |
 | GANSS | GS3075T (2.4G) |
 | Alienware | Pro Wireless Gaming Keyboard |
 | Red Square | Alumix TKL |
+| PMO | not confirmed yet: Aurora 80, PMO P75, WAVE 75 and PMO 80 on PMO's 2.4G receiver (36b0:3002) |
 | Dark Project | not confirmed yet: ONIONITE 87 on its 2.4G receiver (342d:e411) |
 | FGG MADLIONS | not confirmed yet: MAD G on its MAG 1K dongle (373b:100f, 1010) |
 | Maono | not confirmed yet: PD100W mic through its Wireless Mic RX receiver (352f:0414) |
@@ -184,7 +185,7 @@ Battery Hub reads the devices below directly, plus any Bluetooth device that rep
 | Akko, Telink, Wobkey | Mice on the Akko 8K receiver, and Telink mice and Wobkey keyboards on the same platform, and keyboards on Akko's 2.4G receiver (not confirmed yet) |
 | Ardor Gaming | not confirmed yet: Renegade mouse (2.4G receiver 25a7:fa4a) |
 | VGN | Dragonfly 3 MasterGT, Dragonfly Y2 / F1 V2, F1 V2 Extreme, Falcon3 Extreme and other VGN mice; N75 V2, V108, V87 V2, V98pro V3 keyboard dongles; not confirmed yet: V98Pro V4 (2.4G dongle) |
-| Keychron, SKN | Mice on the Ultra-Link 8K receiver; Nape Pro trackball; Keychron M3 on the Keychron Link (added with Set up) |
+| Keychron, SKN | Mice on the Ultra-Link 8K receiver; Nape Pro trackball; Keychron M3 on the Keychron Link (added with Set up); not confirmed yet: Keychron mice on the Keychron Link (3434:d030) and the Wireless Link-KM (362d:d107, d108) without Set up |
 | YJX-chip 2.4G receiver | AJAZZ, XCTECH and other mice on YJX receivers (the same platform as MCHOSE G-series mice) |
 | Compx 2.4G receiver | AULA F87 Pro and F99 Pro, Lingbao K98, MCHOSE G75 keyboards; not confirmed yet: HATOR HELLYBERRY HK75WL, BASIKE BA-KEY391 and Royal Kludge keyboards on the receiver 258a:0150, the Zebronics mouse receiver (3554:fc0a) |
 
