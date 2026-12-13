@@ -280,6 +280,16 @@ function maonoBattery(f) {
   }
   return reading;
 }
+// MelGeek Hive's 256 protocol: 10 60 answers and F0 B0 pushes, after the report id when there is one.
+function melgeekBattery(f) {
+  const o = [1, 0].find((i) => (f[i] === 0x10 && f[i + 1] === 0x60) || (f[i] === 0xf0 && f[i + 1] === 0xb0));
+  if (o === undefined || f.length < o + 11) return null;
+  const level = f[o + 10];
+  if (level < 1 || level > 100) return null;
+  const long = f[o + 2] > 19 && f.length >= o + 17;
+  const current = long ? (f[o + 15] | (f[o + 16] << 8)) : 0;
+  return { capacity: level, charging: f[o + 9] === 8 || (current > 0 && current < 0x8000) };
+}
 const LOGITECH_CENTURION = { usagePage: 0xffa0, usage: 0x01, interface: 3 };
 
 // EPOS "Capricorn" datagrams (hiyufan/eposctl, MIT: decompiled from EPOS Gaming Suite, checked on an
@@ -1885,6 +1895,17 @@ const DEVICES = [
         || ((f[2] | (f[3] << 8)) & 0x3ff) < 16 || f[4] !== 0x0a || f[5] !== 0x00 || f[8] !== 0x02
         || f[13] < 1 || f[13] > 100 ? null : { capacity: f[13], charging: f[14] === 1 }),
     }],
+  },
+  {
+    // MelGeek's MG-Dongle 0416:e324 (issue #441), as MelGeek Hive (hive.melgeek.com, its Rust WASM core read
+    // with wabt on 2026-12-14) asks it on its "256" protocol: 10 60, zero-padded; the answer repeats 10 60,
+    // byte 2 its length (over 19: the long form), byte 9 the link (8 USB, 9 2.4G), byte 10 the level (Hive
+    // takes it only up to 100), long form bytes 15-16 the current (above 0: charging). The dongle also
+    // pushes F0 B0 frames with the same layout. Hive sends with report F0 when the dongle has it, else its
+    // largest report; the owner's scan doesn't show which, so the ids are tried in turn. Not confirmed.
+    name: 'MelGeek keyboard (MG-Dongle)', kind: 'keyboard', vendorId: 0x0416, productIds: [0xe324],
+    channel: [{ usagePage: 0xff01 }, { usagePage: 0xff00 }],
+    steps: [{ request: [0x00, 0x10, 0x60], reportIds: [0xf0, 0, 1, 2, 3, 4, 5, 6, 7, 8], timeoutMs: 1700, parse: melgeekBattery }],
   },
   {
     // Jabra Link 390 (HeadsetControl PR #632, 2e51 on Windows) and Link 380 (PR #596, 24c7).

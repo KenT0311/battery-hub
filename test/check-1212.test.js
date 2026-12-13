@@ -233,3 +233,17 @@ test('Razer Mouse Dock Pro: the docked mouse\'s model from command 00/BF (#336)'
   // the battery request is unchanged
   assert.deepStrictEqual(r.buildRequest(0x1f, 0x80).slice(5, 8), [0x02, 0x07, 0x80]);
 });
+
+test('MelGeek MG-Dongle: Hive\'s 10 60, level at byte 10 after the header (#441)', () => {
+  const step = require('../src/main/hid/drivers/table').find({ vendorId: 0x0416, productId: 0xe324 }).steps[0];
+  assert.deepStrictEqual(step.request, [0x00, 0x10, 0x60]);
+  assert.strictEqual(step.reportIds[0], 0xf0);
+  const fr = (b) => b.concat(new Array(64 - b.length).fill(0));
+  // report id F0, short form: 2.4G, 97 %, 3.8 V
+  assert.deepStrictEqual(step.parse(fr([0xf0, 0x10, 0x60, 0x0e, 0, 0, 0, 0, 0, 0, 0x09, 0x61, 0x26])), { capacity: 97, charging: false });
+  // pushed F0 B0, long form with current above 0
+  const push = fr([0x06, 0xf0, 0xb0, 0x18, 0, 0, 0, 0, 0, 0, 0x09, 50, 0, 0x7c, 0x01, 25, 0x0c, 0x00]);
+  assert.deepStrictEqual(step.parse(push), { capacity: 50, charging: true });
+  assert.strictEqual(step.parse(fr([0xf0, 0x10, 0x60, 0x0e, 0, 0, 0, 0, 0, 0, 0x09, 0xc8])), null); // over 100
+  assert.strictEqual(step.parse(fr([0xf0, 0x10, 0x61])), null);
+});

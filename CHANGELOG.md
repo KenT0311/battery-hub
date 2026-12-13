@@ -7,6 +7,7 @@ All notable changes to this project are documented here. Versions follow
 ## [Unreleased]
 
 ### Added
+- MelGeek keyboards on the MG-Dongle (0416:e324, issue #441), asked the way MelGeek Hive asks the dongle, with charging. Not confirmed on hardware yet.
 - Razer Mouse Dock Pro: its card now shows which mouse is on the dock under its name (such as "Basilisk V3 Pro"), as the dock reports it (issue #336, an idea and the command from its owner).
 - Keychron mice behind the Keychron Link (3434:d030, issue #72) and the Wireless Link-KM (362d:d107 / d108, issue #342), asked the way Keychron's Launcher asks them. Not confirmed on hardware yet.
 - PMO keyboards (Aurora 80, PMO P75, WAVE 75, PMO 80) on PMO's 2.4G receiver 36b0:3002 (issue #342), read as PMOHub reads them, with charging. Not confirmed on hardware yet.

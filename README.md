@@ -171,6 +171,7 @@ Battery Hub reads the devices below directly, plus any Bluetooth device that rep
 | PMO | not confirmed yet: Aurora 80, PMO P75, WAVE 75 and PMO 80 on PMO's 2.4G receiver (36b0:3002) |
 | Dark Project | not confirmed yet: ONIONITE 87 on its 2.4G receiver (342d:e411) |
 | FGG MADLIONS | not confirmed yet: MAD G on its MAG 1K dongle (373b:100f, 1010) |
+| MelGeek | not confirmed yet: keyboards on the MG-Dongle (0416:e324) |
 | Maono | not confirmed yet: PD100W mic through its Wireless Mic RX receiver (352f:0414) |
 | Yealink | not confirmed yet: a headset on the BT51 Bluetooth dongle (6993:b204) |
 | Other 2.4G receivers | not confirmed yet: mice on the USB Receiver 1919:1919 |
