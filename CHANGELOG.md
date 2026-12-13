@@ -9,6 +9,7 @@ All notable changes to this project are documented here. Versions follow
 ### Added
 - Razer Mouse Dock Pro: its card now shows which mouse is on the dock under its name (such as "Basilisk V3 Pro"), as the dock reports it (issue #336, an idea and the command from its owner).
 - Genesis Zircon 660 Pro on its 2.4G dongle (331a:502e, issue #485): level (in 10 % steps) and charging, asked the way Genesis' own Zircon 660 Pro software asks it. Not confirmed on hardware yet.
+- LunaFury TYPE33 on its 8K receiver (373e:0084, issue #422): LunaFury's own web driver asks it for the battery exactly as Battery Hub asks LAMZU-style receivers, so it is now listed. Not confirmed on hardware yet.
 - Darmoshark M5 Pro on its MOJI 8K receiver (1915:0725, issue #483), read as Darmoshark's own web driver reads it. Not confirmed on hardware yet.
 - FGG MADLIONS MAD G on its MAG 1K dongle (373b:100f / 1010, issue #492), read as FGG's own FGG HUB reads it, with charging. Not confirmed on hardware yet.
 - Redragon King Pro 4K (M916-PRO-4K, 3554:f54c / f54f, issue #432): the level is worked out from the mouse's voltage, as Redragon's own software does. Not confirmed on hardware yet.
@@ -32,6 +33,8 @@ All notable changes to this project are documented here. Versions follow
 - BEITONG BTP-KP70A on its XInput dongle (20bc:5130, issue #458): level and charging, as BEITONG's own iControl app reads them, instead of Windows' coarse Xbox reading. Not confirmed on hardware yet.
 
 ### Changed
+- DAREU mice on Compx receivers (such as the A950 Air, issue #392): the second charging state DAREU's own ALL IN ONE app shows with a charging bolt now shows as charging too.
+- GameSir Nova 2 Lite: a level the controller reports above 100 shows as 100, as GameSir Connect does, instead of no reading.
 - Pulsar mice (such as the TenZ 2.0 on the LINK 2 dongle, issue #467): the level is now worked out from the battery voltage the mouse sends, the way Pulsar's own configurator does, so it matches what Pulsar's software shows.
 - Logitech G PRO X 2 LIGHTSPEED (issue #256): the headset is first asked where its battery feature is, as HeadsetControl now does, and the fixed position is only the fallback.
 - KRUX Drox: charging now shows too (byte 9 of the battery answer, as PMOHub reads it).

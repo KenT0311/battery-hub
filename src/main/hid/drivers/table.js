@@ -1349,7 +1349,7 @@ const DEVICES = [
     channel: { usagePage: 0xff7a },
     steps: [{
       request: [0x00, 0x01, 0x01],
-      parse: (f) => (f.length < 19 || f[0] === 0xf4 ? null : f[18] === 0xff ? { charging: true } : f[18] >= 1 && f[18] <= 100 ? { capacity: f[18], charging: false } : null),
+      parse: (f) => (f.length < 19 || f[0] === 0xf4 ? null : f[18] === 0xff ? { charging: true } : f[18] >= 1 ? { capacity: Math.min(f[18], 100), charging: false } : null),
     }],
   },
   {

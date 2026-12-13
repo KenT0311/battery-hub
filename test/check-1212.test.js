@@ -262,3 +262,11 @@ test('Genesis Zircon 660 Pro: Genesis software 05 24 FA 48, voltage in 10 % step
   assert.strictEqual(step.parse([0x05, 0x24, 0xfa, 0x48, 0x40, 0x03, 0x00]).capacity, 30); // 832 -> 3432 mV
   assert.strictEqual(step.parse([0x05, 0x24, 0xfa, 0x48, 0x00, 0x03, 0x00]).capacity, 10); // 768 -> 3168 mV
 });
+
+test('DAREU Compx receivers: charging state 2 is charging too, other makers only 1 (#392)', () => {
+  const k = require('../src/main/hid/drivers/kysona');
+  const f = [0x08, 0x04, 0, 0, 0, 0, 60, 2, 0x0f, 0xa0];
+  assert.strictEqual(k.parseFrame(f).charging, false);
+  assert.strictEqual(k.parseFrame(f, false, true).charging, true);
+  assert.strictEqual(k.parseFrame([0x08, 0x04, 0, 0, 0, 0, 60, 1, 0, 0]).charging, true);
+});
