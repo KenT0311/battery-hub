@@ -247,3 +247,18 @@ test('MelGeek MG-Dongle: Hive\'s 10 60, level at byte 10 after the header (#441)
   assert.strictEqual(step.parse(fr([0xf0, 0x10, 0x60, 0x0e, 0, 0, 0, 0, 0, 0, 0x09, 0xc8])), null); // over 100
   assert.strictEqual(step.parse(fr([0xf0, 0x10, 0x61])), null);
 });
+
+test('Genesis Zircon 660 Pro: Genesis software 05 24 FA 48, voltage in 10 % steps (#485)', () => {
+  const table = require('../src/main/hid/drivers/table');
+  const e = table.find({ vendorId: 0x331a, productId: 0x502e, channels: [] });
+  const step = e.steps[0];
+  assert.strictEqual(step.request.length, 33);
+  assert.deepStrictEqual(step.request.slice(0, 4), [0x05, 0x24, 0xfa, 0x48]);
+  // raw 1000 -> 4125 mV -> 90 %
+  assert.deepStrictEqual(step.parse([0x05, 0x24, 0xfa, 0x48, 0xe8, 0x03, 0x00]), { capacity: 90, charging: false });
+  assert.deepStrictEqual(step.parse([0x05, 0x24, 0xfa, 0x48, 0xe8, 0x03, 0x01]), { capacity: 90, charging: true });
+  assert.deepStrictEqual(step.parse([0x05, 0x24, 0xfa, 0x48, 0x00, 0x00, 0x00]), { offline: true });
+  assert.strictEqual(step.parse([0x05, 0x24, 0xfa, 0x49, 0xe8, 0x03, 0x00]), null); // a DPI/profile frame
+  assert.strictEqual(step.parse([0x05, 0x24, 0xfa, 0x48, 0x40, 0x03, 0x00]).capacity, 30); // 832 -> 3432 mV
+  assert.strictEqual(step.parse([0x05, 0x24, 0xfa, 0x48, 0x00, 0x03, 0x00]).capacity, 10); // 768 -> 3168 mV
+});

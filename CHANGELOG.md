@@ -8,6 +8,7 @@ All notable changes to this project are documented here. Versions follow
 
 ### Added
 - Razer Mouse Dock Pro: its card now shows which mouse is on the dock under its name (such as "Basilisk V3 Pro"), as the dock reports it (issue #336, an idea and the command from its owner).
+- Genesis Zircon 660 Pro on its 2.4G dongle (331a:502e, issue #485): level (in 10 % steps) and charging, asked the way Genesis' own Zircon 660 Pro software asks it. Not confirmed on hardware yet.
 - Darmoshark M5 Pro on its MOJI 8K receiver (1915:0725, issue #483), read as Darmoshark's own web driver reads it. Not confirmed on hardware yet.
 - FGG MADLIONS MAD G on its MAG 1K dongle (373b:100f / 1010, issue #492), read as FGG's own FGG HUB reads it, with charging. Not confirmed on hardware yet.
 - Redragon King Pro 4K (M916-PRO-4K, 3554:f54c / f54f, issue #432): the level is worked out from the mouse's voltage, as Redragon's own software does. Not confirmed on hardware yet.

@@ -280,6 +280,17 @@ function maonoBattery(f) {
   }
   return reading;
 }
+// Genesis' own Zircon 660 Pro software (v1.0, its WillGetBatteryThread): answer 05 24 FA 48, bytes 4-5 the
+// battery raw (little-endian, x990/240 = mV), byte 6 charging; 4-6 all zero is "MOUSE OFF". The level is
+// its 10 % table, the steps the app shows.
+const GENESIS_STEPS = [[4200, 100], [4100, 90], [4000, 80], [3900, 70], [3800, 60], [3700, 50], [3500, 40], [3400, 30], [3200, 20]];
+function genesisZircon(f) {
+  if (f.length < 7 || f[3] !== 0x48) return null;
+  if (!f[4] && !f[5] && !f[6]) return OFFLINE;
+  const mv = Math.floor((((f[5] << 8) | f[4]) * 990) / 240);
+  const hit = GENESIS_STEPS.find(([v]) => mv >= v);
+  return { capacity: hit ? hit[1] : 10, charging: f[6] !== 0 };
+}
 // MelGeek Hive's 256 protocol: 10 60 answers and F0 B0 pushes, after the report id when there is one.
 function melgeekBattery(f) {
   const o = [1, 0].find((i) => (f[i] === 0x10 && f[i + 1] === 0x60) || (f[i] === 0xf0 && f[i + 1] === 0xb0));
@@ -1895,6 +1906,14 @@ const DEVICES = [
         || ((f[2] | (f[3] << 8)) & 0x3ff) < 16 || f[4] !== 0x0a || f[5] !== 0x00 || f[8] !== 0x02
         || f[13] < 1 || f[13] > 100 ? null : { capacity: f[13], charging: f[14] === 1 }),
     }],
+  },
+  {
+    // Genesis Zircon 660 Pro on its 2.4G dongle 331a:502e (issue #485), as Genesis' own Zircon 660 Pro software
+    // asks it: output report 5, 33 bytes, 05 24 FA 48, on the collection with no usage on page 01 (the app's
+    // ini names 502e and the cable 5031, where it just shows 100 %). Not confirmed on hardware yet.
+    name: 'Genesis Zircon 660 Pro', kind: 'mouse', vendorId: 0x331a, productIds: [0x502e],
+    channel: [{ usagePage: 0x01, usage: null }, { usagePage: 0x01, usage: 0 }],
+    steps: [{ request: [0x05, 0x24, 0xfa, 0x48, ...new Array(29).fill(0)], parse: genesisZircon }],
   },
   {
     // MelGeek's MG-Dongle 0416:e324 (issue #441), as MelGeek Hive (hive.melgeek.com, its Rust WASM core read
