@@ -217,3 +217,19 @@ test('Redragon King Pro 4K receivers use the voltage table, other 3554 ids keep 
   assert.ok(!k.usesVoltage({ vendorId: 0x3554, productId: 0xf58c }));
   assert.strictEqual(detectDriver({ vendorId: 0x3554, productId: 0xf54f, channels: [{ usagePage: 0xff02, usage: 0x02, path: 'a' }, { usagePage: 0xff04, usage: 0x02, path: 'b' }] }).id, 'kysona');
 });
+
+test('Razer Mouse Dock Pro: the docked mouse\'s model from command 00/BF (#336)', () => {
+  const r = require('../src/main/hid/drivers/razer');
+  const req = r.buildRequest(0x1f, 0xbf, 0x00, 0x1f);
+  assert.deepStrictEqual([req[1], req[5], req[6], req[7]], [0x1f, 0x1f, 0x00, 0xbf]);
+  let x = 0; for (let i = 2; i < 88; i++) x ^= req[i];
+  assert.strictEqual(req[88], x);
+  assert.strictEqual(r.dockedModel([0x02, 0x01, 0x00, 0xab, 0x00, 0xff, 0xff]), 'Basilisk V3 Pro'); // the owner's answer
+  assert.strictEqual(r.dockedModel([0x02, 0x01, 0xff, 0xff]), null);
+  assert.strictEqual(r.dockedModel([0x02, 0x01, 0x00, 0x00]), null);
+  const reply = new Array(90).fill(0); reply[0] = 0x02; reply[6] = 0x00; reply[7] = 0xbf; reply[10] = 0x00; reply[11] = 0xab;
+  assert.deepStrictEqual(r.parseReply(reply, 0xbf, 0x00).slice(0, 4), [0, 0, 0, 0xab]);
+  assert.strictEqual(r.parseReply(reply, 0xbf), null); // the battery class doesn't take it
+  // the battery request is unchanged
+  assert.deepStrictEqual(r.buildRequest(0x1f, 0x80).slice(5, 8), [0x02, 0x07, 0x80]);
+});
