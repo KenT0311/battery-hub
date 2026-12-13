@@ -16,7 +16,7 @@ All notable changes to this project are documented here. Versions follow
 - Rapoo VT9 PRO 4K (the first version) on its receiver (24ae:1205, issue #466): level, from the message the mouse sends by itself, read the way Rapoo's own AHUB driver reads its Telink mice (the owner's scan reads 99 % at their 99 %). Nothing is written to it. Not confirmed on hardware yet.
 
 ### Changed
-- Confirmed by their owners: XP-Pen tablets over Bluetooth (Deco mini7W V2, issue #329), the AULA S75 Pro on its 2.4G dongle (issue #81) and the Redragon M602-KS on its receiver (issue #271). The Keychron M3 on the Keychron Link works when added with Set up (issue #460).
+- Confirmed by their owners: XP-Pen tablets over Bluetooth (Deco mini7W V2, issue #329), the AULA S75 Pro on its 2.4G dongle (issue #81) and the Redragon M602-KS on its receiver (issue #271) and the Razer Barracuda X (2022) on its 2.4 GHz dongle 1532:0550 (issue #480). The Keychron M3 on the Keychron Link works when added with Set up (issue #460).
 
 ### Fixed
 - A device that came back with another serial number (the ROG OMNI RECEIVER, issue #424) showed "not connected" on its card while Add device offered it as a new device, and adding it again made one more card each time. Its card now follows it, when it is the only one of its kind connected.
