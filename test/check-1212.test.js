@@ -100,3 +100,10 @@ test('BEITONG BTP-KP70A dongle 20bc:5130: iControl 02 15 base info, the owner\'s
   assert.strictEqual(step.parse(fill(hx('02 21 00 12 02 45 58 e7'))), null);
   assert.ok(require('../src/main/hid/unconfirmed').IDS.has('20bc:5130'));
 });
+
+test('INZONE H9/H7 serial: a level outside the protocol is "not answering", not a crash (#461)', async () => {
+  const driver = require('../src/main/hid/drivers/inzone-serial');
+  assert.strictEqual(driver.toReading({ status: 1, level: 0xc9 }), null);
+  assert.deepStrictEqual(driver.toReading({ status: 1, level: 0xc8 }), { capacity: 100, charging: true });
+  assert.deepStrictEqual(driver.toReading({ status: 0, level: 0xff }), { off: true });
+});

@@ -111,7 +111,7 @@ Battery Hub reads the devices below directly, plus any Bluetooth device that rep
 | Bluetooth | Any paired device that reports its battery to Windows; not confirmed yet: AirPods Max and Beats headphones (Studio3, Solo3, BeatsX, Powerbeats3) while connected, in steps of 10 % |
 | Xbox | Wireless controllers |
 | PlayStation | DualSense, DualSense Edge, DualShock 4 (USB and Bluetooth) |
-| Sony | INZONE Buds (USB dongle), INZONE H5, INZONE H9 II; PULSE 3D, Gold and Platinum wireless headsets |
+| Sony | INZONE Buds (USB dongle), INZONE H5, INZONE H9 II, INZONE H9 (first version, over its dongle's serial port, while INZONE Hub is closed; not confirmed yet: the H7); PULSE 3D, Gold and Platinum wireless headsets |
 | Nintendo | Switch Pro Controller and clones, Joy-Con (Bluetooth) |
 | Flydigi | Vader 4 Pro, Vader 5 Pro, Apex 4, 5 and 6; not confirmed yet: Controller Charging Dock 2 Pro (37d7:6001, the docked controller's level in steps of 20 %) |
 | 8BitDo | Ultimate 2 Wireless and Bluetooth, Ultimate 3 (D-input mode). Not the Ultimate 2C: it doesn't report its battery (8BitDo's own software doesn't show it either) |

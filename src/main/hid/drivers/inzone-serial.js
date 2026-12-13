@@ -99,8 +99,8 @@ async function readBattery() {
     const frame = parseFrame(await exchange());
     if (!frame) continue;
     const reading = toReading(frame);
+    if (!reading) throw new Error('headset is not answering'); // a level this protocol doesn't use
     if (reading.off) throw new Error('headset is off');
-    if (!reading) throw new Error('headset is not answering');
     return { ...reading, voltageMv: null };
   }
   throw new Error('headset is off');

@@ -7,6 +7,7 @@ All notable changes to this project are documented here. Versions follow
 ## [Unreleased]
 
 ### Added
+- SONY INZONE H9 and H7, the first versions (054c:0e53, issue #475): level and charging over the dongle's serial port, the way INZONE Hub talks to it, from @xunmo1 (pull request #461), tested on a real H9. A serial port can't be shared, so the level shows while INZONE Hub is closed. The H7, which uses the same dongle, isn't confirmed yet.
 - Glorious Series One PRO Wireless (258a:2031 and its cable 2018, issue #472), Model O PRO Wireless and Model D PRO Wireless: Glorious CORE reads them the same way as the Model O 2 PRO. Not confirmed on hardware yet.
 - BEITONG BTP-KP70A on its XInput dongle (20bc:5130, issue #458): level and charging, as BEITONG's own iControl app reads them, instead of Windows' coarse Xbox reading. Not confirmed on hardware yet.
 - ASUS ROG Cetra Open Wireless (0b05:1cac, issue #479): both earbuds' levels (the card shows the lower one) and charging, asked the way ASUS's own Gear Link web app asks. Not confirmed on hardware yet.
