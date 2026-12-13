@@ -116,8 +116,7 @@ The version in `package.json` must go up each time (the Store refuses the same o
   of `build` in `package.json`. `packaging/store/AppxManifest.xml`: the manifest template, with the
   startup task (`BatteryHubStartup`) and the Bluetooth capability.
 - `packaging/store/appx/*.png`: the Start menu and tile images, drawn by
-  `npx electron scripts/make-store-assets.js` from the teal tile `assets/brand/watcher-tile.png`
-  (since 2.1.0; 2.0.13 had the plain robot with no tile).
+  `npx electron scripts/make-store-assets.js` from `assets/brand/watcher.png`.
 - In the app, `src/main/msix.js` knows it is the Store copy (`process.windowsStore`). Then
   `main.js` turns the updater off, skips its own app id (the package has one), and switches
   Launch at login through `startup-task.exe` (`src/main/batteries/StartupTask.cs`).
