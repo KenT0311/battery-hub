@@ -1502,7 +1502,9 @@ const DEVICES = [
   },
   {
     // The X9's protocol behind a C-Media dongle (HeadsetControl mchose_v9_pro, issue #43).
-    name: 'MCHOSE V9 PRO', kind: 'headset', vendorId: 0x291d, productIds: [0x385d],
+    // 291d:385d is C-Media's generic dongle id, also on the GamePro Skadi (#318) and the Secret Gear SX2
+    // Ultra (#488), which don't answer this; MCHOSE's M HUB itself takes only "V9 PRO" / "G9 PRO" names.
+    name: 'MCHOSE V9 PRO', kind: 'headset', vendorId: 0x291d, productIds: [0x385d], product: /\b[VG]9\s*PRO\b/i,
     channel: { usagePage: 0xff90 },
     steps: [{ request: pad([0x55, 0x65, 0x01], 64), parse: mchoseStatus }],
   },

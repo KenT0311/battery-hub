@@ -506,7 +506,10 @@ test('Corsair Bragi headsets read the battery in tenths, and know a missing head
 });
 
 test('MCHOSE V9 PRO reads like the X9, and the Astro A50 Gen 4 checks the headset is linked first', () => {
-  const v9 = entry(0x291d, 0x385d).steps[0];
+  const v9 = table.find({ vendorId: 0x291d, productId: 0x385d, product: 'MCHOSE V9 PRO' }).steps[0];
+  // the same generic C-Media dongle id under other headsets' names isn't claimed (#318, #488)
+  assert.equal(table.find({ vendorId: 0x291d, productId: 0x385d, product: 'GEAR SX2 Ultra' }), null);
+  assert.equal(table.find({ vendorId: 0x291d, productId: 0x385d, product: 'Skadi HSW191B' }), null);
   assert.deepEqual(v9.request.slice(0, 3), [0x55, 0x65, 0x01]);
   assert.deepEqual(v9.parse(frame([0x55, 0x65, 0x32, 0x02])), { capacity: 50, charging: false });
   assert.deepEqual(v9.parse(frame([0x55, 0x65, 0x64, 0x04])), { capacity: 100, charging: false }); // #43's scan

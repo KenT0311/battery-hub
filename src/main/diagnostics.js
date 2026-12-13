@@ -21,6 +21,7 @@ const URL_LIMIT = 2000; // Windows can't open a link over 2081 characters
 const CUT_SHORT = '(Cut short to fit a link. Paste the full report here.)';
 const FRAMES_IN_REPORT = 12;
 const BYTES_PER_FRAME = 32;
+const MAX_BYTES_PER_FRAME = 64;
 const KEYBOARD_REPEATS = 3;
 const BLUETOOTH_PATH = /0000(1124|1812)-0000-1000-8000-00805f9b34fb/i;
 const BRIEF_LINES = /^(Verdict|Windows|Package fingerprint|- (FAIL|WARN))/;
@@ -331,9 +332,18 @@ function maskIds(bytes) {
   return out;
 }
 
+// A frame shows its first 32 bytes, or up to its last non-zero byte within 64: a long report can carry
+// the battery past byte 32 (the GameSir Cyclone 2's is byte 36, issue #495).
+function shownLength(bytes) {
+  let last = bytes.length - 1;
+  while (last >= 0 && !bytes[last]) last--;
+  return Math.min(bytes.length, Math.max(BYTES_PER_FRAME, Math.min(last + 1, MAX_BYTES_PER_FRAME)));
+}
+
 function frameLine(frame) {
-  const hex = maskIds(frame.bytes.slice(0, BYTES_PER_FRAME)).join('');
-  const more = frame.bytes.length > BYTES_PER_FRAME ? '...' : '';
+  const shown = shownLength(frame.bytes);
+  const hex = maskIds(frame.bytes.slice(0, shown)).join('');
+  const more = frame.bytes.length > shown ? '...' : '';
   const kind = frame.reportKind === 'input' ? '' : 'feature ';
   return `${hex4(frame.usagePage)}:${hex4(frame.usage)} ${kind}report ${frame.reportId}, seen ${frame.count}x: ${hex}${more}`;
 }
@@ -501,4 +511,4 @@ async function runChecks(deps) {
   return { checks: shown, verdict, report, ...requestUrl(report) };
 }
 
-module.exports = { fetchLatestVersion, checkVersion, runChecks, deviceReport, worksReport, isExpectedFailure, verdictOf, formatReport, requestUrl, sanitize, isNewer, checkDevice, checkDeviceReader, checkPython, readLog, checkPackage, splitForcedCloses, checkCrashes };
+module.exports = { fetchLatestVersion, checkVersion, runChecks, deviceReport, worksReport, isExpectedFailure, verdictOf, formatReport, requestUrl, sanitize, isNewer, checkDevice, checkDeviceReader, checkPython, readLog, checkPackage, splitForcedCloses, checkCrashes, frameLine };

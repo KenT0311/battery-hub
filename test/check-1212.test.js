@@ -118,3 +118,23 @@ test('Pulsar mice: the level comes from the voltage, as Pulsar\'s own configurat
   assert.strictEqual(k.pulsarLevel(2900, false), null); // below the table: the mouse's own byte stays
   assert.strictEqual(k.pulsarLevel(0, false), null);
 });
+
+test('scan lines show a long frame up to its last data byte within 64 (#495)', () => {
+  const { frameLine } = require('../src/main/diagnostics');
+  const bytes = new Array(64).fill(0); bytes[0] = 0x12; bytes[35] = 0x01; bytes[36] = 0x1e;
+  const line = frameLine({ usagePage: 0xfff0, usage: 0x40, reportKind: 'input', reportId: 18, count: 5, bytes });
+  assert.match(line, /: 12(00){34}011e\.\.\.$/);
+  const short = new Array(64).fill(0); short[0] = 0x04;
+  assert.match(frameLine({ usagePage: 0xffa0, usage: 1, reportKind: 'input', reportId: 4, count: 1, bytes: short }), /: 04(00){31}\.\.\.$/);
+});
+
+test('GameSir Cyclone 2: GameSir Connect\'s report 0x12, byte 36 level, byte 35 charging (#495)', () => {
+  const c = require('../src/main/hid/drivers/controllers');
+  const { detectDriver } = require('../src/main/hid/drivers');
+  assert.strictEqual(detectDriver({ vendorId: 0x3537, productId: 0x0575, product: 'GameSir-Cyclone 2', channels: [{ usagePage: 0xfff0, usage: 0x40, path: 'a' }] }).id, 'controllers');
+  const f = new Array(64).fill(0); f[0] = 0x12; f[36] = 30;
+  assert.deepStrictEqual(c.parseGameSirC2(f), { capacity: 30, charging: false });
+  f[35] = 1; assert.deepStrictEqual(c.parseGameSirC2(f), { capacity: 30, charging: true });
+  f[36] = 0; assert.strictEqual(c.parseGameSirC2(f), null);
+  assert.ok(require('../src/main/hid/unconfirmed').IDS.has('3537:0575'));
+});

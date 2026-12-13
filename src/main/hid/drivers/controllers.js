@@ -10,6 +10,7 @@
 //   NVIDIA SHIELD controller                                SDL_hidapi_shield.c
 //   Amazon Luna over Bluetooth                              SDL_hidapi_luna.c
 //   SInput pads (Hand Held Legend ProGCC and others)        SDL_hidapi_sinput.c
+//   GameSir Cyclone 2                                       GameSir Connect 1.17.7 (GameSir's own app)
 const session = require('../session');
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -142,6 +143,17 @@ function parseSInput(f) {
 }
 const SINPUT = new Set(['2e8a:10c6', '2e8a:10df', '2e8a:10dd', '2e8a:10e0', '2e8a:10e5', '38d2:1014']);
 
+// ---- GameSir Cyclone 2 (issue #495), as GameSir's own GameSir Connect 1.17.7 reads it (proxyC2,
+// parseGamepadState; read 2026-12-13): nothing is asked, the pad streams input report 0x12 on its 0xFFF0
+// collection, byte 35 the charge state (1 = charging) and byte 36 the percent. Connect lists the C2 as
+// 101d / 1053 (cable) and 102a / 100b (wireless); 0575 is the owner's. Not confirmed on hardware.
+const GAMESIR = 0x3537;
+const GAMESIR_C2 = new Set([0x0575, 0x101d, 0x102a, 0x1053, 0x100b]);
+function parseGameSirC2(f) {
+  if (f.length < 37 || f[0] !== 0x12 || f[36] < 1 || f[36] > 100) return null;
+  return { capacity: f[36], charging: f[35] === 1 };
+}
+
 const key = (d) => `${d.vendorId.toString(16).padStart(4, '0')}:${d.productId.toString(16).padStart(4, '0')}`;
 
 // 310b: ask what is behind it, and the battery only when it is an Ultimate 2 on its dongle.
@@ -193,6 +205,10 @@ function plan(d) {
     return channel && { channel, read: (c) => listen(c, parseShield, { ms: 1500, request: shieldRequest }) };
   }
   if (d.vendorId === 0x0171 && d.productId === 0x0419) return pad && { channel: pad, read: (c) => listen(c, parseLuna, { ms: 2000 }) };
+  if (d.vendorId === GAMESIR && GAMESIR_C2.has(d.productId)) {
+    const channel = has(d, 0xfff0);
+    return channel && { channel, read: (c) => listen(c, parseGameSirC2, { ms: 2000 }) };
+  }
   if (SINPUT.has(key(d))) return pad && { channel: pad, read: (c) => listen(c, parseSInput, { ms: 1500 }) };
   return null;
 }
@@ -210,4 +226,4 @@ async function readBattery(d) {
   return reading;
 }
 
-module.exports = { id: 'controllers', matches, readBattery, parseFlydigi, parseFlydigiDock, parse8BitDo, parseUltimate2, parseDeviceType, parseSteam2015, parseSteam2026, parseShield, parseLuna, parseSInput, flydigiRequest, sleep };
+module.exports = { id: 'controllers', matches, readBattery, parseFlydigi, parseFlydigiDock, parse8BitDo, parseUltimate2, parseDeviceType, parseSteam2015, parseSteam2026, parseShield, parseLuna, parseSInput, parseGameSirC2, flydigiRequest, sleep };

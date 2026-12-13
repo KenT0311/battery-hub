@@ -7,6 +7,7 @@ All notable changes to this project are documented here. Versions follow
 ## [Unreleased]
 
 ### Added
+- GameSir Cyclone 2 (3537:0575, issue #495, and the ids GameSir Connect lists for it): level and charging from the messages the controller sends by itself, read where GameSir's own GameSir Connect reads them. Nothing is written to it. Not confirmed on hardware yet.
 - SONY INZONE H9 and H7, the first versions (054c:0e53, issue #475): level and charging over the dongle's serial port, the way INZONE Hub talks to it, from @xunmo1 (pull request #461), tested on a real H9. A serial port can't be shared, so the level shows while INZONE Hub is closed. The H7, which uses the same dongle, isn't confirmed yet.
 - Glorious Series One PRO Wireless (258a:2031 and its cable 2018, issue #472), Model O PRO Wireless and Model D PRO Wireless: Glorious CORE reads them the same way as the Model O 2 PRO. Not confirmed on hardware yet.
 - BEITONG BTP-KP70A on its XInput dongle (20bc:5130, issue #458): level and charging, as BEITONG's own iControl app reads them, instead of Windows' coarse Xbox reading. Not confirmed on hardware yet.
@@ -20,6 +21,8 @@ All notable changes to this project are documented here. Versions follow
 - Confirmed by their owners: XP-Pen tablets over Bluetooth (Deco mini7W V2, issue #329), the AULA S75 Pro on its 2.4G dongle (issue #81) and the Redragon M602-KS on its receiver (issue #271) and the Razer Barracuda X (2022) on its 2.4 GHz dongle 1532:0550 (issue #480). The Keychron M3 on the Keychron Link works when added with Set up (issue #460).
 
 ### Fixed
+- Headsets that share the generic C-Media receiver id 291d:385d with the MCHOSE V9 PRO (such as the Secret Gear SX2 Ultra, issue #488, and the GamePro Skadi, issue #318) were taken for a V9 PRO and showed "headset is not answering". Only a receiver that calls itself V9 PRO (or G9 PRO) is read that way now.
+- Set up scans showed only the first 32 bytes of each message, which hid a level further in (the GameSir Cyclone 2's is byte 36). A message with data past byte 32 now shows up to its last data byte, within 64.
 - A device that came back with another serial number (the ROG OMNI RECEIVER, issue #424) showed "not connected" on its card while Add device offered it as a new device, and adding it again made one more card each time. Its card now follows it, when it is the only one of its kind connected.
 - At start, the tray showed Battery Hub's own icon until each device's first reading, which for a device read through Windows took a whole poll interval (issue #468, thanks @linlinglin for the detailed write-up). The tray now starts on the last saved readings, and a card that waits for Windows' first scan is read again a few seconds later.
 - A card made with Set up before Battery Hub could read the device itself (a Rapoo MT760PRO, issue #413) kept its own way of reading, and kept timing out. When that read fails, Battery Hub's own reader for the device now gets a turn.
