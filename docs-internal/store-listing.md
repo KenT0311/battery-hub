@@ -57,6 +57,11 @@ Battery Hub is a desktop (Win32) Electron app packaged as MSIX. It reads the bat
 ## What the first submission used (2026-12-10)
 
 - Pricing: free, all markets, public. Publishing hold: "Don't publish until I select Publish now".
+  From the next update on (the user's choice, 2026-12-13): Submission options → "Publish this submission
+  as soon as it passes certification". Partner Center sends no email when a held submission passes,
+  only after publishing, so the hold just meant checking Partner Center by hand.
+- Every update: re-enter the runFullTrust reason (Submission options) and check the Keywords box
+  (Partner Center did not keep keywords typed in it).
 - Properties: Utilities + tools / Backup + manage. Partner Center requires a privacy policy because of
   the package's capabilities; it was given as **privacy policy text** (the same content as
   `docs/privacy.html`), so no web page is needed.
