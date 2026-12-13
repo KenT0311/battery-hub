@@ -344,14 +344,17 @@ const nuphyFuncRequest = (off) => [0x00, 0x55, 0x05, 0x00, (1 + (off & 0xff) + (
 // The battery byte of the keyboard's current mode (NuPhy IO getBatteryState: mode x 64 + 32).
 const nuphyOffset = (reading) => ((reading && reading._nuphyMode) || 0) * 64 + 32;
 
-// DAREU's TG firmware reply (tgdevice.js): a 65-byte read or one whose first byte has no low nibble starts
-// with the report id, which is dropped; then byte 0's low nibble 2 = ok, [6] status, [7] level.
+// DAREU's TG firmware reply (tgdevice.js; ALL IN ONE 1.5.8.26 TgUsbHidDevice.GetBatteryStatus/CmdProcess): a
+// 65-byte read, or one starting with report id 0x0A or a byte with no low nibble, has the report id first,
+// which is dropped. Then byte 0's low nibble 2 = ok, the echo 07 80 at [2]-[3], [6] status (1 charging, 2 fast
+// charging), [7] the level, [8] the maximum; the app drops a level or maximum over 100.
 function dareuTgBattery(f) {
-  const g = f.length === 65 || (f.length > 0 && (f[0] & 0x0f) === 0) ? f.slice(1) : f;
-  if (g.length < 8 || (g[0] & 0x0f) !== 2) return null;
+  const g = f.length === 65 || (f.length > 0 && (f[0] === 0x0a || (f[0] & 0x0f) === 0)) ? f.slice(1) : f;
+  if (g.length < 9 || (g[0] & 0x0f) !== 2 || g[2] !== 0x07 || g[3] !== 0x80) return null;
+  if (g[7] > 100 || g[8] > 100) return null;
   const charging = g[6] === 1 || g[6] === 2;
   if (g[7] === 0) return charging ? { charging } : OFFLINE;
-  return { capacity: Math.min(g[7], 100), charging };
+  return { capacity: g[7], charging };
 }
 
 // Akko's 2.4G keyboard receiver (the Akko entry): feature report 0 comes back with the report-id byte first;
@@ -2041,15 +2044,23 @@ const DEVICES = [
     ],
   },
   {
-    // DAREU's "USB 2.4G Receiver" 260D:0042 (issue #434, thought to be an EK75 Pro's), as DAREU's own web
-    // driver reads the keyboard behind it (dr.dareu.com, read 2026-12-09: products/0042 = Type 2 dongle,
-    // FwType 0 -> TgDongleHidDevice; tgdevice.js GetBatteryStatus). FwType 0 uses feature report 0 (64 bytes)
-    // on the 0x000C/0x0001 collection: <target> 03 07 80, the target 0x10 for the first slot (DAREU's
-    // default). A reply is valid when its first byte's low nibble is 2; then [6] status (1 or 2 charging),
-    // [7] the level in percent. DAREU strips a leading report-id byte first. Not confirmed on hardware.
-    name: 'DAREU 2.4G receiver (TG)', kind: 'keyboard', vendorId: 0x260d, productIds: [0x0042],
+    // DAREU's TG receivers with report id 0: "USB 2.4G Receiver" 260D:0042 (issue #434; EK75, EK75 PRO, A80,
+    // COOL 98) and 0037 (Z82 PRO, EK87 PRO, EK81 MAX, EK106 PRO, DK108 PRO, Z68, A98, EK98 PRO, FK98, DK87 PRO,
+    // EK21, FLEX 75), as DAREU's own software reads the keyboard behind them: the ALL IN ONE app 1.5.8.26
+    // (TgUsbHidDevice.GetBatteryStatus, read 2026-12-14) and the web driver (dr.dareu.com tgdevice.js). Feature
+    // report 0, 65 bytes, on the 0x000C/0x0001 collection: <target> 04 07 80, the target 0x10 for the first
+    // slot. The app sends 04 as the length, the web driver 03; both read the same 4-byte answer. Not
+    // confirmed on hardware.
+    name: 'DAREU 2.4G receiver (TG)', kind: 'keyboard', vendorId: 0x260d, productIds: [0x0042, 0x0037],
     channel: { usagePage: 0x000c, usage: 0x01 },
-    steps: [{ via: 'feature', request: pad([0x00, 0x10, 0x03, 0x07, 0x80], 65), reportId: 0x00, length: 65, wait: 50, tries: 6, parse: dareuTgBattery }],
+    steps: [{ via: 'feature', request: pad([0x00, 0x10, 0x04, 0x07, 0x80], 65), reportId: 0x00, length: 65, wait: 50, tries: 6, parse: dareuTgBattery }],
+  },
+  {
+    // DAREU's TG mouse receiver 260D:1131 (A980 PRO, A980 PRO MAX, A950 AIR on TG firmware), read the same way
+    // with report id 0x0A (ALL IN ONE get_ReportId and the web driver's FwType 1). Not confirmed on hardware.
+    name: 'DAREU 2.4G mouse receiver (TG)', kind: 'mouse', vendorId: 0x260d, productIds: [0x1131],
+    channel: { usagePage: 0x000c, usage: 0x01 },
+    steps: [{ via: 'feature', request: pad([0x0a, 0x10, 0x04, 0x07, 0x80], 65), reportId: 0x0a, length: 65, wait: 50, tries: 6, parse: dareuTgBattery }],
   },
   {
     // Akko's "2.4G Wireless Keyboard" receiver 25A7:2420 (issue #456), as Akko's own web driver reads it

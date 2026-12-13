@@ -35,6 +35,7 @@ All notable changes to this project are documented here. Versions follow
 ### Changed
 - DAREU mice on Compx receivers (such as the A950 Air, issue #392): the second charging state DAREU's own ALL IN ONE app shows with a charging bolt now shows as charging too.
 - GameSir Nova 2 Lite: a level the controller reports above 100 shows as 100, as GameSir Connect does, instead of no reading.
+- DAREU 2.4G receivers with TG firmware (issue #434): asked the way DAREU's own ALL IN ONE app asks them, which also checks the answer more strictly, and two more receivers are known: 260d:0037 (keyboards such as the EK87 PRO, Z82 PRO and A98) and 260d:1131 (mice such as the A980 PRO and A950 AIR on TG firmware). Not confirmed on hardware yet.
 - Pulsar mice (such as the TenZ 2.0 on the LINK 2 dongle, issue #467): the level is now worked out from the battery voltage the mouse sends, the way Pulsar's own configurator does, so it matches what Pulsar's software shows.
 - Logitech G PRO X 2 LIGHTSPEED (issue #256): the headset is first asked where its battery feature is, as HeadsetControl now does, and the fixed position is only the fallback.
 - KRUX Drox: charging now shows too (byte 9 of the battery answer, as PMOHub reads it).

@@ -180,7 +180,7 @@ Battery Hub reads the devices below directly, plus any Bluetooth device that rep
 | CHERRY | MX 3.0S Wireless, XTRFY K63W Pro and other EVision wireless keyboards |
 | HS6209 2.4G receivers | Generic 2.4G mice on 1ea7:0064, 0066 and 0169, 32c2:0018, 0064 and 0066, UGREEN 2b89:0043 and the Trust GXT 929 HELOX (145f:0326), as two open projects read them; there's no charging flag. Not confirmed yet |
 | Rapoo | VT7 and VT9 Pro / VT3 MAX mice (24ae:1413, 1417), VT9 Pro V2, VT7 on its cable (not confirmed yet: VT0 Air MAX, the first VT9 PRO 4K on its receiver 24ae:1205, MT760PRO on its NearLink receiver 24ae:186a, V700DIY-98 keyboard 24ae:1905, V700-DIY 87 keyboard 24ae:1906, MT-series mouse on receiver 24ae:187b) |
-| DAREU | not confirmed yet: A950 Air mouse (260d:1174, its receiver 1175), keyboards on the 2.4G receiver 260d:0042 |
+| DAREU | not confirmed yet: A950 Air mouse (260d:1174, its receiver 1175), keyboards on the 2.4G receivers 260d:0042 and 0037 (EK75, A80, EK87 PRO, A98 and others), mice on the receiver 260d:1131 (A980 PRO, A950 AIR on TG firmware) |
 | KRUX | not confirmed yet: Drox keyboard on its 2.4G dongle (3299:2736) |
 | I-CHIP | not confirmed yet: Icefall PRO G375 (379a:0921) |
 | YICHIP 2.4G receiver | AJAZZ AJ159 APEX, AJ179 PRO, Lingbao M5 Pro, Attack Shark R2 and other mice and keyboards on YICHIP and Rongyuan receivers (also MonsGeek, Epomaker, MSI, Trust and VGN ones) |

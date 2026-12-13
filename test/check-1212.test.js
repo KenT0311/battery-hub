@@ -270,3 +270,18 @@ test('DAREU Compx receivers: charging state 2 is charging too, other makers only
   assert.strictEqual(k.parseFrame(f, false, true).charging, true);
   assert.strictEqual(k.parseFrame([0x08, 0x04, 0, 0, 0, 0, 60, 1, 0, 0]).charging, true);
 });
+
+test('DAREU TG receivers 0037 and 1131 (report id 0A), echo and range checks (#434)', () => {
+  const t = require('../src/main/hid/drivers/table');
+  assert.strictEqual(t.find({ vendorId: 0x260d, productId: 0x0037, channels: [] }).name, 'DAREU 2.4G receiver (TG)');
+  const m = t.find({ vendorId: 0x260d, productId: 0x1131, channels: [] }).steps[0];
+  assert.deepStrictEqual(m.request.slice(0, 5), [0x0a, 0x10, 0x04, 0x07, 0x80]);
+  assert.strictEqual(m.reportId, 0x0a);
+  const reply = (id, status, level, max = 100) => { const f = new Array(65).fill(0); f[0] = id; f[1] = 0x12; f[2] = 4; f[3] = 7; f[4] = 0x80; f[7] = status; f[8] = level; f[9] = max; return f; };
+  assert.deepStrictEqual(m.parse(reply(0x0a, 2, 55)), { capacity: 55, charging: true });
+  assert.deepStrictEqual(m.parse(reply(0x0a, 0, 55).slice(0, 64)), { capacity: 55, charging: false }); // 64 bytes, id 0A first
+  assert.strictEqual(m.parse(reply(0x0a, 0, 120)), null);
+  assert.strictEqual(m.parse(reply(0x0a, 0, 55, 200)), null);
+  const noEcho = reply(0x0a, 0, 55); noEcho[3] = 0x08;
+  assert.strictEqual(m.parse(noEcho), null);
+});

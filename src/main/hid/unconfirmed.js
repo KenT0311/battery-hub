@@ -89,6 +89,8 @@ const IDS = new Set([
   '3554:f54c', // Redragon King Pro 4K (#432, Redragon's own software: level from the voltage)
   '3554:f54f', // Redragon King Pro 4K (#432, Redragon's own software: level from the voltage)
   '3554:f54d', // Redragon King Pro 4K (#432, Redragon's own software: level from the voltage)
+  '260d:0037', // DAREU TG keyboard receiver (#434, ALL IN ONE)
+  '260d:1131', // DAREU TG mouse receiver (#434, ALL IN ONE)
   '373e:0084', // LunaFury TYPE33 8K receiver (#422, mouse.lunafury.games getBatPer)
   '331a:502e', // Genesis Zircon 660 Pro 2.4G (#485, Genesis' own software)
   '0416:e324', // MelGeek MG-Dongle (#441, MelGeek Hive 10 60)
