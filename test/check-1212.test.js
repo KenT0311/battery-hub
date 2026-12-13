@@ -107,3 +107,14 @@ test('INZONE H9/H7 serial: a level outside the protocol is "not answering", not 
   assert.deepStrictEqual(driver.toReading({ status: 1, level: 0xc8 }), { capacity: 100, charging: true });
   assert.deepStrictEqual(driver.toReading({ status: 0, level: 0xff }), { off: true });
 });
+
+test('Pulsar mice: the level comes from the voltage, as Pulsar\'s own configurator works it out (#467)', () => {
+  const k = require('../src/main/hid/drivers/kysona');
+  assert.strictEqual(k.pulsarLevel(3800, false), 40);
+  assert.strictEqual(k.pulsarLevel(4000, false), 75);
+  assert.strictEqual(k.pulsarLevel(4110, false), 100);
+  assert.strictEqual(k.pulsarLevel(4200, true), 99);
+  assert.strictEqual(k.pulsarLevel(3050, false), 1); // 0 is nudged to 1, as in Pulsar's code
+  assert.strictEqual(k.pulsarLevel(2900, false), null); // below the table: the mouse's own byte stays
+  assert.strictEqual(k.pulsarLevel(0, false), null);
+});

@@ -113,6 +113,28 @@ function commandChannels(logicalDevice) {
   return main ? [main, ...others] : [];
 }
 
+// Pulsar's own configurator (PULSAR BIBIMBAP 1.2.3, its cMouse page, read 2026-12-12; issue #467) shows
+// a level worked out from the voltage the mouse sends (bytes 8-9), not the mouse's own level byte: 5 %
+// per step of this table (mV), straight between steps, 100 above the last (99 while charging). The
+// configurator also nudges 0 and 15 up by one. The mouse's own byte is kept when no voltage came.
+const PULSAR = 0x3710;
+const PULSAR_MV = [3050, 3420, 3480, 3540, 3600, 3660, 3720, 3760, 3800, 3840, 3880, 3920, 3940, 3960, 3980, 4000,
+  4020, 4040, 4060, 4080, 4110];
+function pulsarLevel(mv, charging) {
+  if (!(mv > 0)) return null;
+  const step = PULSAR_MV.findIndex((top) => mv < top);
+  if (step === -1) return charging ? 99 : 100;
+  if (step === 0) return null; // below the table: the mouse's own byte says more
+  const low = PULSAR_MV[step - 1];
+  let level = (mv - low) / ((PULSAR_MV[step] - low) / 5) + 5 * (step - 1);
+  if (level === 0 || level === 15) level += 1;
+  return Math.round(level) || null;
+}
+function pulsarReading(reading) {
+  const level = pulsarLevel(reading.voltageMv, reading.charging);
+  return level ? { ...reading, capacity: level } : reading;
+}
+
 async function readBattery(logicalDevice) {
   // Cards added before the Compx keyboard receiver had its own driver are saved under this one.
   if (compx.matches(logicalDevice)) return compx.readBattery(logicalDevice);
@@ -131,7 +153,8 @@ async function readMouse(logicalDevice) {
   const tenths = readsTenths(logicalDevice);
   for (const channel of channels) {
     try {
-      return await readFrom(channel, channel === channels[0] ? answers : null, tenths);
+      const reading = await readFrom(channel, channel === channels[0] ? answers : null, tenths);
+      return logicalDevice.vendorId === PULSAR ? pulsarReading(reading) : reading;
     } catch (e) {
       if (!/cannot write|could not read/i.test(e.message)) throw e;
       failures.push({ channel, error: e });
@@ -308,4 +331,4 @@ async function readByInput(channel, tenths = false) {
 }
 
 // The mouse reappears under another product id while charging over its cable.
-module.exports = { id: 'kysona', hasWiredIdentity: true, matches, parseFrame, parseStatus, readBattery, readMouse, readsTenths };
+module.exports = { id: 'kysona', hasWiredIdentity: true, matches, parseFrame, parseStatus, readBattery, readMouse, readsTenths, pulsarLevel };
