@@ -258,6 +258,28 @@ const LI_ION = curve([4150, 4000, 3900, 3800, 3700, 3600, 3500, 3320], [100, 85,
 
 // Logitech's newer headsets answer a fixed-index battery request on 0xFFA0 (HeadsetControl #581 for
 // the G325, its logitech_gpro_x2_lightspeed legacy request for the PRO X 2).
+// GSKY wireless keyboard modules (Red Square Alumix TKL, Dark Project ONIONITE 87): the answer to
+// 05 01 01 0a 07 8b is 05 a1 01 0a <..> 8b <..> <..> <level>, after report id 7 when asked that way.
+function gskyBattery(f) {
+  const o = f[0] === 0x05 ? 0 : f[1] === 0x05 ? 1 : -1;
+  if (o < 0 || f.length < o + 9 || f[o + 1] !== 0xa1 || f[o + 2] !== 0x01 || f[o + 3] !== 0x0a || f[o + 5] !== 0x8b) return null;
+  const level = f[o + 8];
+  return level >= 1 && level <= 100 ? { capacity: level } : null;
+}
+// Maono Link's C4 answers: C4 <length lo hi> 00 <03|04> then 4-byte entries <id lo hi> <value lo hi>.
+function maonoBattery(f) {
+  const i = f[0] === 0xc4 ? 0 : (f[0] === 0x4b || f[0] === 0x00) && f[1] === 0xc4 ? 1 : -1;
+  if (i < 0 || f.length < i + 9) return null;
+  const length = f[i + 1] | (f[i + 2] << 8);
+  if (length < 11 || f[i + 3] !== 0x00 || (f[i + 4] !== 0x03 && f[i + 4] !== 0x04)) return null;
+  let reading = null;
+  for (let k = i + 5; k + 3 < Math.min(f.length, i + length); k += 4) {
+    const id = f[k] | (f[k + 1] << 8);
+    if (id === 0x0042) reading = { ...reading, ...(f[k + 2] >= 1 && f[k + 2] <= 100 ? { capacity: f[k + 2] } : OFFLINE) };
+    if (id === 0x0049 && reading) reading.charging = f[k + 2] === 1;
+  }
+  return reading;
+}
 const LOGITECH_CENTURION = { usagePage: 0xffa0, usage: 0x01, interface: 3 };
 
 // EPOS "Capricorn" datagrams (hiyufan/eposctl, MIT: decompiled from EPOS Gaming Suite, checked on an
@@ -1040,7 +1062,9 @@ const DEVICES = [
     // to 0xA1; the frame the scan caught, 1f 00 81 01, does too. 41 00 81 01 asks for the base info;
     // the level is at byte 6, or at 11 when bytes 6-7 are 15 19.
     // 1915:0723 is the Darmoshark N5 receiver, the same frames (HaloBattery #430, 63 %).
-    name: 'Waizowl OGM 8K', kind: 'mouse', vendorId: 0x1915, productIds: [0x0728, 0x0723],
+    // 0725 is the Darmoshark M5 Pro's "MOJI 8K NRF Dongle" (issue #483): Darmoshark's own web driver (darmoshark.cc,
+    // read 2026-12-13) lists it and reads it with this same getPower frame.
+    name: 'Waizowl OGM 8K', kind: 'mouse', vendorId: 0x1915, productIds: [0x0728, 0x0723, 0x0725],
     channel: { usagePage: 0xff0a, usage: 0x01 },
     steps: [{
       request: [0,65,0,129,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,222],
@@ -1768,11 +1792,26 @@ const DEVICES = [
     }],
   },
   {
-    // Logitech G PRO X 2 LIGHTSPEED, HeadsetControl's fixed-index request (buildLegacyBatteryRequest,
-    // parseLegacyBatteryResponse, isLegacyPowerOffPacket). 51 03 is the acknowledgement.
+    // Logitech G PRO X 2 LIGHTSPEED (issue #256). HeadsetControl (PRs #512, #538, #593) first asks the headset
+    // through the receiver's bridge (index 3) where its battery feature 0x0104 is, then reads the battery
+    // at that index, as for the G522 but with the one-byte 51 framing; the fixed index 4 it used before
+    // (buildLegacyBatteryRequest) is the fallback. 51 05 .. 00 is the bridge's "headset off" event, 51 03
+    // an acknowledgement.
     name: 'Logitech G PRO X 2', kind: 'headset', vendorId: LOGITECH, productIds: [0x0af7],
     channel: LOGITECH_CENTURION,
     steps: [{
+      request: pad([0x51, 0x0a, 0x00, 0x03, 0x1a, 0x00, 0x05, 0x00, 0x00, 0x0a, 0x01, 0x04], 64),
+      parse: (f) => (f.length < 11 || f[0] !== 0x51 ? null
+        : f[1] === 0x05 && f[4] === 0x00 && f[6] === 0x00 ? OFFLINE
+          : f[3] !== 0x03 || f[4] !== 0x10 || f[8] !== 0x00 || f[9] !== 0x0a || !f[10] ? null : { _battery: f[10] }),
+    }, {
+      request: (reading) => (reading._battery ? pad([0x51, 0x08, 0x00, 0x03, 0x1a, 0x00, 0x03, 0x00, reading._battery, 0x0a], 64) : null),
+      parse: (f, productId, reading) => (f.length < 13 || f[0] !== 0x51 ? null
+        : f[1] === 0x05 && f[4] === 0x00 && f[6] === 0x00 ? OFFLINE
+          : f[3] !== 0x03 || f[4] !== 0x10 || f[8] !== reading._battery || f[9] !== 0x0a || f[10] < 1 || f[10] > 100 ? null
+            : { capacity: f[10], charging: f[12] === 1 || f[12] === 2 }),
+    }],
+    fallbackSteps: [{
       request: pad([0x51, 0x08, 0x00, 0x03, 0x1a, 0x00, 0x03, 0x00, 0x04, 0x0a], 64),
       parse(f) {
         if (f.length < 13 || f[0] !== 0x51) return null;
@@ -1780,6 +1819,59 @@ const DEVICES = [
         if (f[1] !== 0x0b || f[8] !== 0x04) return null;
         return f[10] >= 1 && f[10] <= 100 ? { capacity: f[10], charging: f[12] === 0x02 } : null;
       },
+    }],
+  },
+  {
+    // Dark Project ONIONITE 87 on its 2.4G receiver 342d:e411 (issues #484, #486): Dark Project's own WEB LAB
+    // (software.darkproject.eu, read 2026-12-13; dongle "GskyWirelessModuleSeries", collection ff60:0061)
+    // asks 05 01 01 0a 07 8b as report 0 and stores the answer's "batteryvalue" (byte 8 after the report),
+    // though it doesn't show it. The Red Square Alumix TKL above answers the same request with its real
+    // level. Report 7 framing (Red Square's) is the fallback. No charging flag. Not confirmed on hardware.
+    name: 'Dark Project ONIONITE 87 (2.4G)', kind: 'keyboard', vendorId: 0x342d, productIds: [0xe411], product: /ONIONITE/i,
+    channel: { usagePage: 0xff60, usage: 0x61 },
+    steps: [{ request: pad([0x00, 0x05, 0x01, 0x01, 0x0a, 0x07, 0x8b], 33), timeoutMs: 2500, parse: gskyBattery }],
+    fallbackSteps: [{ request: pad([0x07, 0x05, 0x01, 0x01, 0x0a, 0x07, 0x8b], 33), timeoutMs: 2500, parse: gskyBattery }],
+    fallbackOnRefusal: true,
+  },
+  {
+    // Maono PD100W wireless mic on its receiver "Maono Wireless Mic RX" 352f:0414 (issue #408), as Maono Link
+    // 4.8.3 asks it (MaonoDevicesInfo pid_0414 PD100XW.dll; read 2026-12-10): a 64-byte C4 frame on the
+    // receiver's interface 3, C4 <length 9> 00 00 04 <id lo hi> <0x10000 - sum, lo hi>; the answer lists
+    // 4-byte <id> <value> entries, id 0x0042 the mic's level. C4 is the report id as well as the header;
+    // the 65-byte 00 C4 framing is the fallback when Windows refuses that. Not confirmed on hardware.
+    name: 'Maono PD100W', kind: 'headset', vendorId: 0x352f, productIds: [0x0414],
+    channel: { interface: 3, path: /mi_03&col0[2-9]/i },
+    steps: [{ request: pad([0xc4, 0x09, 0x00, 0x00, 0x04, 0x42, 0x00, 0xed, 0xfe], 64), timeoutMs: 1500, parse: maonoBattery }],
+    fallbackSteps: [{ request: pad([0x00, 0xc4, 0x09, 0x00, 0x00, 0x04, 0x42, 0x00, 0xed, 0xfe], 65), timeoutMs: 1500, parse: maonoBattery }],
+    fallbackOnRefusal: true,
+  },
+  {
+    // "USB Receiver" 1919:1919 (issue #277): its scan held feature report 5 05 01 02 .., the answer to
+    // command 01 in the report-5 family of the Redragon M690 PRO (OpenMouse-Project/mouse-protocol USBPcap
+    // captures, 258a:002e/002f): 05 80 is the link check (05 80 01 linked, 00 off), 05 90 the status.
+    // Exactly 8 bytes, as that firmware answers no other length. Not confirmed on hardware.
+    name: 'Mouse on 1919:1919 receiver', kind: 'mouse', vendorId: 0x1919, productIds: [0x1919],
+    channel: { usagePage: 0xff00, usage: 0x01 },
+    steps: [
+      { via: 'feature', request: pad([0x05, 0x80], 8), reportId: 0x05, length: 8, wait: 30, tries: 3,
+        parse: (f) => (f[0] !== 0x05 || f[1] !== 0x80 ? null : f[2] === 0x01 ? {} : OFFLINE) },
+      { via: 'feature', request: pad([0x05, 0x90], 8), reportId: 0x05, length: 8, wait: 30, tries: 3, parse: redragonPower },
+    ],
+  },
+  {
+    // Yealink BT51 Bluetooth dongle 6993:b204 (issue #459), as Yealink USB Connect 4.42.11.0 asks it
+    // (libyealinkusbsdk.dll GetBatery; read 2026-12-13). RC8 framing, 64-byte reports: C8 <channel << 3 |
+    // scrambled << 2 | last << 1 | first> <length lo, packet index in the top 6 bits> <data>. The request
+    // is message 0x0231 on channel 2 (16-byte header, p4 = 2); the dongle acks it there and the headset's
+    // level comes as notification 0x000A on channel 7: 02 <dev id 4 bytes> <percent> <charge state, 1 =
+    // charging> ... Not confirmed on hardware.
+    name: 'Yealink BT51 (headset)', kind: 'headset', vendorId: 0x6993, productIds: [0xb204],
+    channel: { usagePage: 0xff00 },
+    steps: [{
+      request: pad([0xc8, 0x13, 0x10, 0x00, 0x31, 0x02, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x02], 64), timeoutMs: 2000,
+      parse: (f) => (f.length < 15 || f[0] !== 0xc8 || (f[1] >> 3) !== 7 || !(f[1] & 1) || (f[1] & 4)
+        || ((f[2] | (f[3] << 8)) & 0x3ff) < 16 || f[4] !== 0x0a || f[5] !== 0x00 || f[8] !== 0x02
+        || f[13] < 1 || f[13] > 100 ? null : { capacity: f[13], charging: f[14] === 1 }),
     }],
   },
   {

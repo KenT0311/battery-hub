@@ -26,18 +26,23 @@ const VENDOR = 0x24ae;
 // 69 %). The layout and the charging byte are from
 // Wireless-Device-Battery-Monitor (rapoo_v700.rs, captured live on a V700DIY-75, receiver 1907).
 // Rapoo's web driver was not reachable here. Nothing is written. The built-in read is not confirmed on hardware.
-const LISTEN_ONLY = new Set([0x186a, 0x1205, 0x1905, 0x1906]);
+// 187b (issue #404) isn't in Rapoo's AHUB list, but its collections are those of the listed MT-series Telink
+// receivers (1870-1876, 186c: ff00:000e control, ffef update), and AHUB only listens there for BB B0.
+// It has no ff00:0002, so it is heard on ff00:000e, and nothing is written to it. Not confirmed.
+const LISTEN_ONLY = new Set([0x186a, 0x1205, 0x1905, 0x1906, 0x187b]);
 const PRODUCTS = new Set([0x1413, 0x1417, 0x14a1, 0x14a9, 0x4613, 0x46a1, ...LISTEN_ONLY]);
 const UNLOCK = [0x06, 0xa5, 0xa3].concat(new Array(30).fill(0));
 const TIMEOUT_MS = 4000;
 // The VT3 MAX (1417, issue #285) sends report 7 only every 6-10 s while idle, as
 // Wireless-Device-Battery-Monitor measured on one (rapoo.rs, issue #424 there), so it is heard longer.
-const SLOW_PUSHERS = new Set([0x1417, 0x186a, 0x1905, 0x1906]); // 186a: one frame in three ~10 s scan windows; 1905/1906: ~5 s
+const SLOW_PUSHERS = new Set([0x1417, 0x186a, 0x1905, 0x1906, 0x187b]); // 186a: one frame in three ~10 s scan windows; 1905/1906: ~5 s
 const SLOW_TIMEOUT_MS = 10500;
-const RARE_PUSHERS = new Set([0x186a]);
+const RARE_PUSHERS = new Set([0x186a, 0x187b]);
 const REPOKE_MS = 1000;
 
-const statusChannel = (d) => d.channels.find((c) => c.usagePage === 0xff00 && c.usage === 0x02);
+const STATUS_ON_CONTROL = new Set([0x187b]);
+const statusChannel = (d) => d.channels.find((c) => c.usagePage === 0xff00 && c.usage === 0x02)
+  || (STATUS_ON_CONTROL.has(d.productId) ? d.channels.find((c) => c.usagePage === 0xff00 && c.usage === 0x0e) : undefined);
 const commandChannel = (d) => d.channels.find((c) => c.usagePage === 0xff00 && c.usage === 0x0e);
 
 function matches(d) {

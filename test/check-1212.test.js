@@ -152,3 +152,44 @@ test('HS6209 receivers (FFB5): command 01 gives the percent at byte 3, the link 
   assert.deepStrictEqual(h.parseFrame([0xb5, 0x67, 0x8e, 0x38, 0x89, 0xff, 0x09, 0x40]), { link: 0x40 });
   assert.ok(require('../src/main/hid/unconfirmed').IDS.has('145f:0326'));
 });
+
+test('12-13 waiting issues: PRO X 2 lookup, ONIONITE, Maono, 1919, Yealink, Darmoshark, MAD G, ATK 8K, Rapoo 187b, K63', () => {
+  const table = require('../src/main/hid/drivers/table');
+  const { detectDriver } = require('../src/main/hid/drivers');
+  const fr = (bytes, n = 64) => bytes.concat(new Array(n - bytes.length).fill(0));
+  // PRO X 2 (#256): battery feature index from Root.getFeature, then the battery at it
+  const x2 = table.find({ vendorId: 0x046d, productId: 0x0af7 });
+  assert.deepStrictEqual(x2.steps[0].parse(fr([0x51, 0x0a, 0x00, 0x03, 0x10, 0, 0, 0, 0x00, 0x0a, 0x06])), { _battery: 6 });
+  assert.strictEqual(x2.steps[0].parse(fr([0x51, 0x05, 0x00, 0x03, 0x00, 0x00, 0x00])).offline, true);
+  assert.deepStrictEqual(x2.steps[1].request({ _battery: 6 }).slice(0, 10), [0x51, 0x08, 0x00, 0x03, 0x1a, 0x00, 0x03, 0x00, 0x06, 0x0a]);
+  assert.deepStrictEqual(x2.steps[1].parse(fr([0x51, 0x0b, 0x00, 0x03, 0x10, 0, 0, 0, 0x06, 0x0a, 81, 0, 0x01]), 0x0af7, { _battery: 6 }), { capacity: 81, charging: true });
+  // ONIONITE 87 (#484): report 0 answer, level at byte 8; Red Square's report-7 framing still works
+  const onion = table.find({ vendorId: 0x342d, productId: 0xe411, product: 'ONIONITE87_2.4G' });
+  assert.deepStrictEqual(onion.steps[0].parse(fr([0x05, 0xa1, 0x01, 0x0a, 0x07, 0x8b, 0x0a, 0x05, 100], 32)), { capacity: 100 });
+  assert.deepStrictEqual(onion.steps[0].parse(fr([0x07, 0x05, 0xa1, 0x01, 0x0a, 0x07, 0x8b, 0x0a, 0x05, 64], 33)), { capacity: 64 });
+  assert.strictEqual(table.find({ vendorId: 0x342d, productId: 0xe411, product: 'RSQ_20055' }).name, 'Red Square Alumix TKL');
+  // Maono PD100W (#408)
+  const maono = table.find({ vendorId: 0x352f, productId: 0x0414 }).steps[0];
+  assert.deepStrictEqual(maono.request.slice(0, 9), [0xc4, 0x09, 0x00, 0x00, 0x04, 0x42, 0x00, 0xed, 0xfe]);
+  assert.deepStrictEqual(maono.parse(fr([0xc4, 0x0d, 0x00, 0x00, 0x04, 0x42, 0x00, 57, 0x00, 0x00, 0x00])), { capacity: 57 });
+  assert.strictEqual(maono.parse(fr([0xc4, 0x0d, 0x00, 0x00, 0x04, 0x42, 0x00, 0, 0x00])).offline, true);
+  // 1919:1919 (#277)
+  const r1919 = table.find({ vendorId: 0x1919, productId: 0x1919 });
+  assert.strictEqual(r1919.steps[0].parse([0x05, 0x80, 0x00, 0, 0, 0, 0, 0]).offline, true);
+  assert.deepStrictEqual(r1919.steps[1].parse([0x05, 0x90, 0x11, 77, 0, 0, 0, 0]).capacity, 77);
+  // Yealink BT51 (#459): channel-7 notification 0x000A
+  const yl = table.find({ vendorId: 0x6993, productId: 0xb204 }).steps[0];
+  assert.deepStrictEqual(yl.request.slice(0, 13), [0xc8, 0x13, 0x10, 0x00, 0x31, 0x02, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x02]);
+  assert.deepStrictEqual(yl.parse(fr([0xc8, 0x3b, 0x14, 0x00, 0x0a, 0x00, 0x10, 0x00, 0x02, 0x01, 0, 0, 0, 0x46, 0x00])), { capacity: 70, charging: false });
+  assert.strictEqual(yl.parse(fr([0xc8, 0x13, 0x10, 0x00, 0x31, 0x02])), null); // the ack on channel 2
+  // Darmoshark M5 Pro (#483), MAD G dongle (#492), G PRO 2 receiver (#489)
+  assert.strictEqual(table.find({ vendorId: 0x1915, productId: 0x0725 }).name, 'Waizowl OGM 8K');
+  assert.strictEqual(detectDriver({ vendorId: 0x373b, productId: 0x100f, channels: [{ usagePage: 0xff10, usage: 0x01, path: 'a' }] }).id, 'atkHoltek');
+  assert.ok(require('../src/main/hid/drivers/lightspeed').SINGLE_RECEIVER_PIDS.includes(0xc543));
+  // ATK A87 Ultra 2.4G (#341): BY Tech keyboard SDK, before kysona takes 373b
+  assert.strictEqual(detectDriver({ vendorId: 0x373b, productId: 0x1242, channels: [{ usagePage: 0xff60, usage: 0x61, path: 'k' }, { usagePage: 0xff02, usage: 0x02, path: 'a' }, { usagePage: 0xff04, usage: 0x02, path: 'b' }] }).id, 'bytech-8k');
+  // Rapoo 187b (#404): heard on ff00:000e
+  assert.strictEqual(detectDriver({ vendorId: 0x24ae, productId: 0x187b, channels: [{ usagePage: 0xff00, usage: 0x0e, path: 'c' }, { usagePage: 0xffef, path: 'u' }] }).id, 'rapoo');
+  const ids = require('../src/main/hid/unconfirmed').IDS;
+  for (const id of ['352f:0414', '1919:1919', '6993:b204', '1915:0725', '373b:100f', '373b:1242', '24ae:187b', '342d:e411']) assert.ok(ids.has(id), id);
+});

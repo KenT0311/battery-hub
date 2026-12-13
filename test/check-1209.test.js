@@ -89,7 +89,7 @@ test('ATK YOGO 75 PRO dongle 373b:11ff: AA 10 then AA 30, level at byte 8 (ATK H
 test('Rapoo MT760PRO 186a: no frame yet means waiting, not a failure (#413)', () => {
   const { isExpectedFailure } = require('../src/main/diagnostics');
   assert.equal(isExpectedFailure('waiting for the mouse to send its level', false), true);
-  assert.match(require('fs').readFileSync(require.resolve('../src/main/hid/drivers/rapoo'), 'utf8'), /RARE_PUSHERS = new Set\(\[0x186a\]\)/);
+  assert.match(require('fs').readFileSync(require.resolve('../src/main/hid/drivers/rapoo'), 'utf8'), /RARE_PUSHERS = new Set\(\[0x186a[,\]]/);
 });
 
 test('DAREU 2.4G receiver 260d:0042: TG battery read on feature report 0 (dr.dareu.com, #434)', () => {

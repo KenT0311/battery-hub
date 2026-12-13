@@ -7,6 +7,15 @@ All notable changes to this project are documented here. Versions follow
 ## [Unreleased]
 
 ### Added
+- Darmoshark M5 Pro on its MOJI 8K receiver (1915:0725, issue #483), read as Darmoshark's own web driver reads it. Not confirmed on hardware yet.
+- FGG MADLIONS MAD G on its MAG 1K dongle (373b:100f / 1010, issue #492), read as FGG's own FGG HUB reads it, with charging. Not confirmed on hardware yet.
+- Dark Project ONIONITE 87 on its 2.4G receiver (342d:e411, issues #484, #486), asked the way Dark Project's own WEB LAB asks it. No charging flag. Not confirmed on hardware yet.
+- ATK A87 Ultra, A98 Ultra and RS8 Neo keyboards on their 8K receivers (373b:1242 / 1244 / 1255, issue #341), read as ATK HUB reads them. Before, the A87 Ultra's receiver was taken for an ATK mouse and showed "asleep". Not confirmed on hardware yet.
+- Maono PD100W mic through its Wireless Mic RX receiver (352f:0414, issue #408), asked the way Maono Link asks it. Not confirmed on hardware yet.
+- Yealink BT51 Bluetooth dongle (6993:b204, issue #459): the headset's level, asked the way Yealink USB Connect asks it. Not confirmed on hardware yet.
+- Rapoo MT-series mouse on receiver 24ae:187b (issue #404): Battery Hub listens for the level it sends now and then, as Rapoo's own driver does for its MT760 family. Not confirmed on hardware yet.
+- Mice on the USB Receiver 1919:1919 (issue #277), asked the way the Redragon M690 PRO family is. Not confirmed on hardware yet.
+- The Logitech G PRO 2 LIGHTSPEED receiver (046d:c543, issue #489) is known as a single-device receiver, so its card joins the mouse's cable card.
 - GameSir Cyclone 2 (3537:0575, issue #495, and the ids GameSir Connect lists for it): level and charging from the messages the controller sends by itself, read where GameSir's own GameSir Connect reads them. Nothing is written to it. Not confirmed on hardware yet.
 - SONY INZONE H9 and H7, the first versions (054c:0e53, issue #475): level and charging over the dongle's serial port, the way INZONE Hub talks to it, from @xunmo1 (pull request #461), tested on a real H9. A serial port can't be shared, so the level shows while INZONE Hub is closed. The H7, which uses the same dongle, isn't confirmed yet.
 - Glorious Series One PRO Wireless (258a:2031 and its cable 2018, issue #472), Model O PRO Wireless and Model D PRO Wireless: Glorious CORE reads them the same way as the Model O 2 PRO. Not confirmed on hardware yet.
@@ -17,10 +26,12 @@ All notable changes to this project are documented here. Versions follow
 - Rapoo VT9 PRO 4K (the first version) on its receiver (24ae:1205, issue #466): level, from the message the mouse sends by itself, read the way Rapoo's own AHUB driver reads its Telink mice (the owner's scan reads 99 % at their 99 %). Nothing is written to it. Not confirmed on hardware yet.
 
 ### Changed
+- Logitech G PRO X 2 LIGHTSPEED (issue #256): the headset is first asked where its battery feature is, as HeadsetControl now does, and the fixed position is only the fallback.
 - Pulsar mice (such as the TenZ 2.0 on the LINK 2 dongle, issue #467): the level is now worked out from the battery voltage the mouse sends, the way Pulsar's own configurator does, so it matches what Pulsar's software shows.
 - Confirmed by their owners: XP-Pen tablets over Bluetooth (Deco mini7W V2, issue #329), the AULA S75 Pro on its 2.4G dongle (issue #81) and the Redragon M602-KS on its receiver (issue #271) and the Razer Barracuda X (2022) on its 2.4 GHz dongle 1532:0550 (issue #480). The Keychron M3 on the Keychron Link works when added with Set up (issue #460).
 
 ### Fixed
+- CORSAIR K63 Wireless on its receiver (issue #387): Battery Hub's own request went out in a form the keyboard ignores, so it only showed a level while iCUE was open. It is now sent the way ckb-next sends it.
 - Mice on HS6209 2.4G receivers (1ea7:0064 / 0066 / 0169, 32c2:0018 / 0064 / 0066, UGREEN 2b89:0043, Trust GXT 929 HELOX 145f:0326; issues #48, #447, #457, #395, #399, #64, #238, #302) showed only whether the mouse was on. They now show its level, asked with the status command two open projects use on real hardware (mouse-battery-tray and acer-popgo-companion), with the Windows control-transfer fallback for receivers that ignore a plain write. These receivers send no charging flag. Not confirmed on these mice yet.
 - Headsets that share the generic C-Media receiver id 291d:385d with the MCHOSE V9 PRO (such as the Secret Gear SX2 Ultra, issue #488, and the GamePro Skadi, issue #318) were taken for a V9 PRO and showed "headset is not answering". Only a receiver that calls itself V9 PRO (or G9 PRO) is read that way now.
 - Set up scans showed only the first 32 bytes of each message, which hid a level further in (the GameSir Cyclone 2's is byte 36). A message with data past byte 32 now shows up to its last data byte, within 64.

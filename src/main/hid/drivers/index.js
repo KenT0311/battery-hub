@@ -44,8 +44,9 @@ const generic = require('./generic');
 // collection with Akko/Telink and older CHERRY 0x1A devices, so cherry comes first. The INZONE
 // Buds dongle shares Sony's vendor id with the PlayStation controllers; each claims only its own
 // product ids. The ATK N9 headsets are read over their dongle's serial port, so they come before the
-// drivers that would try their HID collections.
-const knownDrivers = [atkSerial, krakenSerial, compx, kysona, mchose, mchoseMouse, sinowealth, beken, bitmouse, yjx, cherry, akko, rapoo, gearhub, bytech, bytech8k, msiGm41, bloody, darmoshark, zowie, turtleBeach, corsairNxp, atkHoltek, rogOmni, hs6209, tabled, audeze, barracudaX, logitechF2, pulse3d, razer, inzone, inzoneSerial, playstation, nintendo, controllers, elecom, hidpp];
+// drivers that would try their HID collections. ATK's 8K keyboard receivers (bytech8k) share 373b with
+// the Kysona mice, so bytech8k comes before kysona.
+const knownDrivers = [atkSerial, krakenSerial, compx, bytech8k, kysona, mchose, mchoseMouse, sinowealth, beken, bitmouse, yjx, cherry, akko, rapoo, gearhub, bytech, msiGm41, bloody, darmoshark, zowie, turtleBeach, corsairNxp, atkHoltek, rogOmni, hs6209, tabled, audeze, barracudaX, logitechF2, pulse3d, razer, inzone, inzoneSerial, playstation, nintendo, controllers, elecom, hidpp];
 const byId = new Map(knownDrivers.map((d) => [d.id, d]));
 
 function detectDriver(logicalDevice) {
