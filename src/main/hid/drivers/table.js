@@ -1147,6 +1147,30 @@ const DEVICES = [
     }],
   },
   {
+    // GANSS GS3104T-PRO on its 2.4G dongle (05ac:024f, product "GS3104T-PRO 2.4G", issue #497), matched on its
+    // name: the id is shared with AULA, AJAZZ, Lofree, Keychron and MCHOSE. GANSS's own web driver
+    // (ganss.driveall.cn, read 2026-12-14) lists this exact name and reads GET_DEVICE_INFO (AA 10 18) on the FF60
+    // collection: level info[17] (byte 25 of the 55 10 reply), charging info[18]. vigil-watt captured the F108
+    // Pro query on a real GS3104T-Pro (00 20 01 .. 21 -> 20 01 00 61 .. = 97 %) and X-Battery reads it the same
+    // way, so that is asked first and AA 10 when it gets no answer. The reporter's FF60 answered the scan's zero
+    // ping with 55 00, the driveall reply header. Not confirmed on hardware yet.
+    name: 'GANSS GS3104T-PRO (2.4G dongle)', kind: 'keyboard', vendorId: 0x05ac, productIds: [0x024f], product: /GS3104T/i,
+    channel: { usagePage: 0xff60, usage: 0x61 },
+    steps: [{
+      request: [0,32,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,33],
+      parse: (f) => (f.length >= 4 && f[0] === 0x20 && f[1] === 0x01 && f[2] === 0x00 && f[3] >= 1 && f[3] <= 100 ? { capacity: f[3] } : null),
+    }],
+    fallbackSteps: [{
+      request: pad([0x00, 0xaa, 0x10, 0x18], 33),
+      parse(f) {
+        const o = f[0] === 0x00 && f[1] === 0x55 ? 1 : 0;
+        if (f.length < o + 27 || f[o] !== 0x55 || f[o + 1] !== 0x10 || f[o + 3] !== 0 || f[o + 4] !== 0) return null;
+        const level = f[o + 25];
+        return level >= 1 && level <= 100 ? { capacity: level, charging: f[o + 26] === 0x01 } : null;
+      },
+    }],
+  },
+  {
     // AULA and EWEADN keyboards on their SONiX 2.4G receiver 0c45:fefe (the scans of issues #109 and #160
     // were taken on the cable, 0c45:8006 / 800a), as AulaToolkit and vigil-watt read them (checked on an
     // X87): output report 0, 20 01 and a last byte that sums the 31 before it; reply 20 01 00 <percent>.

@@ -32,6 +32,7 @@ All notable changes to this project are documented here. Versions follow
 - GameSir Cyclone 2 (3537:0575, issue #495, and the ids GameSir Connect lists for it): level and charging from the messages the controller sends by itself, read where GameSir's own GameSir Connect reads them. Nothing is written to it. Not confirmed on hardware yet.
 - GameSir G7 Pro 8K (3537:1033, 1035, 10c5, 10c6, 10b8, issue #512): its real level and charging, read the way GameSir Connect does (its 0F F2 00 heartbeat, then report 0x12). Before, only its Xbox side was seen, which always says full, so it showed 100%. Not confirmed on hardware yet.
 - MCHOSE G7 Max on its receiver (41e4:1001, also 1003 and the cable 1204; issue #511): level and charging, asked the way MCHOSE's own G7 MAX driver does. Not confirmed on hardware yet.
+- GANSS GS3104T-PRO on its 2.4G dongle (05ac:024f, issue #497), told apart from the AULA, AJAZZ and Lofree boards on the same id by its name, and asked the way GANSS's own web driver and two projects tested on this keyboard do. Not confirmed on hardware yet.
 - BEITONG BTP-KP70A on its XInput dongle (20bc:5130, issue #458): level and charging, as BEITONG's own iControl app reads them, instead of Windows' coarse Xbox reading. Not confirmed on hardware yet.
 
 ### Changed

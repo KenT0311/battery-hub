@@ -166,7 +166,7 @@ Battery Hub reads the devices below directly, plus any Bluetooth device that rep
 | Darmoshark | M3, N5 and other Darmoshark mice and receivers; not confirmed yet: M5 Pro on its MOJI 8K receiver (1915:0725) |
 | AULA, EWEADN, AJAZZ | Keyboards on their SONiX 2.4G receivers, AULA F108 Pro dongle, AJAZZ AF82 and AULA S75 Pro (2.4G dongle); not confirmed yet: AJAZZ AK820 MAX, AULA F87 Pro V2C, AULA MINI60 HE (cable), AULA keyboards on BY Tech's 8K Wireless Receiver (372e:106c, such as the HERO 68 XS), Weikav NUT75, NUT65 V2 and MOX65 (2.4G receiver 0c45:fef9) and EWEADN DK87, DK68, DK75 and T75 (2.4G receiver 056d:c077) |
 | Lofree | Flow Lite84 |
-| GANSS | GS3075T (2.4G) |
+| GANSS | GS3075T (2.4G); not confirmed yet: GS3104T-PRO (2.4G dongle) |
 | Alienware | Pro Wireless Gaming Keyboard |
 | Red Square | Alumix TKL |
 | PMO | not confirmed yet: Aurora 80, PMO P75, WAVE 75 and PMO 80 on PMO's 2.4G receiver (36b0:3002) |

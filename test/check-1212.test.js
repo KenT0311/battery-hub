@@ -334,3 +334,15 @@ test('MCHOSE G7 Max on 41e4:1001: MCHOSE\'s ms_pix_v2 basic info, bits 0-6 level
   assert.strictEqual(b.parseReply([0x03, 0, 0, 0, 0x02, 0, 0x80]), null);
   assert.ok(require('../src/main/hid/unconfirmed').IDS.has('41e4:1001'));
 });
+
+test('GANSS GS3104T-PRO on 05ac:024f is told apart by its name: 20 01, then GANSS\'s AA 10 (#497)', () => {
+  const table = require('../src/main/hid/drivers/table');
+  const e = table.find({ vendorId: 0x05ac, productId: 0x024f, product: 'GS3104T-PRO 2.4G' });
+  assert.strictEqual(e.name, 'GANSS GS3104T-PRO (2.4G dongle)');
+  assert.strictEqual(table.find({ vendorId: 0x05ac, productId: 0x024f, product: '2.4G' }).name, 'AJAZZ AF82 (2.4G dongle)');
+  const r = new Array(32).fill(0); r[0] = 0x20; r[1] = 0x01; r[3] = 0x61;
+  assert.deepStrictEqual(e.steps[0].parse(r), { capacity: 97 });
+  const g = new Array(33).fill(0); g[0] = 0x55; g[1] = 0x10; g[2] = 0x18; g[25] = 60; g[26] = 1;
+  assert.deepStrictEqual(e.fallbackSteps[0].parse(g), { capacity: 60, charging: true });
+  assert.strictEqual(e.fallbackSteps[0].parse([0x55, 0, 0, 0]), null);
+});
