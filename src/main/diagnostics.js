@@ -382,10 +382,19 @@ function scanLines({ scans = [], frames = [], lastError, failedReads }, facts) {
   return lines;
 }
 
+// An id several products share (a table entry tells them apart by name, as on 05ac:024f) is only the
+// same hardware when the name matches too (issue #497: a GANSS board was sent to an AULA's report).
+function sharedId(vendor, product) {
+  const v = parseInt(vendor, 16);
+  const p = parseInt(product, 16);
+  return require('./hid/drivers/table').DEVICES.some((e) => e.product && e.vendorId === v && e.productIds.includes(p));
+}
+
 // An earlier report on the same hardware, so people add to it instead of opening another. Open
 // issues come first. GitHub search is the only lookup; if it can't be reached, nothing is blocked.
-async function findExistingReport(fetcher, vendor, product) {
-  const q = `repo:${REPO} is:issue in:body "VID_${vendor}" "PID_${product}"`;
+async function findExistingReport(fetcher, vendor, product, name) {
+  const named = sharedId(vendor, product) && String(name || '').replace(/["\\]/g, '').trim();
+  const q = `repo:${REPO} is:issue in:body "VID_${vendor}" "PID_${product}"${named ? ` "${named}"` : ''}`;
   const response = await fetcher(`${ISSUE_SEARCH}?q=${encodeURIComponent(q)}&per_page=20`, {
     headers: { 'User-Agent': 'Battery-Hub', Accept: 'application/vnd.github+json' }, signal: AbortSignal.timeout(NETWORK_TIMEOUT_MS),
   });
@@ -399,12 +408,12 @@ async function findExistingReport(fetcher, vendor, product) {
 //   outdated: an old version, where the problem may already be fixed
 //   sent:     this PC opened a report on this device before
 //   known:    someone already reported this hardware
-async function reportGate(deps, checks, vendor, product, notSent) {
+async function reportGate(deps, checks, vendor, product, notSent, name) {
   const version = checks.find((c) => c.id === 'version');
   if (version && version.status === 'fail') return { kind: 'outdated', detail: version.detail };
   if (!product) return null;
   const key = `${vendor}:${product}`;
-  const existing = await findExistingReport(deps.fetcher, vendor, product).catch(() => null);
+  const existing = await findExistingReport(deps.fetcher, vendor, product, name).catch(() => null);
   if (existing) return { kind: 'known', ...existing };
   const sentAt = (deps.reported || {})[key];
   if (sentAt && !notSent) return { kind: 'sent', sentAt, url: `https://github.com/${REPO}/issues?q=${encodeURIComponent(`"VID_${vendor}" "PID_${product}"`)}` };
@@ -428,7 +437,7 @@ async function deviceReport(deps, request, live) {
     ...(actual ? [`Real battery level: ${actual}`] : []),
     scan, '', health.report,
   ].join('\n'));
-  const gate = await reportGate(deps, health.checks, vendor, product, !!request.notSent);
+  const gate = await reportGate(deps, health.checks, vendor, product, !!request.notSent, facts.product);
   return {
     ...health,
     report,
@@ -511,4 +520,4 @@ async function runChecks(deps) {
   return { checks: shown, verdict, report, ...requestUrl(report) };
 }
 
-module.exports = { fetchLatestVersion, checkVersion, runChecks, deviceReport, worksReport, isExpectedFailure, verdictOf, formatReport, requestUrl, sanitize, isNewer, checkDevice, checkDeviceReader, checkPython, readLog, checkPackage, splitForcedCloses, checkCrashes, frameLine };
+module.exports = { fetchLatestVersion, checkVersion, runChecks, deviceReport, worksReport, isExpectedFailure, verdictOf, formatReport, requestUrl, sanitize, isNewer, checkDevice, checkDeviceReader, checkPython, readLog, checkPackage, splitForcedCloses, checkCrashes, frameLine, findExistingReport };

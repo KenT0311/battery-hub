@@ -346,3 +346,13 @@ test('GANSS GS3104T-PRO on 05ac:024f is told apart by its name: 20 01, then GANS
   assert.deepStrictEqual(e.fallbackSteps[0].parse(g), { capacity: 60, charging: true });
   assert.strictEqual(e.fallbackSteps[0].parse([0x55, 0, 0, 0]), null);
 });
+
+test('a report on a shared id (05ac:024f) only counts as the same hardware when the name matches (#497)', async () => {
+  const { findExistingReport } = require('../src/main/diagnostics');
+  const urls = [];
+  const fetcher = async (url) => { urls.push(decodeURIComponent(url)); return { ok: true, json: async () => ({ items: [] }) }; };
+  await findExistingReport(fetcher, '05AC', '024F', 'GS3104T-PRO 2.4G');
+  await findExistingReport(fetcher, '3554', 'F517', 'Scyrox Turbo 8k dongle');
+  assert.match(urls[0], /"VID_05AC" "PID_024F" "GS3104T-PRO 2\.4G"/);
+  assert.match(urls[1], /"PID_F517"&/);
+});
