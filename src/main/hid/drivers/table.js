@@ -2414,4 +2414,12 @@ function find(logicalDevice) {
     && (!d.product || d.product.test(name))) || null;
 }
 
-module.exports = { DEVICES, find };
+// The card's icon type for a device this table reads (issue #499: an AULA F75 dongle named "2.4G ..."
+// got the plug icon); null when the entry says nothing the icons know.
+const ICON_KINDS = new Set(['mouse', 'keyboard', 'headset', 'controller']);
+function iconKind(logicalDevice) {
+  const entry = find(logicalDevice);
+  return entry && ICON_KINDS.has(entry.kind) ? entry.kind : null;
+}
+
+module.exports = { DEVICES, find, iconKind };

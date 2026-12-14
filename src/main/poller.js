@@ -497,6 +497,13 @@ async function pollAllDevices(onUpdate, only = null) {
           attempt = await attemptRead(target, driver, live);
         }
       }
+      // A card the table reader reads gets the type its entry knows (issue #499: a keyboard on a "2.4G"
+      // dongle showed the plug icon); a type already set, or an icon picked by hand, still wins.
+      if (attempt.status === 'ok' && route.driverId === 'tabled' && !cfg.deviceType) {
+        const liveDevice = live.find((d) => d.id === route.id);
+        const kind = liveDevice && require('./hid/drivers/table').iconKind(liveDevice);
+        if (kind) { store.upsertDevice(id, { deviceType: kind }); cfg.deviceType = kind; }
+      }
       if (attempt.status === 'ok') { result = attempt; break; }
       // "Found it but it didn't answer" says more than "isn't there".
       if (!result || result.status === 'no-candidates') result = { ...result, ...attempt };

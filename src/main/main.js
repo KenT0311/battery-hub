@@ -352,6 +352,12 @@ app.on('before-quit', () => { isQuitting = true; });
 
 const SYSTEM_SOURCE = { bluetooth: 'Bluetooth', xinput: 'Xbox wireless', misiom: 'Misiom driver' };
 
+// The device type a table entry knows, for devices the table reader reads (issue #499).
+const tableKindOf = (d) => {
+  const driver = detectDriver(d);
+  return driver && driver.id === 'tabled' ? require('./hid/drivers/table').iconKind(d) : null;
+};
+
 ipcMain.handle('devices:list-live', async () => {
   const [devices, systemDevices] = await Promise.all([hidClient.enumerate({ fresh: true }), system.scan()]);
   // A receiver split into its devices is offered as those devices, not as itself.
@@ -364,7 +370,7 @@ ipcMain.handle('devices:list-live', async () => {
     manufacturer: d.manufacturer,
     channelCount: d.channels.length,
     suggestedDriver: detectDriver(d) ? detectDriver(d).id : null,
-    ...(d.deviceType ? { deviceType: d.deviceType } : {}), // a receiver's device: keyboard or mouse
+    ...((d.deviceType || tableKindOf(d)) ? { deviceType: d.deviceType || tableKindOf(d) } : {}), // a receiver's device, or what its table entry reads
   }));
   const fromWindows = systemDevices.map((d) => ({
     id: d.id,

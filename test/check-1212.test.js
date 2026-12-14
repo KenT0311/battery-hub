@@ -305,3 +305,12 @@ test('DAREU TG receivers 0037 and 1131 (report id 0A), echo and range checks (#4
   const noEcho = reply(0x0a, 0, 55); noEcho[3] = 0x08;
   assert.strictEqual(m.parse(noEcho), null);
 });
+
+test('a device the table reads gets its entry\'s type for the icon (#499)', () => {
+  const table = require('../src/main/hid/drivers/table');
+  const kb = table.DEVICES.find((e) => e.kind === 'keyboard' && !e.product);
+  assert.strictEqual(table.iconKind({ vendorId: kb.vendorId, productId: kb.productIds[0], product: '2.4G Dongle' }), 'keyboard');
+  const mouse = table.DEVICES.find((e) => e.kind === 'mouse' && !e.product);
+  assert.strictEqual(table.iconKind({ vendorId: mouse.vendorId, productId: mouse.productIds[0] }), 'mouse');
+  assert.strictEqual(table.iconKind({ vendorId: 0x1234, productId: 0x5678 }), null);
+});

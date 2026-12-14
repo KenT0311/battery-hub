@@ -34,6 +34,7 @@ All notable changes to this project are documented here. Versions follow
 - BEITONG BTP-KP70A on its XInput dongle (20bc:5130, issue #458): level and charging, as BEITONG's own iControl app reads them, instead of Windows' coarse Xbox reading. Not confirmed on hardware yet.
 
 ### Changed
+- A keyboard, mouse, headset or controller on a receiver with a plain name ("2.4G Dongle") gets its own icon instead of the plug, from what Battery Hub knows it reads (issue #499). Cards already added get it at their next reading; an icon you picked yourself stays.
 - DAREU mice on Compx receivers (such as the A950 Air, issue #392): the second charging state DAREU's own ALL IN ONE app shows with a charging bolt now shows as charging too.
 - GameSir Nova 2 Lite: a level the controller reports above 100 shows as 100, as GameSir Connect does, instead of no reading.
 - DAREU 2.4G receivers with TG firmware (issue #434): asked the way DAREU's own ALL IN ONE app asks them, which also checks the answer more strictly, and two more receivers are known: 260d:0037 (keyboards such as the EK87 PRO, Z82 PRO and A98) and 260d:1131 (mice such as the A980 PRO and A950 AIR on TG firmware). Not confirmed on hardware yet.
