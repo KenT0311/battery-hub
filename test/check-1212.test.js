@@ -382,3 +382,26 @@ test('Turtle Beach Stealth 500P dongle 10f5:2280 is read like the Maxwell (Airoh
   assert.notStrictEqual((detectDriver({ ...d, productId: 0x5004 }) || {}).id, 'audeze');
   assert.ok(require('../src/main/hid/unconfirmed').IDS.has('10f5:2280'));
 });
+
+test('Razer BlackShark V2 Pro (2023) dongle 1532:0555: Synapse\'s PA frames without CRC, seq 0, reply 21 01 01 <pct> (#503)', async () => {
+  const b = require('../src/main/hid/drivers/barracuda-x');
+  const { detectDriver } = require('../src/main/hid/drivers');
+  const session = require('../src/main/hid/session');
+  const d = { vendorId: 0x1532, productId: 0x0555, product: 'Razer BlackShark V2 Pro 2.4', channels: [{ usagePage: 0x0c, usage: 1, path: 'c' }, { usagePage: 0xff00, usage: 1, path: 'v' }] };
+  assert.strictEqual(detectDriver(d).id, 'barracuda-x');
+  const remote = b.frameFor(0x0555, [0x50, 0x41, 0x0e, 0x00, 0x02, 0xe1, 0x01]);
+  assert.deepStrictEqual(remote.slice(0, 12), [0x02, 0x80, 0x07, 0, 0, 0x50, 0x41, 0x0e, 0x00, 0x02, 0xe1, 0x01]);
+  assert.strictEqual(remote.length, 64);
+  const level = [0x02, 0x0e, 0x50, 0x49, 0x08, 0xce, 0x2d, 0x83, 0x03, 0x00, 0x04, 0x00, 0x21, 0x01, 0x01, 0x4b];
+  const cable = [0x02, 0x0e, 0x50, 0x49, 0x08, 0xce, 0x2d, 0x83, 0x03, 0x00, 0x04, 0x00, 0x2a, 0x01, 0x01, 0x01];
+  const status = [0x02, 0x0d, 0x50, 0x49, 0x01, 0xc0, 0, 0, 0, 0, 0x30, 0];
+  const writes = []; let lastCmd = null; let sentStatus = false; const saved = { ...session };
+  Object.assign(session, {
+    acquire: async () => ({}), readQueued: async () => [],
+    write: async (_p, _d, f) => { writes.push(f); lastCmd = f[10]; },
+    read: async () => { if (lastCmd === 0x21 && !sentStatus) { sentStatus = true; return status; } return lastCmd === 0x21 ? level : lastCmd === 0x2a ? cable : []; },
+  });
+  try { assert.deepStrictEqual(await b.readBattery(d), { capacity: 75, charging: true }); } finally { Object.assign(session, saved); }
+  assert.deepStrictEqual(writes.map((f) => f.slice(7, 12)), [[0x0e, 0, 2, 0xe1, 1], [0x0e, 0, 2, 0xe1, 1], [0x08, 0, 3, 0x21, 0], [0x08, 0, 3, 0x2a, 0], [0x0e, 0, 2, 0xe1, 0]]);
+  assert.ok(require('../src/main/hid/unconfirmed').IDS.has('1532:0555'));
+});
