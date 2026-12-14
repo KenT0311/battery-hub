@@ -11,6 +11,7 @@
 //   Amazon Luna over Bluetooth                              SDL_hidapi_luna.c
 //   SInput pads (Hand Held Legend ProGCC and others)        SDL_hidapi_sinput.c
 //   GameSir Cyclone 2                                       GameSir Connect 1.17.7 (GameSir's own app)
+//   GameSir G7 Pro 8K                                       agnostos-t/gamesir-battery-tray, checked against GameSir Connect
 const session = require('../session');
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -153,6 +154,20 @@ function parseGameSirC2(f) {
   if (f.length < 37 || f[0] !== 0x12 || f[36] < 1 || f[36] > 100) return null;
   return { capacity: f[36], charging: f[35] === 1 };
 }
+// 0575 is also what an idle G7 Pro 8K receiver shows (ferloom, myfinder): take it only when it names a Cyclone.
+const isCyclone2 = (d) => GAMESIR_C2.has(d.productId) && (d.productId !== 0x0575 || /cyclone/i.test(d.product || ''));
+
+// ---- GameSir G7 Pro 8K (issue #512): the same report 0x12 on FFF0:0040 as the Cyclone 2, brought by the
+// heartbeat 0F F2 00 that GameSir Connect keeps sending (it changes no setting); byte 36 the percent, bit 0
+// of byte 35 charging. Ids 1033 / 1035 / 10c5 (cable) / 10c6 (receiver) / 10b8 (SDL usb_ids.h). Sources:
+// agnostos-t/gamesir-battery-tray (matched GameSir Connect on hardware), krisgfx9 and ferloom captures.
+// Its Xbox side (XInput) always says FULL, which is why the card showed 100. Not confirmed on hardware.
+const GAMESIR_G7 = new Set([0x1033, 0x1035, 0x10c5, 0x10c6, 0x10b8]);
+const G7_HEARTBEAT = [0x0f, 0xf2, 0x00];
+function parseGameSirG7(f) {
+  if (f.length < 37 || f[0] !== 0x12 || f[36] < 1 || f[36] > 100) return null;
+  return { capacity: f[36], charging: (f[35] & 1) === 1 };
+}
 
 const key = (d) => `${d.vendorId.toString(16).padStart(4, '0')}:${d.productId.toString(16).padStart(4, '0')}`;
 
@@ -205,9 +220,13 @@ function plan(d) {
     return channel && { channel, read: (c) => listen(c, parseShield, { ms: 1500, request: shieldRequest }) };
   }
   if (d.vendorId === 0x0171 && d.productId === 0x0419) return pad && { channel: pad, read: (c) => listen(c, parseLuna, { ms: 2000 }) };
-  if (d.vendorId === GAMESIR && GAMESIR_C2.has(d.productId)) {
+  if (d.vendorId === GAMESIR && isCyclone2(d)) {
     const channel = has(d, 0xfff0);
     return channel && { channel, read: (c) => listen(c, parseGameSirC2, { ms: 2000 }) };
+  }
+  if (d.vendorId === GAMESIR && GAMESIR_G7.has(d.productId)) {
+    const channel = has(d, 0xfff0, 0x40);
+    return channel && { channel, read: (c) => listen(c, parseGameSirG7, { ms: 2000, request: G7_HEARTBEAT, repoke: 700 }) };
   }
   if (SINPUT.has(key(d))) return pad && { channel: pad, read: (c) => listen(c, parseSInput, { ms: 1500 }) };
   return null;
@@ -226,4 +245,4 @@ async function readBattery(d) {
   return reading;
 }
 
-module.exports = { id: 'controllers', matches, readBattery, parseFlydigi, parseFlydigiDock, parse8BitDo, parseUltimate2, parseDeviceType, parseSteam2015, parseSteam2026, parseShield, parseLuna, parseSInput, parseGameSirC2, flydigiRequest, sleep };
+module.exports = { id: 'controllers', matches, readBattery, parseFlydigi, parseFlydigiDock, parse8BitDo, parseUltimate2, parseDeviceType, parseSteam2015, parseSteam2026, parseShield, parseLuna, parseSInput, parseGameSirC2, parseGameSirG7, flydigiRequest, sleep };

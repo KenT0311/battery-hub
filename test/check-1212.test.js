@@ -139,6 +139,26 @@ test('GameSir Cyclone 2: GameSir Connect\'s report 0x12, byte 36 level, byte 35 
   assert.ok(require('../src/main/hid/unconfirmed').IDS.has('3537:0575'));
 });
 
+test('GameSir G7 Pro 8K: one 0F F2 00 heartbeat write, report 0x12 byte 36 level, byte 35 bit 0 charging (#512)', async () => {
+  const c = require('../src/main/hid/drivers/controllers');
+  const { detectDriver } = require('../src/main/hid/drivers');
+  const session = require('../src/main/hid/session');
+  const ch = [{ usagePage: 0xfff0, usage: 0x40, path: 'g7' }];
+  const g7 = { vendorId: 0x3537, productId: 0x10c6, product: 'GameSir-G7 Pro 8K', channels: ch };
+  assert.strictEqual(detectDriver(g7).id, 'controllers');
+  // 0575 is a Cyclone 2 only when it says so (an idle G7 receiver uses the same id)
+  assert.strictEqual(c.matches({ vendorId: 0x3537, productId: 0x0575, product: 'GameSir Receiver', channels: ch }), false);
+  const f = new Array(64).fill(0); f[0] = 0x12; f[35] = 0x03; f[36] = 66;
+  assert.deepStrictEqual(c.parseGameSirG7(f), { capacity: 66, charging: true });
+  f[35] = 0x02; assert.deepStrictEqual(c.parseGameSirG7(f), { capacity: 66, charging: false });
+  const writes = []; const saved = { ...session };
+  Object.assign(session, { acquire: async () => ({}), readQueued: async () => [], write: async (_p, _d, b) => { writes.push(b); }, read: async () => f });
+  try { assert.deepStrictEqual(await c.readBattery(g7), { capacity: 66, charging: false }); } finally { Object.assign(session, saved); }
+  assert.deepStrictEqual(writes, [[0x0f, 0xf2, 0x00]]);
+  f[36] = 0; assert.strictEqual(c.parseGameSirG7(f), null);
+  for (const id of ['1033', '1035', '10c5', '10c6', '10b8']) assert.ok(require('../src/main/hid/unconfirmed').IDS.has('3537:' + id));
+});
+
 test('HS6209 receivers (FFB5): command 01 gives the percent at byte 3, the link flag tells off', () => {
   const h = require('../src/main/hid/drivers/hs6209');
   const { detectDriver } = require('../src/main/hid/drivers');

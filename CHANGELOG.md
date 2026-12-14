@@ -30,6 +30,7 @@ All notable changes to this project are documented here. Versions follow
 - Maono PD100W mic through its Wireless Mic RX receiver (352f:0414, issue #408), asked the way Maono Link asks it. Not confirmed on hardware yet.
 - Yealink BT51 Bluetooth dongle (6993:b204, issue #459): the headset's level, asked the way Yealink USB Connect asks it. Not confirmed on hardware yet.
 - GameSir Cyclone 2 (3537:0575, issue #495, and the ids GameSir Connect lists for it): level and charging from the messages the controller sends by itself, read where GameSir's own GameSir Connect reads them. Nothing is written to it. Not confirmed on hardware yet.
+- GameSir G7 Pro 8K (3537:1033, 1035, 10c5, 10c6, 10b8, issue #512): its real level and charging, read the way GameSir Connect does (its 0F F2 00 heartbeat, then report 0x12). Before, only its Xbox side was seen, which always says full, so it showed 100%. Not confirmed on hardware yet.
 - BEITONG BTP-KP70A on its XInput dongle (20bc:5130, issue #458): level and charging, as BEITONG's own iControl app reads them, instead of Windows' coarse Xbox reading. Not confirmed on hardware yet.
 
 ### Changed

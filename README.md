@@ -160,7 +160,7 @@ Battery Hub reads the devices below directly, plus any Bluetooth device that rep
 | ATK headsets | N9 PRO, N9 Ultra (first generation) |
 | ATK keyboards | not confirmed yet: YOGO 75 PRO on its 2.4G dongle (373b:11ff), A87 Ultra, A98 Ultra and RS8 Neo on their 8K receivers (373b:1242, 1244, 1255) |
 | BEITONG | not confirmed yet: BTP-KP70A on its XInput dongle (20bc:5130) |
-| GameSir | not confirmed yet: Nova 2 Lite and Nova 2 (receiver 3537:1098), Super Nova (receiver 3537:103e), Cyclone 2. The Nova Lite on its receiver 3537:1040 can't be read yet |
+| GameSir | not confirmed yet: Nova 2 Lite and Nova 2 (receiver 3537:1098), Super Nova (receiver 3537:103e), Cyclone 2, G7 Pro 8K. The Nova Lite on its receiver 3537:1040 can't be read yet |
 | Redragon | M690 PRO (receiver), M901P-KS, M602-KS (receiver); M913 and other mice on Compx receivers; not confirmed yet: King Pro 4K (M916-PRO-4K, 3554:f54c / f54f), with the level worked out from the voltage as Redragon's software does |
 | Darmoshark | M3, N5 and other Darmoshark mice and receivers; not confirmed yet: M5 Pro on its MOJI 8K receiver (1915:0725) |
 | AULA, EWEADN, AJAZZ | Keyboards on their SONiX 2.4G receivers, AULA F108 Pro dongle, AJAZZ AF82 and AULA S75 Pro (2.4G dongle); not confirmed yet: AJAZZ AK820 MAX, AULA F87 Pro V2C, AULA MINI60 HE (cable), AULA keyboards on BY Tech's 8K Wireless Receiver (372e:106c, such as the HERO 68 XS), Weikav NUT75, NUT65 V2 and MOX65 (2.4G receiver 0c45:fef9) and EWEADN DK87, DK68, DK75 and T75 (2.4G receiver 056d:c077) |
