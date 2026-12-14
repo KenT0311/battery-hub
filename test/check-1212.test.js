@@ -356,3 +356,21 @@ test('a report on a shared id (05ac:024f) only counts as the same hardware when 
   assert.match(urls[0], /"VID_05AC" "PID_024F" "GS3104T-PRO 2\.4G"/);
   assert.match(urls[1], /"PID_F517"&/);
 });
+
+test('Glorious Model O 2 Wireless: listens for 06 FB <level> <charging> on FF00:FF00, as Glorious CORE does (#502)', async () => {
+  const g = require('../src/main/hid/drivers/glorious-v2');
+  const { detectDriver } = require('../src/main/hid/drivers');
+  const session = require('../src/main/hid/session');
+  const d = { id: 'x', vendorId: 0x093a, productId: 0x822d, product: 'Model O 2 Wireless', channels: [{ usagePage: 0x01, usage: 0x02, path: 'm' }, { usagePage: 0xff00, usage: 0xff00, path: 'g' }] };
+  assert.strictEqual(detectDriver(d).id, 'glorious-v2');
+  assert.strictEqual(detectDriver({ ...d, productId: 0xeb01 }) && detectDriver({ ...d, productId: 0xeb01 }).id === 'glorious-v2', false);
+  assert.deepStrictEqual(g.parsePush([0x06, 0xfb, 90, 0]), { capacity: 90, charging: false });
+  assert.deepStrictEqual(g.parsePush([0x06, 0xfb, 55, 1]), { capacity: 55, charging: true });
+  assert.strictEqual(g.parsePush([0x06, 0xf6, 1, 0]), null);
+  assert.strictEqual(g.parsePush([0x06, 0xfb, 101, 0]), null);
+  const writes = []; const saved = { ...session };
+  Object.assign(session, { acquire: async () => ({}), readQueued: async () => [[0x06, 0xfb, 80, 0], [0x06, 0xf9, 0, 0], [0x06, 0xfb, 79, 0]], write: async (...a) => writes.push(a), read: async () => [] });
+  try { assert.deepStrictEqual(await g.readBattery(d), { capacity: 79, charging: false }); } finally { Object.assign(session, saved); }
+  assert.strictEqual(writes.length, 0);
+  assert.ok(require('../src/main/hid/unconfirmed').IDS.has('093a:822d'));
+});
