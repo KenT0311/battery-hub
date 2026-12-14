@@ -374,3 +374,11 @@ test('Glorious Model O 2 Wireless: listens for 06 FB <level> <charging> on FF00:
   assert.strictEqual(writes.length, 0);
   assert.ok(require('../src/main/hid/unconfirmed').IDS.has('093a:822d'));
 });
+
+test('Turtle Beach Stealth 500P dongle 10f5:2280 is read like the Maxwell (Airoha D6 0C on FF13) (#510)', () => {
+  const { detectDriver } = require('../src/main/hid/drivers');
+  const d = { vendorId: 0x10f5, productId: 0x2280, product: 'Stealth 500P', channels: [{ usagePage: 0x0c, usage: 1, path: 'c' }, { usagePage: 0xff13, usage: 1, path: 'v' }] };
+  assert.strictEqual(detectDriver(d).id, 'audeze');
+  assert.notStrictEqual((detectDriver({ ...d, productId: 0x5004 }) || {}).id, 'audeze');
+  assert.ok(require('../src/main/hid/unconfirmed').IDS.has('10f5:2280'));
+});

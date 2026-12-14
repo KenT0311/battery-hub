@@ -103,6 +103,7 @@ const IDS = new Set([
   '093a:824a', // Glorious Model D 2 Wireless cable (#502, Glorious CORE 2.1.24: listens for 06 FB <level> <charging>)
   '093a:826d', // Glorious Model O 2 Mini Wireless (#502, Glorious CORE 2.1.24: listens for 06 FB <level> <charging>)
   '093a:826a', // Glorious Model O 2 Mini Wireless cable (#502, Glorious CORE 2.1.24: listens for 06 FB <level> <charging>)
+  '10f5:2280', // Turtle Beach Stealth 500P dongle (#510, audeze.js: Airoha D6 0C on FF13, GhouI tb-battery)
   '260d:0037', // DAREU TG keyboard receiver (#434, ALL IN ONE)
   '260d:1131', // DAREU TG mouse receiver (#434, ALL IN ONE)
   '373e:0084', // LunaFury TYPE33 8K receiver (#422, mouse.lunafury.games getBatPer)

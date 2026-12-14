@@ -34,6 +34,7 @@ All notable changes to this project are documented here. Versions follow
 - MCHOSE G7 Max on its receiver (41e4:1001, also 1003 and the cable 1204; issue #511): level and charging, asked the way MCHOSE's own G7 MAX driver does. Not confirmed on hardware yet.
 - GANSS GS3104T-PRO on its 2.4G dongle (05ac:024f, issue #497), told apart from the AULA, AJAZZ and Lofree boards on the same id by its name, and asked the way GANSS's own web driver and two projects tested on this keyboard do. Not confirmed on hardware yet.
 - Glorious Model O 2 Wireless (093a:822d, issue #502), Model D 2 Wireless and Model O 2 Mini Wireless, on their receivers and cables: Battery Hub listens for the level the mouse sends about once a minute, as Glorious CORE does (nothing is written to it), so the first reading can take a minute. Not confirmed on hardware yet.
+- Turtle Beach Stealth 500P on its dongle (10f5:2280, issue #510): the level, asked with the same Airoha battery request as the Audeze Maxwell. No charging state on the dongle. Not confirmed on hardware yet.
 - BEITONG BTP-KP70A on its XInput dongle (20bc:5130, issue #458): level and charging, as BEITONG's own iControl app reads them, instead of Windows' coarse Xbox reading. Not confirmed on hardware yet.
 
 ### Changed
