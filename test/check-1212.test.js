@@ -314,3 +314,11 @@ test('a device the table reads gets its entry\'s type for the icon (#499)', () =
   assert.strictEqual(table.iconKind({ vendorId: mouse.vendorId, productId: mouse.productIds[0] }), 'mouse');
   assert.strictEqual(table.iconKind({ vendorId: 0x1234, productId: 0x5678 }), null);
 });
+
+test('Scyrox S-center receivers: level from the voltage, the reporter\'s 3641 mV is 23 % (#506)', () => {
+  const k = require('../src/main/hid/drivers/kysona');
+  assert.ok(k.usesVoltage({ vendorId: 0x3554, productId: 0xf517 }));
+  assert.ok(!k.usesVoltage({ vendorId: 0x3554, productId: 0xf500 }));
+  assert.strictEqual(k.pulsarLevel(3641, false), 23);
+  assert.ok(require('../src/main/hid/unconfirmed').IDS.has('3554:f517'));
+});

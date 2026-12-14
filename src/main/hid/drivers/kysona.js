@@ -121,8 +121,10 @@ function commandChannels(logicalDevice) {
 const PULSAR = 0x3710;
 // Redragon's King Pro 4K (M916-PRO-4K) software (v1.0.0.4, its HIDUsb.dll and Cfg BatteryParam; read 2026-12-13,
 // issue #432) works the level out from the voltage with this same table and the same steps, for its receivers
-// 3554:f54c / f54f and the mouse on its cable f54d. Exact ids: 3554 is also VXE's.
-const VOLTAGE_LEVEL = new Set(['3554:f54c', '3554:f54f', '3554:f54d']);
+// 3554:f54c / f54f and the mouse on its cable f54d. Scyrox's S-center 3.1.0 web driver (www.scyrox.net, read
+// 2026-12-14, issue #506) does the same for its receivers f517 / f5f4 / f5f7 and cables f515 / f5f6. Exact ids:
+// 3554 is also VXE's (none of these is in ATK/VXE's hub).
+const VOLTAGE_LEVEL = new Set(['3554:f54c', '3554:f54f', '3554:f54d', '3554:f517', '3554:f5f4', '3554:f5f7', '3554:f515', '3554:f5f6']);
 const usesVoltage = (d) => d.vendorId === PULSAR
   || VOLTAGE_LEVEL.has(`${(d.vendorId || 0).toString(16).padStart(4, '0')}:${(d.productId || 0).toString(16).padStart(4, '0')}`);
 const PULSAR_MV = [3050, 3420, 3480, 3540, 3600, 3660, 3720, 3760, 3800, 3840, 3880, 3920, 3940, 3960, 3980, 4000,

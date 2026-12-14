@@ -34,6 +34,7 @@ All notable changes to this project are documented here. Versions follow
 - BEITONG BTP-KP70A on its XInput dongle (20bc:5130, issue #458): level and charging, as BEITONG's own iControl app reads them, instead of Windows' coarse Xbox reading. Not confirmed on hardware yet.
 
 ### Changed
+- Scyrox Turbo 8K and other Scyrox mice (receivers 3554:f517, f5f4, f5f7; cables f515, f5f6; issue #506): the level is worked out from the mouse's voltage, as Scyrox's S-center does, so it matches the app instead of the mouse's rougher own number. Not confirmed on hardware yet.
 - A keyboard, mouse, headset or controller on a receiver with a plain name ("2.4G Dongle") gets its own icon instead of the plug, from what Battery Hub knows it reads (issue #499). Cards already added get it at their next reading; an icon you picked yourself stays.
 - DAREU mice on Compx receivers (such as the A950 Air, issue #392): the second charging state DAREU's own ALL IN ONE app shows with a charging bolt now shows as charging too.
 - GameSir Nova 2 Lite: a level the controller reports above 100 shows as 100, as GameSir Connect does, instead of no reading.
