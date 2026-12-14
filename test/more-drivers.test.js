@@ -30,8 +30,8 @@ test('YICHIP GearHub receivers hold the mouse and keyboard levels', () => {
 test('BY Tech mice answer basic info in feature report 3', () => {
   assert.equal(detectDriver({ vendorId: 0x372e, productId: 0x1014, channels: [ch(0xff00, 1), ch(0xff06, 1)] }).id, 'bytech');
   assert.equal(bytech.REQUEST[1], (0x50 + 0x02 + 0x4f + 0x81) & 0xff);
-  assert.deepEqual(bytech.parseReply([0x03, 0, 0, 0, 0x02, 0, 64]), { capacity: 64 });
-  assert.deepEqual(bytech.parseReply([0x03, 0, 0, 0, 0x02, 0, 0xe4]), { capacity: 100 });
+  assert.deepEqual(bytech.parseReply([0x03, 0, 0, 0, 0x02, 0, 64]), { capacity: 64, charging: false });
+  assert.deepEqual(bytech.parseReply([0x03, 0, 0, 0, 0x02, 0, 0xe4]), { capacity: 100, charging: false });
   assert.equal(bytech.parseReply([0x03, 0, 0, 0, 0x0a, 0, 64]), null);
 });
 

@@ -322,3 +322,15 @@ test('Scyrox S-center receivers: level from the voltage, the reporter\'s 3641 mV
   assert.strictEqual(k.pulsarLevel(3641, false), 23);
   assert.ok(require('../src/main/hid/unconfirmed').IDS.has('3554:f517'));
 });
+
+test('MCHOSE G7 Max on 41e4:1001: MCHOSE\'s ms_pix_v2 basic info, bits 0-6 level, bit 7 charging (#511)', () => {
+  const b = require('../src/main/hid/drivers/bytech');
+  const { detectDriver } = require('../src/main/hid/drivers');
+  const chans = [{ usagePage: 0x0c, usage: 1, path: 'c' }, { usagePage: 0xff00, usage: 0x01, path: 'v' }, { usagePage: 0xff06, usage: 0x01, path: 'w' }];
+  assert.strictEqual(detectDriver({ vendorId: 0x41e4, productId: 0x1001, product: 'MCHOSE G7 Max', channels: chans }).id, 'bytech');
+  assert.strictEqual(b.matches({ vendorId: 0x41e4, productId: 0x1101, channels: chans }), false);
+  assert.deepStrictEqual(b.parseReply([0x03, 0, 0, 0, 0x02, 0, 40]), { capacity: 40, charging: false });
+  assert.deepStrictEqual(b.parseReply([0x03, 0, 0, 0, 0x02, 0, 0x80 | 40]), { capacity: 40, charging: true });
+  assert.strictEqual(b.parseReply([0x03, 0, 0, 0, 0x02, 0, 0x80]), null);
+  assert.ok(require('../src/main/hid/unconfirmed').IDS.has('41e4:1001'));
+});

@@ -31,6 +31,7 @@ All notable changes to this project are documented here. Versions follow
 - Yealink BT51 Bluetooth dongle (6993:b204, issue #459): the headset's level, asked the way Yealink USB Connect asks it. Not confirmed on hardware yet.
 - GameSir Cyclone 2 (3537:0575, issue #495, and the ids GameSir Connect lists for it): level and charging from the messages the controller sends by itself, read where GameSir's own GameSir Connect reads them. Nothing is written to it. Not confirmed on hardware yet.
 - GameSir G7 Pro 8K (3537:1033, 1035, 10c5, 10c6, 10b8, issue #512): its real level and charging, read the way GameSir Connect does (its 0F F2 00 heartbeat, then report 0x12). Before, only its Xbox side was seen, which always says full, so it showed 100%. Not confirmed on hardware yet.
+- MCHOSE G7 Max on its receiver (41e4:1001, also 1003 and the cable 1204; issue #511): level and charging, asked the way MCHOSE's own G7 MAX driver does. Not confirmed on hardware yet.
 - BEITONG BTP-KP70A on its XInput dongle (20bc:5130, issue #458): level and charging, as BEITONG's own iControl app reads them, instead of Windows' coarse Xbox reading. Not confirmed on hardware yet.
 
 ### Changed
@@ -45,6 +46,7 @@ All notable changes to this project are documented here. Versions follow
 - Confirmed by their owners: XP-Pen tablets over Bluetooth (Deco mini7W V2, issue #329), the AULA S75 Pro on its 2.4G dongle (issue #81) and the Redragon M602-KS on its receiver (issue #271) and the Razer Barracuda X (2022) on its 2.4 GHz dongle 1532:0550 (issue #480). The Keychron M3 on the Keychron Link works when added with Set up (issue #460).
 
 ### Fixed
+- BY Tech mice (PIAO, EWEADN and others on 372e): while charging below full they showed "not answering"; the top bit of their level byte is the charging flag, as MCHOSE's driver for the same chip reads it.
 - Mice on HS6209 2.4G receivers (1ea7:0064 / 0066 / 0169, 32c2:0018 / 0064 / 0066, UGREEN 2b89:0043, Trust GXT 929 HELOX 145f:0326; issues #48, #447, #457, #395, #399, #64, #238, #302) showed only whether the mouse was on. They now show its level, asked with the status command two open projects use on real hardware (mouse-battery-tray and acer-popgo-companion), with the Windows control-transfer fallback for receivers that ignore a plain write. These receivers send no charging flag. Not confirmed on these mice yet.
 - CORSAIR K63 Wireless on its receiver (issue #387): Battery Hub's own request went out in a form the keyboard ignores, so it only showed a level while iCUE was open. It is now sent the way ckb-next sends it.
 - Headsets that share the generic C-Media receiver id 291d:385d with the MCHOSE V9 PRO (such as the Secret Gear SX2 Ultra, issue #488, and the GamePro Skadi, issue #318) were taken for a V9 PRO and showed "headset is not answering". Only a receiver that calls itself V9 PRO (or G9 PRO) is read that way now.
