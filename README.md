@@ -57,7 +57,7 @@ winget install DORON177.BatteryHub
 
 **Microsoft Store**\*
 
-Get [Battery Hub for Windows](https://apps.microsoft.com/detail/9NNT29WSSV7S) from the Microsoft Store. The Store installs it and keeps it updated.
+Get [Battery Hub for Windows](https://apps.microsoft.com/detail/9NNT29WSSV7S?cid=github-readme) from the Microsoft Store. The Store installs it and keeps it updated.
 
 \* The Store copy can be a version behind: each new release reaches the Store only after Microsoft reviews it, which takes a few days. The newest version is always the one on GitHub.
 
@@ -69,7 +69,7 @@ Download `Battery-Hub-Installer-x.y.z.exe` from the [latest release](https://git
 > The installer isn't code-signed, so Windows SmartScreen may show **"Windows protected your PC"**. Select **More info → Run anyway**. Signing certificates cost a yearly fee that this free project can't cover.
 
 > [!WARNING]
-> Battery Hub is only published at [github.com/battery-hub/battery-hub](https://github.com/battery-hub/battery-hub), [battery-hub.github.io/battery-hub](https://battery-hub.github.io/battery-hub/), winget (`DORON177.BatteryHub`) and the [Microsoft Store](https://apps.microsoft.com/detail/9NNT29WSSV7S). Other sites using the name, such as battery-hub.net, are not this project. Don't download from them.
+> Battery Hub is only published at [github.com/battery-hub/battery-hub](https://github.com/battery-hub/battery-hub), [battery-hub.github.io/battery-hub](https://battery-hub.github.io/battery-hub/), winget (`DORON177.BatteryHub`) and the [Microsoft Store](https://apps.microsoft.com/detail/9NNT29WSSV7S?cid=github-readme). Other sites using the name, such as battery-hub.net, are not this project. Don't download from them.
 
 <details>
 <summary><strong>Verifying a download</strong></summary>
