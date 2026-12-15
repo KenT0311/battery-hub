@@ -239,6 +239,17 @@ function razerHeadsetRequest(command, domain = 0x80) {
   return r;
 }
 
+// Razer's AudioValkyrie headsets (BlackShark V3 family): class 0x21 forwarded by the dongle (byte 9 = 0x80),
+// reply 02 02 60 00 00 00 05 00 00 80 21 <01 reply | 02 push> 01 <level>; 0xff = the radio link isn't up.
+function blackSharkV3Battery() {
+  return {
+    request: razerHeadsetRequest(0x21),
+    parse: (f) => (f.length < 14 || f[0] !== 0x02 || f[1] !== 0x02 || f[2] !== 0x60 || f[9] !== 0x80
+      || f[10] !== 0x21 || (f[11] !== 0x01 && f[11] !== 0x02) || f[12] !== 0x01 ? null
+      : f[13] === 0 || f[13] > 100 ? OFFLINE : { capacity: f[13] }),
+  };
+}
+
 // The same Razer frame from the BlackShark V2 HyperSpeed and Kraken V4 (HaloBattery #86 and the
 // Kraken V4 owner; arkady-emelyanov/blackshark-battery dongle.rs; OpenRGB MR 3042). Their replies
 // don't always carry the 02 at byte 1 the V3's do, so it isn't required; a cable may answer as 0x80.
@@ -1562,12 +1573,18 @@ const DEVICES = [
     // is a minute by default and never under 10 s.
     name: 'Razer BlackShark V3', kind: 'headset', vendorId: 0x1532, productIds: [0x0576, 0x0577, 0x0579, 0x057a],
     channel: { usagePage: 0xff14, usage: 0x01 },
-    steps: [{
-      request: razerHeadsetRequest(0x21),
-      parse: (f) => (f.length < 14 || f[0] !== 0x02 || f[1] !== 0x02 || f[2] !== 0x60 || f[9] !== 0x80
-        || f[10] !== 0x21 || (f[11] !== 0x01 && f[11] !== 0x02) || f[12] !== 0x01 ? null
-        : f[13] === 0 || f[13] > 100 ? OFFLINE : { capacity: f[13] }),
-    }],
+    steps: [blackSharkV3Battery()],
+  },
+  {
+    // Razer BlackShark V3 for PlayStation, "BlackShark V3 PS HID" 1532:101E (issue #516). Synapse 4's own
+    // module for 101E registers rzDeviceType AudioValkyrie, the BlackShark V3's class, with 101E as its own
+    // dongle (OpenSynapse's audit of the Synapse bundles; RazerValkyrieHeadsetProtocol: 21 00 00 with
+    // byte 9 = 0x80, reply 21 01 01 <level>). The owner's scan caught Synapse's own EQ read in the same
+    // framing on FF14 report 2 (02 02 60 .. 0f 00 00 80 15 01 0b .., XOR in byte 62). 101F (its cable) is
+    // left out: there byte 9 is 0x00. Not confirmed on hardware.
+    name: 'Razer BlackShark V3 for PlayStation', kind: 'headset', vendorId: 0x1532, productIds: [0x101e],
+    channel: { usagePage: 0xff14, usage: 0x01 },
+    steps: [blackSharkV3Battery()],
   },
   {
     // The X9's protocol behind a C-Media dongle (HeadsetControl mchose_v9_pro, issue #43).
