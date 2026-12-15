@@ -6,7 +6,7 @@ All notable changes to this project are documented here. Versions follow
 
 ## [Unreleased]
 
-## [2.2.0] - 2026-12-15
+## [2.1.1] - 2026-12-15
 
 ### Added
 - Razer Mouse Dock Pro: its card now shows which mouse is on the dock under its name (such as "Basilisk V3 Pro"), as the dock reports it (issue #336, an idea and the command from its owner).
@@ -736,8 +736,8 @@ First stable release, consolidating the 1.0.x and 1.1.x series.
 Initial public release: live battery monitoring for wireless HID devices, per-device tray
 icons, low-battery notifications, history sparklines and the guided calibration wizard.
 
-[Unreleased]: https://github.com/battery-hub/battery-hub/compare/v2.2.0...HEAD
-[2.2.0]: https://github.com/battery-hub/battery-hub/compare/v2.1.0...v2.2.0
+[Unreleased]: https://github.com/battery-hub/battery-hub/compare/v2.1.1...HEAD
+[2.1.1]: https://github.com/battery-hub/battery-hub/compare/v2.1.0...v2.1.1
 [2.1.0]: https://github.com/battery-hub/battery-hub/compare/v2.0.13...v2.1.0
 [2.0.13]: https://github.com/battery-hub/battery-hub/compare/v2.0.12...v2.0.13
 [2.0.12]: https://github.com/battery-hub/battery-hub/compare/v2.0.11...v2.0.12
