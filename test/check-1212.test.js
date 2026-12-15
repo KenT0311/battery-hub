@@ -453,3 +453,15 @@ test('EVGA X20: Unleash RGB DeviceBatteryInfoGet 83 on feature report 0, status 
   assert.strictEqual(detectDriver({ vendorId: 0x3842, productId: 0x2402, channels: ch }).id, 'tabled');
   assert.ok(require('../src/main/hid/unconfirmed').IDS.has('3842:2402'));
 });
+
+test('Rapoo MT760PRO NearLink 186a (#413): A HUB Office asks BA F7 F8; reply status, state, percent', () => {
+  const rapoo = require('../src/main/hid/drivers/rapoo');
+  assert.deepStrictEqual(rapoo.ASK.get(0x186a), [0xba, 0xf7, 0xf8]);
+  const pad = (a) => a.concat(new Array(32 - a.length).fill(0));
+  assert.deepStrictEqual(rapoo.parseAnswer(pad([0x01, 0x01, 72])), { capacity: 72, charging: false });
+  assert.deepStrictEqual(rapoo.parseAnswer(pad([0x01, 0x03, 90])), { capacity: 90, charging: true });
+  assert.deepStrictEqual(rapoo.parseAnswer(pad([0xba, 0x01, 0x02, 50])), { capacity: 50, charging: true }); // Windows' report id first
+  assert.strictEqual(rapoo.parseAnswer(pad([0x02])), null); // busy
+  assert.strictEqual(rapoo.parseAnswer(pad([0xba, 0x02])), null);
+  assert.strictEqual(rapoo.parseAnswer(pad([0x01, 0x00, 72])), null);
+});
