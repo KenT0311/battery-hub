@@ -177,7 +177,9 @@ const BRAGI_HEADSET = 0x09;
 const BRAGI_GET = 0x02;
 
 function bragiStep(prefix, target, property, parse) {
-  const unnumbered = prefix.length > 0; // the newer receivers take a 65-byte write with a leading 0
+  // A leading 0 (65 bytes) is the Linux framing HeadsetControl and OpenLinkHub send; on Windows the Bragi
+  // headset receivers only take report id 2 at 64 bytes (issue #514), so their entries pass no prefix.
+  const unnumbered = prefix.length > 0;
   return {
     request: pad([...prefix, 0x02, target, BRAGI_GET, property, 0x00], unnumbered ? 65 : 64),
     parse(f) {
@@ -823,15 +825,18 @@ const DEVICES = [
   {
     // Woken the way HeadsetControl does it without switching to software mode (which pops in the
     // headset): the receiver's firmware and a heartbeat, then a heartbeat to the headset.
+    // On Windows (issue #514; HeadsetControl #657, #521) MI_04 FF42:0001 takes a 64-byte output report with
+    // id 0x02 and FF42:0002 has none: the 65-byte 00 02 .. write those projects send works on Linux only
+    // (the kernel drops the 00), so it is framed like the Virtuoso SE (issue #99, on hardware).
     name: 'Corsair Void Wireless v2, HS80 MAX, Virtuoso MAX', family: 'Corsair Void Wireless v2', kind: 'headset', vendorId: 0x1b1c,
     // 2a03, 2a0f, 2a0c, 2a05, 2a12: Xbox and second ids of the same family in OpenLinkHub's devices.go.
     productIds: [0x2a08, 0x0a97, 0x2a02, 0x2a03, 0x2a0f, 0x2a0c, 0x2a05, 0x2a12],
-    channel: { usagePage: 0xff42 },
+    channel: { usagePage: 0xff42, usage: 0x01 },
     steps: [
-      bragiStep([0x00], BRAGI_RECEIVER, 0x13, () => ({})),
-      bragiStep([0x00], BRAGI_RECEIVER, 0x12, () => ({})),
-      bragiStep([0x00], BRAGI_HEADSET, 0x12, () => ({})),
-      bragiStep([0x00], BRAGI_HEADSET, 0x0f, bragiBattery),
+      bragiStep([], BRAGI_RECEIVER, 0x13, () => ({})),
+      bragiStep([], BRAGI_RECEIVER, 0x12, () => ({})),
+      bragiStep([], BRAGI_HEADSET, 0x12, () => ({})),
+      bragiStep([], BRAGI_HEADSET, 0x0f, bragiBattery),
     ],
   },
   {
@@ -1113,8 +1118,8 @@ const DEVICES = [
     // Corsair Void Wireless v2 on its cable (1b1c:2a09, issue #106): wired Bragi devices answer as
     // the receiver target (OpenLinkHub, hs80rgbWU).
     name: 'Corsair Void Wireless v2 (cable)', family: 'Corsair Void Wireless v2', kind: 'headset', wired: true, vendorId: 0x1b1c, productIds: [0x2a09],
-    channel: { usagePage: 0xff42 },
-    steps: [bragiStep([0x00], BRAGI_RECEIVER, 0x0f, bragiBattery)],
+    channel: { usagePage: 0xff42, usage: 0x01 }, // framed for Windows like the receivers (issue #514)
+    steps: [bragiStep([], BRAGI_RECEIVER, 0x0f, bragiBattery)],
   },
   {
     // The AULA F108 Pro's dongle uses Apple's vendor id (05ac:024f, issue #81), so it is matched on

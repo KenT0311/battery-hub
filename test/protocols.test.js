@@ -490,8 +490,8 @@ test('Corsair Bragi headsets read the battery in tenths, and know a missing head
   const steps = entry(0x1b1c, 0x2a08).steps;
   assert.equal(entry(0x1b1c, 0x0a97), entry(0x1b1c, 0x2a08));
   const battery = steps[steps.length - 1];
-  assert.deepEqual(battery.request.slice(0, 6), [0x00, 0x02, 0x09, 0x02, 0x0f, 0x00]);
-  assert.equal(battery.request.length, 65);
+  assert.deepEqual(battery.request.slice(0, 5), [0x02, 0x09, 0x02, 0x0f, 0x00]);
+  assert.equal(battery.request.length, 64);
   assert.deepEqual(battery.parse(frame([0x01, 0x01, 0x02, 0x00, 0x52, 0x03])), { capacity: 85 }); // 850 tenths
   assert.equal(battery.parse(frame([0x01, 0x01, 0x02, 0x00, 0x1c, 0x1b])), null); // someone else's answer
   assert.equal(battery.parse(frame([0x01, 0x00, 0x02, 0x05, 0x00, 0x00])).offline, true);
@@ -931,4 +931,18 @@ test('ASUS ROG OMNI receiver reads the mouse (report 3) and the keyboard (report
   assert.equal(omni.matches(device('\?\hid#vid_0b05&pid_1ace&mi_00#x', 0x0001)), false);
   const { familyOf } = require('../src/main/hid/cable');
   assert.deepEqual(familyOf({ vendorId: 0x0b05, productId: 0x1ace }, 'rog-omni'), { key: 'family:ASUS ROG OMNI receiver', cable: false });
+});
+
+test('Corsair Void v2 / HS80 MAX / Virtuoso MAX write report 2 at 64 bytes on FF42:0001 only (#514)', () => {
+  const max = entry(0x1b1c, 0x2a02);
+  assert.equal(max, entry(0x1b1c, 0x2a08));
+  for (const step of max.steps) { assert.equal(step.request[0], 0x02); assert.equal(step.request.length, 64); }
+  const channels = [
+    { usagePage: 0xff42, usage: 0x01, interface: 4, path: 'col01' },
+    { usagePage: 0xff42, usage: 0x02, interface: 4, path: 'col02' },
+  ];
+  assert.deepEqual(channelsFor({ channels }, max).map((c) => c.path), ['col01']);
+  const cable = entry(0x1b1c, 0x2a09);
+  assert.equal(cable.steps[0].request[0], 0x02);
+  assert.equal(cable.steps[0].request.length, 64);
 });
