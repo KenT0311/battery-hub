@@ -51,6 +51,8 @@ All notable changes to this project are documented here. Versions follow
 - Confirmed by their owners: XP-Pen tablets over Bluetooth (Deco mini7W V2, issue #329), the AULA S75 Pro on its 2.4G dongle (issue #81) and the Redragon M602-KS on its receiver (issue #271) and the Razer Barracuda X (2022) on its 2.4 GHz dongle 1532:0550 (issue #480). The Keychron M3 on the Keychron Link works when added with Set up (issue #460).
 
 ### Fixed
+- Telink mice on 320f receivers (issue #11): when the mouse refused the first way of asking, or answered it with 0, Battery Hub said "off" without trying the others. It now tries each, including the shorter request Telink's own software was seen sending. Not confirmed on hardware yet.
+- XP-Pen tablets over Bluetooth (issue #329) could drop out of Add device and their card when other paired Bluetooth devices were slow to answer: the tablet is now read first, what was read is kept even if the Bluetooth read runs long, and one failed subscription no longer stops it.
 - CORSAIR Virtuoso MAX, HS80 MAX and Void Wireless v2 (issue #514): Windows refused every request with "Cannot write to hid device", because it went out in the form Linux takes. It is now sent the way Windows expects for these receivers (like the Virtuoso SE, which works). Not confirmed on hardware yet.
 - Send device report no longer points a keyboard to another product's report just because they share a USB id (05ac:024f and others told apart by name): the name has to match too (issue #497).
 - BY Tech mice (PIAO, EWEADN and others on 372e): while charging below full they showed "not answering"; the top bit of their level byte is the charging flag, as MCHOSE's driver for the same chip reads it.

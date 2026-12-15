@@ -84,3 +84,42 @@ test('CHERRY EVision wireless keyboards check link with 0xAA and read battery wi
   assert.equal(parse9a([0x04, 0xa0, 0x00, 0x9a, 0x06, 0, 0, 0x00, 0x00, 0x00]).offline, true);
   assert.equal(parse9a([0x04, 0xa0, 0x00, 0x1a, 0x06, 0, 0, 0x00, 49, 0x00]), null);
 });
+
+test('Telink 320f mice: a refused or "off" answer tries the next form, up to 04 1C 00 1A 02 (issue #11)', async () => {
+  const akko = require('../src/main/hid/drivers/akko');
+  const session = require('../src/main/hid/session');
+  assert.deepEqual(akko.REQUEST_SHORT.slice(0, 5), [0x04, 0x1c, 0x00, 0x1a, 0x02]);
+  assert.deepEqual(akko.parseReply([0x04, 0x00, 0x00, 0x1a, 0x06, 0, 0, 0xff, 0x00, 0x00]), { refused: true });
+  assert.deepEqual(akko.parseReply([0x04, 0x1c, 0x00, 0x1a, 0x02, 0, 0, 0, 0x5d, 0x00]), { capacity: 93, charging: false });
+  const saved = { ...session };
+  const run = async (vendorId, answers) => {
+    const sent = [];
+    let next = null;
+    Object.assign(session, {
+      acquire: async () => ({}),
+      readQueued: async () => [],
+      write: async (p, dev, req) => { sent.push(req.slice(0, 5)); next = answers(req); },
+      read: async () => { const f = next; next = null; return f || []; },
+    });
+    try {
+      const d = { vendorId, productId: 0x2261, product: 'Wireless Gaming Mouse', channels: [{ usagePage: 0xff1c, usage: 0x92, path: 'p' }] };
+      return { result: await akko.readBattery(d).catch((e) => e.message), sent };
+    } finally { Object.assign(session, saved); }
+  };
+  const telink = (req) => (req[1] === 0x1c ? [0x04, 0x1c, 0x00, 0x1a, 0x02, 0, 0, 0, 0x5d, 0]
+    : req[1] === 0x00 ? [0x04, 0x00, 0x00, 0x1a, 0x06, 0, 0, 0xff, 0, 0] : [0x04, 0x20, 0x00, 0x1a, 0x06, 0, 0, 0, 0, 0]);
+  const t = await run(0x320f, telink);
+  assert.deepEqual(t.result, { capacity: 93, charging: false });
+  assert.equal(t.sent.length, 3);
+  const a = await run(0x38ee, () => [0x04, 0x00, 0x00, 0x1a, 0x06, 0, 0, 0, 0, 0]);
+  assert.equal(a.result, 'mouse is off'); // Akko's own receivers: a 0 still ends it
+  assert.equal(a.sent.length, 1);
+});
+
+test('the Bluetooth LE reader keeps the last full list line, even from a run stopped early (issue #329)', () => {
+  const { lastList } = require('../src/main/system-batteries');
+  const out = '[{"id":"ble:AA","name":"Deco","kind":"bluetooth","capacity":55,"connected":true}]\r\n[{"id":"ble:AA","name":"Deco","kind":"bluetooth","capacity":55,"connected":true},{"id":"ble:BB","name":"x","kind":"bluetooth","capacity":40,"connected":true}]\r\n[{"id":"ble:A';
+  assert.deepEqual(lastList(out).map((d) => d.id), ['ble:AA', 'ble:BB']);
+  assert.equal(lastList(''), null);
+  assert.deepEqual(lastList('[]'), []);
+});
