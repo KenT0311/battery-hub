@@ -15,6 +15,7 @@ All notable changes to this project are documented here. Versions follow
 - Redragon King Pro 4K (M916-PRO-4K, 3554:f54c / f54f, issue #432): the level is worked out from the mouse's voltage, as Redragon's own software does. Not confirmed on hardware yet.
 - Glorious Series One PRO Wireless (258a:2031 and its cable 2018, issue #472), Model O PRO Wireless and Model D PRO Wireless: Glorious CORE reads them the same way as the Model O 2 PRO. Not confirmed on hardware yet.
 - Rapoo VT9 PRO 4K (the first version) on its receiver (24ae:1205, issue #466): level, from the message the mouse sends by itself, read the way Rapoo's own AHUB driver reads its Telink mice (the owner's scan reads 99 % at their 99 %). Nothing is written to it. Not confirmed on hardware yet.
+- Rapoo VT9 on its receiver (24ae:1414, issue #513) and its cable (4614): read like the other VT mice, from the level the mouse sends, as Rapoo's own web driver lists it. Not confirmed on hardware yet.
 - Rapoo MT-series mouse on receiver 24ae:187b (issue #404): Battery Hub listens for the level it sends now and then, as Rapoo's own driver does for its MT760 family. Not confirmed on hardware yet.
 - Mice on the USB Receiver 1919:1919 (issue #277), asked the way the Redragon M690 PRO family is. Not confirmed on hardware yet.
 - Keychron mice behind the Keychron Link (3434:d030, issue #72) and the Wireless Link-KM (362d:d107 / d108, issue #342), asked the way Keychron's Launcher asks them. Not confirmed on hardware yet.
