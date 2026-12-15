@@ -69,3 +69,56 @@ jobs:
           gh release upload $env:GITHUB_REF_NAME dist/SHA256SUMS.txt --clobber
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  # Send the same version to the Microsoft Store (product 9NNT29WSSV7S). It goes live by itself
+  # once Microsoft certifies it. Skipped, with a note, until the four Store secrets are set:
+  # AZURE_AD_TENANT_ID, SELLER_ID, AZURE_AD_APPLICATION_CLIENT_ID, AZURE_AD_APPLICATION_SECRET
+  # (Partner Center > Account settings > User management > Microsoft Entra applications, Manager role).
+  # Beta tags (v3.0.0-beta.1 and the like) never go to the Store.
+  store:
+    needs: release
+    if: ${{ !contains(github.ref_name, '-') }}
+    runs-on: windows-latest
+    env:
+      HAS_STORE_KEY: ${{ secrets.AZURE_AD_APPLICATION_SECRET != '' }}
+    steps:
+      - name: Check for the Store key
+        shell: pwsh
+        run: |
+          if ($env:HAS_STORE_KEY -ne 'true') { Write-Host '::notice::No Store key yet: upload dist/store/*.msix in Partner Center by hand.' }
+
+      - name: Checkout
+        if: env.HAS_STORE_KEY == 'true'
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        if: env.HAS_STORE_KEY == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        if: env.HAS_STORE_KEY == 'true'
+        run: npm ci
+
+      - name: Build the Store package
+        if: env.HAS_STORE_KEY == 'true'
+        run: npm run store
+
+      - name: Install the Microsoft Store CLI
+        if: env.HAS_STORE_KEY == 'true'
+        uses: microsoft/microsoft-store-apppublisher@v1.1
+
+      - name: Sign in to Partner Center
+        if: env.HAS_STORE_KEY == 'true'
+        shell: pwsh
+        run: msstore reconfigure --tenantId "${{ secrets.AZURE_AD_TENANT_ID }}" --sellerId "${{ secrets.SELLER_ID }}" --clientId "${{ secrets.AZURE_AD_APPLICATION_CLIENT_ID }}" --clientSecret "${{ secrets.AZURE_AD_APPLICATION_SECRET }}"
+
+      # publish builds the new submission from the last published one (listing, screenshots,
+      # capability reasons), swaps in the new package (-rp drops the old one) and submits it.
+      - name: Send the package to the Store
+        if: env.HAS_STORE_KEY == 'true'
+        shell: pwsh
+        run: |
+          $msix = (Get-ChildItem dist/store/Battery-Hub-Store-*.msix | Where-Object Name -notlike '*-TEST*' | Select-Object -First 1).FullName
+          msstore publish $msix -i $msix -id 9NNT29WSSV7S -rp -v
