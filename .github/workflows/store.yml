@@ -82,7 +82,7 @@ jobs:
         run: |
           $msix = (Get-ChildItem dist/store/Battery-Hub-Store-*.msix | Where-Object Name -notlike '*-TEST*' | Select-Object -First 1).FullName
           if (-not $msix) { throw 'npm run store made no .msix' }
-          msstore publish $msix -i $msix -id $env:PRODUCT_ID -rp -nc -v
+          msstore publish $msix -id $env:PRODUCT_ID -rp -nc -ut 1800 -v
 
       # "What's new" = the GitHub release notes as plain text (the Store allows 1500 characters).
       - name: Set What's new from the release notes
