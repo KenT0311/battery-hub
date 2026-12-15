@@ -50,6 +50,26 @@ jobs:
       - name: Install the Microsoft Store CLI
         uses: microsoft/microsoft-store-apppublisher@v1.1
 
+      # Ask Microsoft for a sign-in token first, so a refused key shows Microsoft's own reason
+      # (for example AADSTS7000215 = wrong secret) instead of msstore's "Really failed to auth".
+      - name: Check the Store key
+        shell: pwsh
+        env:
+          TENANT: ${{ secrets.AZURE_AD_TENANT_ID }}
+          CLIENT: ${{ secrets.AZURE_AD_APPLICATION_CLIENT_ID }}
+          SECRET: ${{ secrets.AZURE_AD_APPLICATION_SECRET }}
+        run: |
+          Write-Host "Secret length: $($env:SECRET.Length)"
+          try {
+            $null = Invoke-RestMethod -Method Post -Uri "https://login.microsoftonline.com/$env:TENANT/oauth2/v2.0/token" -Body @{
+              grant_type = 'client_credentials'; client_id = $env:CLIENT; client_secret = $env:SECRET
+              scope = 'https://api.store.microsoft.com/.default' }
+            Write-Host 'Microsoft accepted the Store key.'
+          } catch {
+            $e = $_.ErrorDetails.Message | ConvertFrom-Json
+            throw "Microsoft refused the Store key: $($e.error) - $(($e.error_description -split '\r?\n')[0])"
+          }
+
       - name: Sign in to Partner Center
         shell: pwsh
         run: msstore reconfigure --tenantId "${{ secrets.AZURE_AD_TENANT_ID }}" --sellerId "${{ secrets.SELLER_ID }}" --clientId "${{ secrets.AZURE_AD_APPLICATION_CLIENT_ID }}" --clientSecret "${{ secrets.AZURE_AD_APPLICATION_SECRET }}"
