@@ -434,3 +434,22 @@ test('GameSir heartbeat on every FFF0 channel: Cyclone 2 on 100b, empty 0575 rec
     assert.ok(require('../src/main/hid/unconfirmed').IDS.has('3537:' + pid.toString(16).padStart(4, '0')));
   }
 });
+
+test('EVGA X20: Unleash RGB DeviceBatteryInfoGet 83 on feature report 0, status A1 (#518)', () => {
+  const table = require('../src/main/hid/drivers/table');
+  const { detectDriver } = require('../src/main/hid/drivers');
+  const step = table.find({ vendorId: 0x3842, productId: 0x2402, channels: [] }).steps[0];
+  assert.strictEqual(step.via, 'feature');
+  assert.strictEqual(step.request.length, 65);
+  assert.deepStrictEqual(step.request.slice(0, 8), [0x00, 0x00, 0x00, 0x02, 0x02, 0x00, 0x83, 0x00]);
+  const fr = (st, chg, lvl) => [0x00, st, 0x00, 0x02, 0x02, 0x00, 0x83, chg, lvl, ...new Array(56).fill(0)];
+  assert.deepStrictEqual(step.parse(fr(0xa1, 0, 77)), { capacity: 77, charging: false });
+  assert.deepStrictEqual(step.parse(fr(0xa1, 1, 50)), { capacity: 50, charging: true });
+  assert.strictEqual(step.parse(fr(0xa0, 0, 0)), null); // busy: read again
+  assert.strictEqual(step.parse(fr(0xa1, 0, 0)), null); // EVGA shows "?"
+  assert.deepStrictEqual(step.parse(fr(0xa4, 0, 0)), { offline: true });
+  assert.strictEqual(table.find({ vendorId: 0x3842, productId: 0x2420, channels: [] }).steps[0].request[3], 0x00);
+  const ch = [{ usagePage: 0xffa0, usage: 1, path: 'a' }, { usagePage: 0xffff, usage: null, path: 'b' }, { usagePage: 0xffff, usage: 1, path: 'c' }];
+  assert.strictEqual(detectDriver({ vendorId: 0x3842, productId: 0x2402, channels: ch }).id, 'tabled');
+  assert.ok(require('../src/main/hid/unconfirmed').IDS.has('3842:2402'));
+});

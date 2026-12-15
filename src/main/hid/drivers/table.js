@@ -649,6 +649,21 @@ function vgnKing() {
   };
 }
 
+// EVGA X20 (issue #518), as EVGA Unleash RGB 1.0.28.0 reads it (EDispNetLib.dll X20HidDevice.GetDeviceBatteryInfo,
+// read 2026-12-15): feature report 0, 65 bytes, on the 0xFFFF collection: 00 <status> <packet 00> <device: 02 on
+// the 2.4G receiver 3842:2402, 00 on the cable 3842:2420> <size 02> <type 00 device info> <83 DeviceBatteryInfoGet>.
+// EVGA sets it, waits 20 ms, gets it back and wants status A1 (A0 busy, A2 failed, A3 unsupported), 10 tries;
+// [7] charging (1 = charging), [8] percent (EVGA shows 0 as "?"). Status A4 is the sleeping mouse (OpenRGB
+// EVGAMouseController IsAsleepPacket). The ffa0 report 4 frames 04 06 01/00 are EVGA's ConnectWireless notice,
+// not a level. Not confirmed on hardware.
+function evgaX20Battery(device) {
+  return {
+    via: 'feature', request: pad([0x00, 0x00, 0x00, device, 0x02, 0x00, 0x83], 65), reportId: 0x00, length: 65, wait: 20, tries: 10,
+    parse: (f) => (f.length < 9 ? null : f[1] === 0xa4 ? OFFLINE : f[1] !== 0xa1 || f[8] < 1 || f[8] > 100 ? null
+      : { capacity: f[8], charging: f[7] === 1 }),
+  };
+}
+
 function pulsarFusion2(register, parse) {
   const request = new Array(65).fill(0);
   request[2] = 0x08; request[3] = register; request[4] = 0x01;
@@ -2078,6 +2093,16 @@ const DEVICES = [
   },
 
   // Mice
+  {
+    name: 'EVGA X20', kind: 'mouse', vendorId: 0x3842, productIds: [0x2402],
+    channel: [{ usagePage: 0xffff, usage: null }, { usagePage: 0xffff }], // the scan: ffff:---- and ffff:0001
+    steps: [evgaX20Battery(0x02)],
+  },
+  {
+    name: 'EVGA X20 (cable)', kind: 'mouse', vendorId: 0x3842, productIds: [0x2420], wired: true,
+    channel: [{ usagePage: 0xffff, usage: null }, { usagePage: 0xffff }],
+    steps: [evgaX20Battery(0x00)],
+  },
   {
     // ATK "Hechi" mice (ATK's web hub, class Fr; vendor driver decoded, not hardware-confirmed): output
     // report 0B. 0B 14 asks if the mouse is awake (byte 4 = 0: asleep or off), 0B 13 for its info: byte 17
