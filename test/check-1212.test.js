@@ -405,3 +405,32 @@ test('Razer BlackShark V2 Pro (2023) dongle 1532:0555: Synapse\'s PA frames with
   assert.deepStrictEqual(writes.map((f) => f.slice(7, 12)), [[0x0e, 0, 2, 0xe1, 1], [0x0e, 0, 2, 0xe1, 1], [0x08, 0, 3, 0x21, 0], [0x08, 0, 3, 0x2a, 0], [0x0e, 0, 2, 0xe1, 0]]);
   assert.ok(require('../src/main/hid/unconfirmed').IDS.has('1532:0555'));
 });
+
+test('GameSir heartbeat on every FFF0 channel: Cyclone 2 on 100b, empty 0575 receiver is off, more G7 ids (#495, #512)', async () => {
+  const c = require('../src/main/hid/drivers/controllers');
+  const session = require('../src/main/hid/session');
+  const empty = new Array(64).fill(0); empty[0] = 0x12; empty[63] = 0xcc;
+  const live = new Array(64).fill(0); live[0] = 0x12; live[1] = live[2] = live[3] = live[4] = 0x80; live[35] = 1; live[36] = 57;
+  const saved = { ...session };
+  const writes = [];
+  try {
+    // 100b: the receiver that names itself "Xbox 360 Controller for Windows", one empty channel then the live one
+    Object.assign(session, { acquire: async (p) => ({ p }), readQueued: async () => [],
+      write: async (p, _d, b) => { writes.push([p, b]); }, read: async (p) => (p === 'b' ? live : empty) });
+    const c2 = { vendorId: 0x3537, productId: 0x100b, product: 'Xbox 360 Controller for Windows',
+      channels: [{ usagePage: 0xfff0, usage: 0x01, path: 'a' }, { usagePage: 0xfff0, usage: 0x40, path: 'b' }] };
+    assert.ok(c.matches(c2));
+    assert.deepStrictEqual(await c.readBattery(c2), { capacity: 57, charging: true });
+    assert.deepStrictEqual(writes.filter(([p]) => p === 'a')[0][1], [0x0f, 0xf2, 0x00]);
+    assert.deepStrictEqual(writes.filter(([p]) => p === 'b')[0][1], [0x0f, 0xf2, 0x00]);
+    // 0575 with only all-zero frames (the #495 scan): no pad behind the receiver
+    Object.assign(session, { read: async () => empty });
+    await assert.rejects(c.readBattery({ vendorId: 0x3537, productId: 0x0575, product: 'GameSir-Cyclone 2',
+      channels: [{ usagePage: 0xfff0, usage: 0x40, path: 'z' }] }), /controller is off/);
+  } finally { Object.assign(session, saved); }
+  // G7 Pro 8K: GameSir Connect's wider id list, any FFF0 usage
+  for (const pid of [0x1032, 0x1034, 0x10c8, 0x0913]) {
+    assert.ok(c.matches({ vendorId: 0x3537, productId: pid, product: 'GameSir-G7 Pro 8K', channels: [{ usagePage: 0xfff0, usage: 0x01, path: 'x' }] }), pid.toString(16));
+    assert.ok(require('../src/main/hid/unconfirmed').IDS.has('3537:' + pid.toString(16).padStart(4, '0')));
+  }
+});

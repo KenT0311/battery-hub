@@ -9,6 +9,9 @@ All notable changes to this project are documented here. Versions follow
 ### Added
 - Razer BlackShark V3 for PlayStation on its dongle (1532:101E, issue #516): level, asked the same way as the BlackShark V3 (Synapse treats both as one headset family). Not confirmed on hardware yet.
 
+### Fixed
+- GameSir Cyclone 2 and G7 Pro 8K (issues #495, #512): Battery Hub now sends the same "keep-alive" message GameSir Connect sends before the pad reports its level, tries each of the pad's vendor channels, and knows all 28 G7 Pro 8K ids GameSir Connect lists (it knew 4). A Cyclone 2 receiver with no pad behind it now shows "off" instead of "not answering". Not confirmed on hardware yet.
+
 ## [2.1.1] - 2026-12-15
 
 ### Added

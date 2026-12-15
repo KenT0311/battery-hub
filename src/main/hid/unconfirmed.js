@@ -113,6 +113,7 @@ const IDS = new Set([
   '373e:0084', // LunaFury TYPE33 8K receiver (#422, mouse.lunafury.games getBatPer)
   '331a:502e', // Genesis Zircon 660 Pro 2.4G (#485, Genesis' own software)
   '0416:e324', // MelGeek MG-Dongle (#441, MelGeek Hive 10 60)
+  '3537:10b7', '3537:10b9', '3537:10cd', '3537:10ce', '3537:10fd', '3537:10fe', '3537:10c7', '3537:10c8', '3537:10c9', '3537:10ca', '3537:10cb', '3537:10cc', '3537:1032', '3537:1034', '3537:1036', '3537:1037', '3537:0913', '3537:0914', '3537:0929', '3537:092a', '3537:0927', '3537:0928', '3537:10fb', '3537:10fc', // GameSir G7 Pro 8K / Cyclone 2 ids from GameSir Connect 1.17.7 (#512, #495)
   '3537:0575', // GameSir Cyclone 2 (#495, GameSir Connect 1.17.7: report 0x12 bytes 35/36)
   '3537:101d', // GameSir Cyclone 2 (#495, GameSir Connect 1.17.7: report 0x12 bytes 35/36)
   '3537:102a', // GameSir Cyclone 2 (#495, GameSir Connect 1.17.7: report 0x12 bytes 35/36)
