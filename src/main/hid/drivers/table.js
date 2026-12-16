@@ -474,6 +474,16 @@ function napeLinked(f) {
 
 // MCHOSE's 55 65 status, as its M HUB reads it: 2 on battery, 3 charging, 4 full, 26 asleep. A 55 0A
 // frame is the dongle saying the headset is off (HeadsetControl fifine_ht6, the same protocol).
+// The HyperX Cloud Core (Avnera) battery request: millivolts at 11-12, 05 at 9 while charging.
+function hyperxCoreStep() {
+  return avneraStep([0xff, 0x07, 0x00, 0xfd, 0x04, 0x0c, 0xf1, 0x02, 0x01, 0x04, 0xf0, 0x0c], (f) => {
+    if (f.length < 13 || f[0] !== 0xff || f[1] !== 0x12 || f[3] !== 0xfe) return null;
+    const mv = f[11] | (f[12] << 8);
+    if (mv < MV_MIN || mv > MV_MAX) return mv === 0 ? OFFLINE : null;
+    return { capacity: fromVoltage(mv, CLOUD_FLIGHT_CURVE), charging: f[9] === 0x05, voltageMv: mv };
+  }, { wait: 20, tries: 8 });
+}
+
 function mchoseStatus(f) {
   if (f.length < 4 || f[0] !== 0x55) return null;
   if (f[1] === 0x0a) return OFFLINE;
@@ -952,6 +962,23 @@ const DEVICES = [
     name: 'MCHOSE V9 Turbo', kind: 'headset', vendorId: 0x3837, productIds: [0x600d],
     channel: { usagePage: 0xff90, usage: 0x01 },
     steps: [{ request: pad([0x55, 0x65, 0x01], 64), parse: mchoseStatus }],
+  },
+  {
+    // AULA A700 (C-Media dongle, issues #519, #520): AULA Hub 2.3.39's C-Media Xear Service
+    // (CmXearService.exe, battery.rs) writes report 55 65 01 to the headset and reads 55 65 <level>
+    // <status>: 2 on battery, 3 charging, 4 full (AULA's UI counts both as charging), 1A
+    // disconnected. The owner's scan has 55 65 50 02 (80 %, as the generic reader showed) and
+    // 55 65 00 1a, sent by the headset on its own. AULA's own lists name the A700 001f; AULA Hub
+    // matches it by name, so 0001 counts only with the name. Not confirmed on hardware yet.
+    name: 'AULA A700', kind: 'headset', vendorId: 0x38a6, productIds: [0x0001, 0x001f], product: /A700/i,
+    channel: { usagePage: 0xff90, usage: 0x01 },
+    steps: [{
+      request: pad([0x55, 0x65, 0x01], 64),
+      parse: (f) => {
+        const reading = mchoseStatus(f);
+        return reading && reading !== OFFLINE && f[3] === 4 ? { ...reading, charging: true } : reading;
+      },
+    }],
   },
   {
     // MCHOSE's "MC" headset protocol (MC_HEADSET_BATTERY above; issue #229).
@@ -1813,12 +1840,21 @@ const DEVICES = [
     // lives about 30 ms, so it is read often.
     name: 'HyperX Cloud Core Wireless', kind: 'headset', vendorId: KINGSTON, productIds: [0x173f, 0x1740],
     channel: { usagePage: 0xff00, usage: 0x01 },
-    steps: [avneraStep([0xff, 0x07, 0x00, 0xfd, 0x04, 0x0c, 0xf1, 0x02, 0x01, 0x04, 0xf0, 0x0c], (f) => {
-      if (f.length < 13 || f[0] !== 0xff || f[1] !== 0x12 || f[3] !== 0xfe) return null;
-      const mv = f[11] | (f[12] << 8);
-      if (mv < MV_MIN || mv > MV_MAX) return mv === 0 ? OFFLINE : null;
-      return { capacity: fromVoltage(mv, CLOUD_FLIGHT_CURVE), charging: f[9] === 0x05, voltageMv: mv };
-    }, { wait: 20, tries: 8 })],
+    steps: [hyperxCoreStep()],
+  },
+  {
+    // HyperX Cloud Stinger Core Wireless (issue #526): the Cloud Core's request and answer, as
+    // HyperBatteryMonitor reads it on the PC dongle 0951:170b, the PlayStation dongle 03f0:0a93 (its
+    // PR #6, checked by an owner) and the DTS one 03f0:0a8e (PR #16). The newer dongles can hand back
+    // an old answer first, so it is asked a few times. Not confirmed on hardware here.
+    name: 'HyperX Cloud Stinger Core Wireless', kind: 'headset', vendorId: KINGSTON, productIds: [0x170b],
+    channel: { usagePage: 0xff00, usage: 0x01 },
+    steps: [hyperxCoreStep()],
+  },
+  {
+    name: 'HyperX Cloud Stinger Core Wireless (HP)', family: 'HyperX Cloud Stinger Core Wireless', kind: 'headset', vendorId: HP, productIds: [0x0a93, 0x0a8e],
+    channel: { usagePage: 0xff00, usage: 0x01 },
+    steps: [hyperxCoreStep()],
   },
   {
     // HyperX Cloud Alpha 2 Wireless (HeadsetControl hyperx_cloud_alpha_2_wireless.hpp, PR #590 on

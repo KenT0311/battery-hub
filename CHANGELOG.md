@@ -9,6 +9,10 @@ All notable changes to this project are documented here. Versions follow
 ### Added
 - EVGA X20 mouse on its 2.4G receiver (3842:2402) and on its cable (3842:2420), issue #518: level and charging, asked the way EVGA's own Unleash RGB asks. Not confirmed on hardware yet.
 - Razer BlackShark V3 for PlayStation on its dongle (1532:101E, issue #516): level, asked the same way as the BlackShark V3 (Synapse treats both as one headset family). Not confirmed on hardware yet.
+- AULA A700 headset on its dongle (38a6:0001, issues #519, #520): level, charging and off, asked the way AULA Hub's own headset service asks. Not confirmed on hardware yet.
+- RAWM mice on the RAWM Receiver (1915:232a, issue #522): level and charging, asked the way RAWM's own web hub asks. Not confirmed on hardware yet.
+- HyperX Cloud Stinger Core Wireless on its PC, PlayStation and DTS dongles (0951:170b, 03f0:0a93, 03f0:0a8e, issue #526): level and charging, asked like the Cloud Core Wireless. Not confirmed on hardware yet.
+- Older Logitech Unifying mice and keyboards that use HID++ 1.0 (issue #529): Battery Hub only spoke HID++ 2.0, so these were never read. It now reads their battery register the way Solaar does: a level in percent, or in four steps on the oldest ones. Not confirmed on hardware yet.
 
 ### Fixed
 - Rapoo MT760PRO on its NearLink receiver (24ae:186a, issue #413): Battery Hub now asks the mouse for its level the way Rapoo's own A HUB Office does, instead of only waiting for the mouse to send it now and then. Not confirmed on hardware yet.
