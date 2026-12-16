@@ -211,7 +211,7 @@ test('12-13 waiting issues: PRO X 2 lookup, ONIONITE, Maono, 1919, Yealink, Darm
   // Rapoo 187b (#404): heard on ff00:000e
   assert.strictEqual(detectDriver({ vendorId: 0x24ae, productId: 0x187b, channels: [{ usagePage: 0xff00, usage: 0x0e, path: 'c' }, { usagePage: 0xffef, path: 'u' }] }).id, 'rapoo');
   const ids = require('../src/main/hid/unconfirmed').IDS;
-  for (const id of ['352f:0414', '1919:1919', '6993:b204', '1915:0725', '373b:100f', '373b:1242', '24ae:187b', '342d:e411']) assert.ok(ids.has(id), id);
+  for (const id of ['352f:0414', '1919:1919', '6993:b204', '1915:0725', '373b:1242', '24ae:187b', '342d:e411']) assert.ok(ids.has(id), id);
 });
 
 test('Keychron Link mouse bridge (#72), Link-KM (#342) and the PMO 2.4G receiver (#342)', () => {
@@ -372,7 +372,7 @@ test('Glorious Model O 2 Wireless: listens for 06 FB <level> <charging> on FF00:
   Object.assign(session, { acquire: async () => ({}), readQueued: async () => [[0x06, 0xfb, 80, 0], [0x06, 0xf9, 0, 0], [0x06, 0xfb, 79, 0]], write: async (...a) => writes.push(a), read: async () => [] });
   try { assert.deepStrictEqual(await g.readBattery(d), { capacity: 79, charging: false }); } finally { Object.assign(session, saved); }
   assert.strictEqual(writes.length, 0);
-  assert.ok(require('../src/main/hid/unconfirmed').IDS.has('093a:822d'));
+  assert.ok(!require('../src/main/hid/unconfirmed').IDS.has('093a:822d')); // confirmed by its owner (#502)
 });
 
 test('Turtle Beach Stealth 500P dongle 10f5:2280 is read like the Maxwell (Airoha D6 0C on FF13) (#510)', () => {
