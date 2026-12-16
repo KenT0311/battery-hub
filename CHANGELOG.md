@@ -16,7 +16,7 @@ All notable changes to this project are documented here. Versions follow
 - GameSir Cyclone 2 and G7 Pro 8K (issues #495, #512): Battery Hub now sends the same "keep-alive" message GameSir Connect sends before the pad reports its level, tries each of the pad's vendor channels, and knows all 28 G7 Pro 8K ids GameSir Connect lists (it knew 4). A Cyclone 2 receiver with no pad behind it now shows "off" instead of "not answering". Not confirmed on hardware yet.
 
 ### Changed
-- Confirmed by their owners: the Glorious Model O 2 Wireless on its receiver (093a:822d, issue #502), the FGG MADLIONS MAD G on its MAG 1K dongle (373b:100f, issue #492) and the Corsair Virtuoso MAX again on 2.1.1 (issue #514).
+- Confirmed by their owners: the Glorious Model O 2 Wireless on its receiver (093a:822d), the FGG MADLIONS MAD G on its MAG 1K dongle (373b:100f) and the Corsair Virtuoso MAX again on 2.1.1.
 
 ## [2.1.1] - 2026-12-15
 
