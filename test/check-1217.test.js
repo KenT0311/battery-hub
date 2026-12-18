@@ -114,3 +114,19 @@ test('HyperX Cloud Stinger Core Wireless dongles use the Cloud Core request (#52
     assert.ok(require('../src/main/hid/unconfirmed').IDS.has(`${vendorId.toString(16).padStart(4, '0')}:${productId.toString(16).padStart(4, '0')}`));
   }
 });
+
+test('a collection Windows gave no serial joins the one group of that device that has one (#536)', () => {
+  const { shareSerialless } = require('../src/main/hid/catalog');
+  const g = (id, serialNumber, channels) => [id, { id, vendorId: 0x1532, productId: 0x009c, serialNumber, channels }];
+  const groups = new Map([
+    g('1532:156:ABC', 'ABC', [{ path: 'i1', usagePage: 0x01, usage: 0x06, interface: 1 }, { path: 'i2', usagePage: 0x0c, usage: 0x01, interface: 2 }]),
+    g('1532:156:', '', [{ path: 'i0', usagePage: 0x01, usage: 0x02, interface: 0 }]),
+  ]);
+  shareSerialless(groups);
+  assert.deepStrictEqual(groups.get('1532:156:ABC').channels.map((c) => c.path), ['i1', 'i2', 'i0']);
+  assert.deepStrictEqual(groups.get('1532:156:').channels.map((c) => c.path), ['i0']); // kept for cards made from it
+  // two dongles of one model, each with a serial: a serialless collection can't tell which, so neither gets it
+  const two = new Map([g('a', 'A', []), g('b', 'B', []), g('c', '', [{ path: 'x', usagePage: 1, usage: 2, interface: 0 }])]);
+  shareSerialless(two);
+  assert.strictEqual(two.get('a').channels.length + two.get('b').channels.length, 0);
+});
