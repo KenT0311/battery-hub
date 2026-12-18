@@ -38,3 +38,15 @@ test('Logitech PRO X Wireless 046d:0aba (#550): its own G HUB curve, 3766 mV is 
   assert.ok(at(3700).capacity > 20 && at(3700).capacity < 35);
   assert.equal(find({ vendorId: 0x046d, productId: 0x0aaa, channels: [{ path: 'a', usagePage: 0xff43, usage: 0x0202 }] }).name, 'Logitech G PRO');
 });
+
+test('AJAZZ AJ179 V2 cable 248a:5c2e/5d2e/5e2e (#548): same 0x10 request on MI_02, paired with the receiver card', () => {
+  const rx = find({ vendorId: 0x249a, productId: 0x5c2f, channels: [{ path: 'r', interface: 2 }] });
+  for (const pid of [0x5c2e, 0x5d2e, 0x5e2e]) {
+    const e = find({ vendorId: 0x248a, productId: pid, channels: [{ path: 'a', interface: 2 }] });
+    assert.equal(e.name, 'AJAZZ AJ179 V2 (cable)');
+    assert.equal(e.wired, true);
+    assert.deepEqual(e.steps[0].request, rx.steps[0].request);
+    const reply = new Array(32).fill(0); reply[0] = 0x10; reply[12] = 1; reply[13] = 58;
+    assert.deepEqual(e.steps[0].parse(reply), { capacity: 58, charging: true });
+  }
+});

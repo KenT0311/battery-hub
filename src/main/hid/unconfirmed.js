@@ -3,6 +3,9 @@
 // is right, so an owner can confirm it in one click. Add every new device here; take it out once
 // someone confirms it (and drop "not confirmed yet" from the README and the site).
 const IDS = new Set([
+  '248a:5c2e', // AJAZZ AJ179 V2 on its cable (#548, AJAZZ config.xml via Ajazzy, table.js)
+  '248a:5d2e', // AJAZZ AJ179 V2 on its cable (#548, AJAZZ config.xml via Ajazzy, table.js)
+  '248a:5e2e', // AJAZZ AJ179 V2 on its cable (#548, AJAZZ config.xml via Ajazzy, table.js)
   '1038:1630', // SteelSeries Apex Pro TKL Wireless (2023) dongle (#523, GG device table, table.js)
   '1038:1632', // SteelSeries Apex Pro TKL Wireless (2023) on its cable (#523, GG device table, table.js)
   '093a:eb01', // Ninjutso TEN / TEN AIR receiver (#445, table.js)

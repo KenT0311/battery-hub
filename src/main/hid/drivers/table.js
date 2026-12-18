@@ -1434,6 +1434,16 @@ const DEVICES = [
     fallbackSteps: [{ request: pad([0x10], 32), parse: aj179Battery }],
   },
   {
+    // The AJ179 V2 on its cable while it charges (issue #548: the owner saw an "AJAZZ AJ179" appear then).
+    // AJAZZ's config.xml (as Ajazzy lists it) gives the AJ179 V2 (N624) the cable ids 248A:5C2E, 5D2E and
+    // 5E2E (also in thumb2086's PR #353; #105 was one on 5D2E), with the same 0x10 request on MI_02 as the
+    // receiver; Ajazzy reads an AJ179 V2 MAX this way over its cable. Not confirmed on an AJ179 V2 cable.
+    name: 'AJAZZ AJ179 V2 (cable)', kind: 'mouse', vendorId: 0x248a, productIds: [0x5c2e, 0x5d2e, 0x5e2e], wired: true,
+    channel: { interface: 2 },
+    steps: [{ request: pad([0x00, 0x10], 33), parse: aj179Battery }],
+    fallbackSteps: [{ request: pad([0x10], 32), parse: aj179Battery }],
+  },
+  {
     // Keychron Nape Pro trackball (ZMK) on the Link-KM receiver 3434:d026 or its own cable 0440, from
     // nvalis/nape_pro (docs/protocol-reference.md, checked on a real d026), KeychronNapeBatteryWidget and
     // NapeBar: on the raw HID collection 0xFF60/0x61 (32-byte reports), B2 asks the receiver for its three
