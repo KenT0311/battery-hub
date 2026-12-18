@@ -163,7 +163,7 @@ test('HS6209 receivers (FFB5): command 01 gives the percent at byte 3, the link 
   const h = require('../src/main/hid/drivers/hs6209');
   const { detectDriver } = require('../src/main/hid/drivers');
   const ffb5 = [{ usagePage: 0xffb5, usage: 0x01, path: 'p' }, { usagePage: 0x01, usage: 0x02, path: 'm' }];
-  for (const [v, p] of [[0x1ea7, 0x0064], [0x1ea7, 0x0066], [0x1ea7, 0x0169], [0x32c2, 0x0018], [0x32c2, 0x0066], [0x145f, 0x0326], [0x2b89, 0x0043]]) {
+  for (const [v, p] of [[0x1ea7, 0x0064], [0x1ea7, 0x0066], [0x1ea7, 0x0169], [0x32c2, 0x0012], [0x32c2, 0x0018], [0x32c2, 0x0066], [0x145f, 0x0326], [0x2b89, 0x0043]]) {
     assert.strictEqual(detectDriver({ vendorId: v, productId: p, channels: ffb5 }).id, 'hs6209', `${v.toString(16)}:${p.toString(16)}`);
   }
   assert.strictEqual(h.matches({ vendorId: 0x1ea7, productId: 0x0064, channels: [{ usagePage: 0x01, usage: 0x02 }] }), false);

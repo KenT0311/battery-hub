@@ -15,6 +15,7 @@ All notable changes to this project are documented here. Versions follow
 - Misiom Aries Pro headset on its dongle (39a5:3d21, issue #532): level, asked the way Misiom's own O HUB asks. Not confirmed on hardware yet.
 - SMX (Silver Monkey X) Bonobo V2 RGB mouse on its 2.4G receiver (248a:8373) and on its cable (248a:fb01), issue #530: level, asked the way SMX's own web driver asks. Not confirmed on hardware yet.
 - Older Logitech Unifying mice and keyboards that use HID++ 1.0 (issue #529): Battery Hub only spoke HID++ 2.0, so these were never read. It now reads their battery register the way Solaar does: a level in percent, or in four steps on the oldest ones. Not confirmed on hardware yet.
+- Havit MS65WB mouse on its HS6209 receiver (32c2:0012, issue #543): level, asked the same way as the other HS6209 receivers. Not confirmed on hardware yet.
 
 ### Fixed
 - Razer DeathAdder V2 X HyperSpeed (1532:009c, issue #536) and other devices where Windows doesn't give one part of the device its serial number: that part was listed as a separate device, so the card the owner added lacked the one part Razer's battery request goes to ("could not send feature report"). The card now also gets that part. Not confirmed on hardware yet.
