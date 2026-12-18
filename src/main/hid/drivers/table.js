@@ -133,6 +133,10 @@ const G733_CURVES = {
   0x0b1f: [[4107, 100], [4063, 95], [4024, 90], [3978, 85], [3961, 80], [3934, 75], [3902, 70], [3860, 65], [3837, 60], [3819, 55], [3804, 50], [3791, 45], [3780, 40], [3769, 35], [3752, 30], [3734, 25], [3719, 20], [3693, 15], [3681, 10], [3640, 5], [3309, 0]],
 };
 const GPRO_CURVE = curve([4150, 3830, 3780, 3740, 3670, 3320], [100, 50, 30, 20, 5, 0]);
+// The PRO X Wireless's own curve, from G HUB's battery model for it (pro_x_wireless_headset_battery.xml,
+// pid 0x0aba, in the pro_headset depot, read 2026-12-19, issue #550), sampled like the G733's. GPRO_CURVE
+// (HeadsetControl, "similar hardware to G533") read it about 20 points low: 3766 mV gave 26 %, G HUB 47 %.
+const PRO_X_WIRELESS_CURVE = [[4102, 100], [4046, 95], [3993, 90], [3950, 85], [3916, 80], [3877, 75], [3838, 70], [3809, 65], [3789, 60], [3772, 55], [3759, 50], [3747, 45], [3736, 40], [3722, 35], [3707, 30], [3687, 25], [3661, 20], [3644, 15], [3549, 10], [3427, 5], [3293, 0]];
 
 function hidppVoltageStep(command, points) {
   return {
@@ -1687,8 +1691,12 @@ const DEVICES = [
     channel: [LOGITECH_CHANNEL, { usagePage: 0x0c, usage: 0x01, interface: 3 }], steps: [hidppVoltageStep([0x05, 0x0d], G535_CURVE)],
   },
   {
-    name: 'Logitech G PRO', kind: 'headset', vendorId: LOGITECH, productIds: [0x0aa7, 0x0aaa, 0x0aba, 0x0afb, 0x0afc],
+    name: 'Logitech G PRO', kind: 'headset', vendorId: LOGITECH, productIds: [0x0aa7, 0x0aaa, 0x0afb, 0x0afc],
     channel: LOGITECH_CHANNEL, steps: [hidppVoltageStep([0x06, 0x0d], GPRO_CURVE)],
+  },
+  {
+    name: 'Logitech PRO X Wireless', kind: 'headset', vendorId: LOGITECH, productIds: [0x0aba],
+    channel: LOGITECH_CHANNEL, steps: [hidppVoltageStep([0x06, 0x0d], PRO_X_WIRELESS_CURVE)],
   },
 
   {

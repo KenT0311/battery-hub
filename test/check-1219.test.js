@@ -27,3 +27,14 @@ test('G-Wolves Fenrir Pro 33e4:3617 (#546): getBatPer feature 0, 00 00 02 02 00 
   }
   assert.equal(find({ ...dev, productId: 0x3917 }).name, 'G-Wolves VUK', 'old protocol untouched');
 });
+
+test('Logitech PRO X Wireless 046d:0aba (#550): its own G HUB curve, 3766 mV is about 53 %', () => {
+  const e = find({ vendorId: 0x046d, productId: 0x0aba, channels: [{ path: 'a', usagePage: 0xff43, usage: 0x0202 }] });
+  assert.equal(e.name, 'Logitech PRO X Wireless');
+  const frame = (mv) => [0x11, 0xff, 0x06, 0x0d, mv >> 8, mv & 0xff, 0x01, ...new Array(13).fill(0)];
+  const at = (mv) => e.steps[0].parse(frame(mv));
+  assert.equal(Math.round(at(3766).capacity), 53);
+  assert.ok(at(4102).capacity >= 99);
+  assert.ok(at(3700).capacity > 20 && at(3700).capacity < 35);
+  assert.equal(find({ vendorId: 0x046d, productId: 0x0aaa, channels: [{ path: 'a', usagePage: 0xff43, usage: 0x0202 }] }).name, 'Logitech G PRO');
+});
