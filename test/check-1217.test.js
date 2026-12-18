@@ -130,3 +130,17 @@ test('a collection Windows gave no serial joins the one group of that device tha
   shareSerialless(two);
   assert.strictEqual(two.get('a').channels.length + two.get('b').channels.length, 0);
 });
+
+test('Misiom Aries Pro 39a5:3d21: O HUB\'s 55 70 on FF90, level at byte 2 (#532)', () => {
+  const table = require('../src/main/hid/drivers/table');
+  const ch = [{ usagePage: 0xff90, usage: 0x01, path: 'a' }, { usagePage: 0xff82, usage: 0x01, path: 'b' }];
+  const entry = table.find({ vendorId: 0x39a5, productId: 0x3d21, channels: ch });
+  assert.ok(entry && entry.name === 'Misiom Aries Pro');
+  const [step] = entry.steps;
+  assert.deepStrictEqual(step.request.slice(0, 3), [0x55, 0x70, 0x00]);
+  assert.strictEqual(step.request.length, 64);
+  assert.deepStrictEqual(step.parse(pad([0x55, 0x70, 0x50], 64)), { capacity: 80 });
+  assert.strictEqual(step.parse(pad([0x55, 0x70, 0x65], 64)), null);
+  assert.strictEqual(step.parse(pad([0x55, 0x65, 0x50], 64)), null);
+  assert.ok(require('../src/main/hid/unconfirmed').IDS.has('39a5:3d21'));
+});

@@ -12,6 +12,7 @@ All notable changes to this project are documented here. Versions follow
 - AULA A700 headset on its dongle (38a6:0001, issues #519, #520): level, charging and off, asked the way AULA Hub's own headset service asks. Not confirmed on hardware yet.
 - RAWM mice on the RAWM Receiver (1915:232a, issue #522): level and charging, asked the way RAWM's own web hub asks. Not confirmed on hardware yet.
 - HyperX Cloud Stinger Core Wireless on its PC, PlayStation and DTS dongles (0951:170b, 03f0:0a93, 03f0:0a8e, issue #526): level and charging, asked like the Cloud Core Wireless. Not confirmed on hardware yet.
+- Misiom Aries Pro headset on its dongle (39a5:3d21, issue #532): level, asked the way Misiom's own O HUB asks. Not confirmed on hardware yet.
 - Older Logitech Unifying mice and keyboards that use HID++ 1.0 (issue #529): Battery Hub only spoke HID++ 2.0, so these were never read. It now reads their battery register the way Solaar does: a level in percent, or in four steps on the oldest ones. Not confirmed on hardware yet.
 
 ### Fixed

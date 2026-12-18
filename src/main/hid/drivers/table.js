@@ -964,6 +964,18 @@ const DEVICES = [
     steps: [{ request: pad([0x55, 0x65, 0x01], 64), parse: mchoseStatus }],
   },
   {
+    // Misiom Aries Pro (Actions, 39a5:3d21, issue #532): O HUB 1.2.2's ariesProBattery.js opens the
+    // FF90/0001 collection, writes 55 70 in 64 bytes and takes the first 64-byte answer that starts
+    // 55 70: byte 2 is the level, over 100 is refused. It has no charging or off state. Only this
+    // request goes to FF90; FF82 is never touched. Not confirmed on hardware yet.
+    name: 'Misiom Aries Pro', kind: 'headset', vendorId: 0x39a5, productIds: [0x3d21],
+    channel: { usagePage: 0xff90, usage: 0x01 },
+    steps: [{
+      request: pad([0x55, 0x70], 64),
+      parse: (f) => (f.length < 3 || f[0] !== 0x55 || f[1] !== 0x70 || f[2] < 1 || f[2] > 100 ? null : { capacity: f[2] }),
+    }],
+  },
+  {
     // AULA A700 (C-Media dongle, issues #519, #520): AULA Hub 2.3.39's C-Media Xear Service
     // (CmXearService.exe, battery.rs) writes report 55 65 01 to the headset and reads 55 65 <level>
     // <status>: 2 on battery, 3 charging, 4 full (AULA's UI counts both as charging), 1A
