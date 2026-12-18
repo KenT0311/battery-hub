@@ -144,3 +144,20 @@ test('Misiom Aries Pro 39a5:3d21: O HUB\'s 55 70 on FF90, level at byte 2 (#532)
   assert.strictEqual(step.parse(pad([0x55, 0x65, 0x50], 64)), null);
   assert.ok(require('../src/main/hid/unconfirmed').IDS.has('39a5:3d21'));
 });
+
+test('SMX Bonobo V2 RGB 248a:8373 / fb01: 05 24 FA 48, level 100 x (raw - 750) / 235 (#530)', () => {
+  const table = require('../src/main/hid/drivers/table');
+  const ch = [{ usagePage: 0x01, usage: null, path: 'a' }, { usagePage: 0x01, usage: 0x02, path: 'm' }];
+  const rx = table.find({ vendorId: 0x248a, productId: 0x8373, channels: ch });
+  const cable = table.find({ vendorId: 0x248a, productId: 0xfb01, channels: ch });
+  assert.ok(rx && rx.name === 'SMX Bonobo V2 RGB' && cable && cable.wired);
+  assert.deepStrictEqual(rx.steps[0].request.slice(0, 4), [0x05, 0x24, 0xfa, 0x48]);
+  assert.strictEqual(rx.steps[0].request.length, 33);
+  const frame = (raw) => pad([0x05, 0x00, 0xfa, 0x48, raw & 0xff, raw >> 8], 33);
+  assert.deepStrictEqual(rx.steps[0].parse(frame(985)), { capacity: 100 });
+  assert.deepStrictEqual(rx.steps[0].parse(frame(868)), { capacity: 50 });
+  assert.deepStrictEqual(rx.steps[0].parse(frame(700)), { capacity: 0 });
+  assert.strictEqual(rx.steps[0].parse(frame(0)), null);
+  assert.strictEqual(rx.steps[0].parse(pad([0x05, 0x00, 0xfa, 0x49, 1, 2], 33)), null);
+  assert.deepStrictEqual(cable.steps[0].parse(frame(868)), { capacity: 50, charging: true });
+});

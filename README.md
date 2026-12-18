@@ -172,6 +172,7 @@ Battery Hub reads the devices below directly, plus any Bluetooth device that rep
 | PMO | not confirmed yet: Aurora 80, PMO P75, WAVE 75 and PMO 80 on PMO's 2.4G receiver (36b0:3002) |
 | Dark Project | not confirmed yet: ONIONITE 87 on its 2.4G receiver (342d:e411) |
 | FGG MADLIONS | MAD G on its MAG 1K dongle (373b:100f); not confirmed yet: the 373b:1010 dongle |
+| SMX (Silver Monkey X) | not confirmed yet: Bonobo V2 RGB mouse on its 2.4G receiver (248a:8373) and on its cable (248a:fb01) |
 | RAWM | not confirmed yet: RAWM mice (SA-MH01, SA-SH01, ES21 and others) on the RAWM Receiver (1915:232a) |
 | Genesis | not confirmed yet: Zircon 660 Pro on its 2.4G dongle (331a:502e) |
 | LunaFury | not confirmed yet: TYPE33 on its 8K receiver (373e:0084) |

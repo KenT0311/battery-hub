@@ -56,6 +56,7 @@ const IDS = new Set([
   '38a6:0001', '38a6:001f', // AULA A700 headset (#519, AULA Hub 2.3.39 C-Media Xear Service: 55 65 01)
   '1915:232a', // RAWM Receiver (#522, RAWM Hub Web 2.0: QUERY frames, JSON battery)
   '39a5:3d21', // Misiom Aries Pro (#532, O HUB 1.2.2 ariesProBattery.js: 55 70 on FF90)
+  '248a:8373', '248a:fb01', // SMX Bonobo V2 RGB receiver and cable (#530, its web driver: 05 24 FA 48)
   '0951:170b', '03f0:0a93', '03f0:0a8e', // HyperX Cloud Stinger Core Wireless dongles (#526, the Cloud Core's Avnera request)
   '1532:101e', // Razer BlackShark V3 for PlayStation (#516, Synapse AudioValkyrie class 0x21 on FF14)
   '24ae:186a', // Rapoo MT760PRO NearLink receiver (#413, rapoo.js BB frame)

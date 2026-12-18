@@ -13,6 +13,7 @@ All notable changes to this project are documented here. Versions follow
 - RAWM mice on the RAWM Receiver (1915:232a, issue #522): level and charging, asked the way RAWM's own web hub asks. Not confirmed on hardware yet.
 - HyperX Cloud Stinger Core Wireless on its PC, PlayStation and DTS dongles (0951:170b, 03f0:0a93, 03f0:0a8e, issue #526): level and charging, asked like the Cloud Core Wireless. Not confirmed on hardware yet.
 - Misiom Aries Pro headset on its dongle (39a5:3d21, issue #532): level, asked the way Misiom's own O HUB asks. Not confirmed on hardware yet.
+- SMX (Silver Monkey X) Bonobo V2 RGB mouse on its 2.4G receiver (248a:8373) and on its cable (248a:fb01), issue #530: level, asked the way SMX's own web driver asks. Not confirmed on hardware yet.
 - Older Logitech Unifying mice and keyboards that use HID++ 1.0 (issue #529): Battery Hub only spoke HID++ 2.0, so these were never read. It now reads their battery register the way Solaar does: a level in percent, or in four steps on the oldest ones. Not confirmed on hardware yet.
 
 ### Fixed

@@ -304,6 +304,15 @@ function genesisZircon(f) {
   const hit = GENESIS_STEPS.find(([v]) => mv >= v);
   return { capacity: hit ? hit[1] : 10, charging: f[6] !== 0 };
 }
+// SMX (Silver Monkey X) Bonobo V2 RGB, as its web driver (bonoborgb.silvermonkey.com, DeviceControlService,
+// read 2026-12-18) reads the answer to 05 24 FA 48: <id> <sum> FA 48 <raw lo> <raw hi>, level
+// 100 x (raw - 750) / 235 (about 3.09 to 4.06 V). The frame has no charging flag.
+function smxBonobo(f) {
+  if (f.length < 6 || f[2] !== 0xfa || f[3] !== 0x48) return null;
+  const raw = (f[5] << 8) | f[4];
+  if (!raw) return null;
+  return { capacity: Math.min(100, Math.max(0, Math.round((100 * (raw - 750)) / 235))) };
+}
 // MelGeek Hive's 256 protocol: 10 60 answers and F0 B0 pushes, after the report id when there is one.
 function melgeekBattery(f) {
   const o = [1, 0].find((i) => (f[i] === 0x10 && f[i + 1] === 0x60) || (f[i] === 0xf0 && f[i + 1] === 0xb0));
@@ -2026,6 +2035,20 @@ const DEVICES = [
     name: 'Genesis Zircon 660 Pro', kind: 'mouse', vendorId: 0x331a, productIds: [0x502e],
     channel: [{ usagePage: 0x01, usage: null }, { usagePage: 0x01, usage: 0 }],
     steps: [{ request: [0x05, 0x24, 0xfa, 0x48, ...new Array(29).fill(0)], parse: genesisZircon }],
+  },
+  {
+    // SMX Bonobo V2 RGB (issue #530): its web driver's device list gives 248a:8373 for the 2.4G receiver and
+    // 248a:fb01 for the mouse on its cable (the app shows it charging there). Output report 5, 33 bytes,
+    // 05 24 FA 48 (24 = 66 XOR the sum), on the usage page 1 collection with no usage, like the Genesis
+    // Zircon 660 Pro. Not confirmed on hardware yet.
+    name: 'SMX Bonobo V2 RGB', kind: 'mouse', vendorId: 0x248a, productIds: [0x8373],
+    channel: [{ usagePage: 0x01, usage: null }, { usagePage: 0x01, usage: 0 }],
+    steps: [{ request: [0x05, 0x24, 0xfa, 0x48, ...new Array(29).fill(0)], parse: smxBonobo }],
+  },
+  {
+    name: 'SMX Bonobo V2 RGB (cable)', kind: 'mouse', wired: true, vendorId: 0x248a, productIds: [0xfb01],
+    channel: [{ usagePage: 0x01, usage: null }, { usagePage: 0x01, usage: 0 }],
+    steps: [{ request: [0x05, 0x24, 0xfa, 0x48, ...new Array(29).fill(0)], parse: (f) => { const r = smxBonobo(f); return r && { ...r, charging: true }; } }],
   },
   {
     // MelGeek's MG-Dongle 0416:e324 (issue #441), as MelGeek Hive (hive.melgeek.com, its Rust WASM core read
