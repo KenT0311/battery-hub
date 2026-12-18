@@ -472,7 +472,11 @@ test('Turtle Beach Stealth 600X Gen 3 transmitter 10f5:223c / 2232 is read like 
   // The reporter's channels: 000c:0001, ff13:0001.
   const d = { vendorId: 0x10f5, productId: 0x223c, product: 'Stealth 600X Gen 3', channels: [{ usagePage: 0x0c, usage: 1, path: 'c' }, { usagePage: 0xff13, usage: 1, path: 'v' }] };
   assert.strictEqual(detectDriver(d).id, 'audeze');
-  assert.strictEqual(detectDriver({ ...d, productId: 0x2232 }).id, 'audeze');
+  for (const p of [0x2232, 0x2275, 0x224c, 0x225a, 0x2238, 0x2242]) assert.strictEqual(detectDriver({ ...d, productId: p }).id, 'audeze');
+  // tb600.py takes the level only when the status byte is 0.
+  const reply = (status) => [0x07, 9, 0x80, 0x05, 0x5d, 0x05, 0x00, 0xd6, 0x0c, status, 0x00, 61];
+  assert.deepStrictEqual(audeze.parseReports([reply(0)]), { capacity: 61, charging: null });
+  assert.strictEqual(audeze.parseReports([reply(2)]), null);
   assert.strictEqual(audeze.candidates(d)[0].path, 'v');
   // Report 6, length, route 0x80 (to the headset), RACE 05 5A 03 00 D6 0C 00, padded to 62 bytes.
   const req = audeze.buildRequest();
