@@ -77,7 +77,7 @@ test('Logitech G522 046d:0b18: battery feature looked up through the bridge, the
   assert.deepStrictEqual(battery.parse(fill(hx('50 23 0b 00 03 10 00 06 00 06 0a 2f 32 00')), 0x0b18, reading), { capacity: 47, charging: false });
   assert.deepStrictEqual(battery.parse(fill(hx('50 23 0b 00 03 10 00 06 00 06 0a 46 46 01')), 0x0b18, reading), { capacity: 70, charging: true });
   assert.strictEqual(battery.parse(fill(hx('50 23 0b 00 03 10 00 06 00 05 0a 46 46 01')), 0x0b18, reading), null);
-  assert.ok(require('../src/main/hid/unconfirmed').IDS.has('046d:0b18'));
+  assert.ok(!require('../src/main/hid/unconfirmed').IDS.has('046d:0b18')); // confirmed by its owner (#436)
 });
 
 test('Glorious Series One PRO, Model O/D PRO Wireless go to the CORE MouseV2Pro read (#472)', () => {
@@ -380,7 +380,7 @@ test('Turtle Beach Stealth 500P dongle 10f5:2280 is read like the Maxwell (Airoh
   const d = { vendorId: 0x10f5, productId: 0x2280, product: 'Stealth 500P', channels: [{ usagePage: 0x0c, usage: 1, path: 'c' }, { usagePage: 0xff13, usage: 1, path: 'v' }] };
   assert.strictEqual(detectDriver(d).id, 'audeze');
   assert.notStrictEqual((detectDriver({ ...d, productId: 0x5004 }) || {}).id, 'audeze');
-  assert.ok(require('../src/main/hid/unconfirmed').IDS.has('10f5:2280'));
+  assert.ok(!require('../src/main/hid/unconfirmed').IDS.has('10f5:2280')); // confirmed by its owner (#510)
 });
 
 test('Razer BlackShark V2 Pro (2023) dongle 1532:0555: Synapse\'s PA frames without CRC, seq 0, reply 21 01 01 <pct> (#503)', async () => {
