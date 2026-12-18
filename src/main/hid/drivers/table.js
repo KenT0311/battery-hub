@@ -2497,6 +2497,31 @@ const DEVICES = [
       },
     }],
   })),
+  // G-Wolves' "new protocol" mice (issue #546: Fenrir Pro on its 8K Receiver-N 33e4:3617). G-Wolves' web
+  // driver (mouse.fit, 1.0.0.56, read 2026-12-19) lists them with XVI 1 and IsNewProtocol 1 and reads
+  // them with getBatPer: feature report 0 of 64 bytes, 00 00 02 02 00 83 (byte 2 = WiredDeviceID, 2 for
+  // all of them, on the receiver and the cable), 100 ms, then the reply A1 .. .. 02 .. 83 <charging>
+  // <level %> (with or without a byte before it). No match means the mouse is asleep. Same 0xFFFF
+  // collection as the VUK; #546's channels match #375's. 3817 is the shared 8K receiver (HTM Plus's own).
+  // Not confirmed on hardware.
+  ...[
+    ['G-Wolves Fenrir Pro', [0x3617], false], ['G-Wolves Fenrir Pro (cable)', [0x3608], true],
+    ['G-Wolves HSK Pro 2.0', [0x6817], false], ['G-Wolves HSK Pro 2.0 (cable)', [0x6808], true],
+    ['G-Wolves HTXU', [0x5617], false], ['G-Wolves HTXU (cable)', [0x5608], true],
+    ['G-Wolves mouse (8K receiver)', [0x3817], false, 'G-Wolves HTM Plus'], ['G-Wolves HTM Plus (cable)', [0x3808], true, 'G-Wolves HTM Plus'],
+  ].map(([name, productIds, wired, family]) => ({
+    name, ...(family ? { family } : {}), kind: 'mouse', vendorId: 0x33e4, productIds, wired,
+    channel: { usagePage: 0xffff },
+    steps: [{
+      via: 'feature', request: pad([0x00, 0x00, 0x00, 0x02, 0x02, 0x00, 0x83], 65), reportId: 0x00, length: 65, wait: 100, tries: 4,
+      parse: (f) => {
+        const i = [0, 1].find((o) => f[o] === 0xa1 && f[o + 3] === 0x02 && f[o + 5] === 0x83);
+        if (i === undefined || f.length < i + 8) return null;
+        const level = f[i + 7];
+        return level >= 1 && level <= 100 ? { capacity: level, charging: f[i + 6] === 1 } : null;
+      },
+    }],
+  })),
   {
     // Delux M800 Pro / Kmart wireless mouse receiver and cable (fuyue521 misc_mice.cpp; OpenMouse's kmart,
     // confirmed on 5b2f): feature report 0C 01 20 00 <sequence> (the sequence must change), level at 18,
