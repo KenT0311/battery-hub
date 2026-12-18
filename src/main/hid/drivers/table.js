@@ -2147,10 +2147,15 @@ const DEVICES = [
   },
 
   {
-    // SteelSeries Apex Pro TKL Wireless (2023) and Apex Pro Mini Wireless dongles (GUHPY/SteelSeries-OpenGG
-    // ApexProtocol.cs, aw2p/APEX protocol.py; replies seen on hardware): BC asks if the keyboard is
-    // linked (BC 01), D2 for the battery, in the Aerox's 5 % steps (OpenGG notes the scale is unchecked).
-    name: 'SteelSeries Apex Pro Wireless', family: 'SteelSeries Apex Pro Wireless', kind: 'keyboard', vendorId: STEELSERIES, productIds: [0x1644, 0x1624],
+    // SteelSeries Apex Pro TKL Wireless (2024: 1644, 2023: 1630) and Apex Pro Mini Wireless (1624) dongles
+    // (GUHPY/SteelSeries-OpenGG ApexProtocol.cs, aw2p/APEX protocol.py; replies seen on hardware): BC asks if
+    // the keyboard is linked (BC 01), D2 for the battery, in the Aerox's 5 % steps (OpenGG notes the scale is
+    // unchecked). GG's own device specifications (SteelSeriesEngine build 70d240b7, decrypted in
+    // zfzfh/steelseriesgg-linux docs/development/gg-keyboard-apis.md) give 1630 (apex_pro_tkl_wireless_dongle)
+    // and 1632 (apex_pro_tkl_wireless_keyboard), the 2023 TKL, the same base as 1644/1646
+    // (base_apex_2022_wireless): read_battery_status 0x92, +0x40 through a dongle, read_connection_status
+    // 0xBC not tunneled. OpenRGB handles all four alike on interface 3 FFC0 (issue #523).
+    name: 'SteelSeries Apex Pro Wireless', family: 'SteelSeries Apex Pro Wireless', kind: 'keyboard', vendorId: STEELSERIES, productIds: [0x1644, 0x1624, 0x1630],
     channel: { usagePage: 0xffc0, usage: 0x01, interface: 3 },
     steps: [
       { request: pad([0x00, 0xbc], 65), parse: (f) => (f.length < 2 || f[0] !== 0xbc ? null : f[1] === 0x01 ? {} : OFFLINE) },
@@ -2158,7 +2163,7 @@ const DEVICES = [
     ],
   },
   {
-    name: 'SteelSeries Apex Pro TKL Wireless (cable)', family: 'SteelSeries Apex Pro Wireless', kind: 'keyboard', wired: true, vendorId: STEELSERIES, productIds: [0x1646],
+    name: 'SteelSeries Apex Pro TKL Wireless (cable)', family: 'SteelSeries Apex Pro Wireless', kind: 'keyboard', wired: true, vendorId: STEELSERIES, productIds: [0x1646, 0x1632],
     channel: { usagePage: 0xffc0, usage: 0x01, interface: 3 },
     steps: [{ request: pad([0x00, 0x92], 65), parse: (f) => (f.length < 2 || f[0] !== 0x92 ? null : aeroxBattery(f)) }],
   },

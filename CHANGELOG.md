@@ -7,6 +7,7 @@ All notable changes to this project are documented here. Versions follow
 ## [Unreleased]
 
 ### Added
+- SteelSeries Apex Pro TKL Wireless (2023) on its cable (1038:1632, issue #523) and its 2.4G dongle (1630): level and charging, asked the same way as the newer Apex Pro TKL Wireless (SteelSeries GG lists both as one keyboard family). Not confirmed on hardware yet.
 - EVGA X20 mouse on its 2.4G receiver (3842:2402) and on its cable (3842:2420), issue #518: level and charging, asked the way EVGA's own Unleash RGB asks. Not confirmed on hardware yet.
 - Razer BlackShark V3 for PlayStation on its dongle (1532:101E, issue #516): level, asked the same way as the BlackShark V3 (Synapse treats both as one headset family). Not confirmed on hardware yet.
 - AULA A700 headset on its dongle (38a6:0001, issues #519, #520): level, charging and off, asked the way AULA Hub's own headset service asks. Not confirmed on hardware yet.

@@ -3,6 +3,8 @@
 // is right, so an owner can confirm it in one click. Add every new device here; take it out once
 // someone confirms it (and drop "not confirmed yet" from the README and the site).
 const IDS = new Set([
+  '1038:1630', // SteelSeries Apex Pro TKL Wireless (2023) dongle (#523, GG device table, table.js)
+  '1038:1632', // SteelSeries Apex Pro TKL Wireless (2023) on its cable (#523, GG device table, table.js)
   '093a:eb01', // Ninjutso TEN / TEN AIR receiver (#445, table.js)
   '03f0:018b', // HyperX Cloud II Wireless HP-era dongle (README, CHANGELOG, table.js)
   '04a5:800a', // BenQ ZOWIE DW mice 4K receiver (README, CHANGELOG, zowie.js)
