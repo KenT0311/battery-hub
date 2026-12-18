@@ -465,3 +465,20 @@ test('Rapoo MT760PRO NearLink 186a (#413): A HUB Office asks BA F7 F8; reply sta
   assert.strictEqual(rapoo.parseAnswer(pad([0xba, 0x02])), null);
   assert.strictEqual(rapoo.parseAnswer(pad([0x01, 0x00, 72])), null);
 });
+
+test('Turtle Beach Stealth 600X Gen 3 transmitter 10f5:223c / 2232 is read like the 500P (Airoha D6 0C on FF13) (#542)', () => {
+  const { detectDriver } = require('../src/main/hid/drivers');
+  const audeze = require('../src/main/hid/drivers/audeze');
+  // The reporter's channels: 000c:0001, ff13:0001.
+  const d = { vendorId: 0x10f5, productId: 0x223c, product: 'Stealth 600X Gen 3', channels: [{ usagePage: 0x0c, usage: 1, path: 'c' }, { usagePage: 0xff13, usage: 1, path: 'v' }] };
+  assert.strictEqual(detectDriver(d).id, 'audeze');
+  assert.strictEqual(detectDriver({ ...d, productId: 0x2232 }).id, 'audeze');
+  assert.strictEqual(audeze.candidates(d)[0].path, 'v');
+  // Report 6, length, route 0x80 (to the headset), RACE 05 5A 03 00 D6 0C 00, padded to 62 bytes.
+  const req = audeze.buildRequest();
+  assert.strictEqual(req.length, 62);
+  assert.deepStrictEqual(req.slice(0, 10), [0x06, 0x07, 0x80, 0x05, 0x5a, 0x03, 0x00, 0xd6, 0x0c, 0x00]);
+  const { IDS } = require('../src/main/hid/unconfirmed');
+  assert.ok(IDS.has('10f5:223c') && IDS.has('10f5:2232'));
+  assert.ok(!IDS.has('10f5:2280')); // the 500P is confirmed (#510)
+});

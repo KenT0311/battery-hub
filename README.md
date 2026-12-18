@@ -148,7 +148,7 @@ Battery Hub reads the devices below directly, plus any Bluetooth device that rep
 | Cooler Master | MM712, MM731 |
 | VAXEE | Wireless mice on their dongles |
 | G-Wolves | VUK on its 8K Receiver-N; not confirmed yet: VUK on its cable |
-| Turtle Beach | Stealth 500P (dongle 10f5:2280); not confirmed yet: Burst II Air (receiver and cable) |
+| Turtle Beach | Stealth 500P (dongle 10f5:2280); not confirmed yet: Burst II Air (receiver and cable), Stealth 600X Gen 3 (transmitter 10f5:223c / 2232) |
 | BenQ ZOWIE | not confirmed yet: DW mice (EC-DW, FK-DW, S-DW, U2-DW, ZA-DW) on the 4K receiver, EC-DW on its cable |
 | Ninjutso | Sora V3; not confirmed yet: Sora V3 on its 2.4G receiver (093a:eb02), TEN / TEN AIR receiver (093a:eb01) |
 | CROCIRIS | X7 |

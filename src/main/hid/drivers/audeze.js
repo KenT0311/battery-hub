@@ -16,11 +16,17 @@ const { pad } = require('./exchange');
 // of 70 % = Skull-HQ; patalbansishashank/Headroom on the author's PLYR 720). The Turtle Beach Stealth 500P
 // dongle (10f5:2280, issue #510) too: GhouI's tb-battery reader sends these bytes on its FF13 collection and reads
 // 05 5D 05 00 D6 0C 00 00 <percent> back from input report 7; the reporter's scan has that collection and caught
-// nothing, as a pulled reply would. Swarm II itself wasn't read. Not confirmed on hardware yet.
+// nothing, as a pulled reply would. Swarm II itself wasn't read; its owner confirmed the level on 2.1.1.
+// The Stealth 600X Gen 3 transmitter (10f5:223c in its Xbox mode, 10f5:2232 in its other mode, issue #542)
+// is the same kind of Airoha dongle: AryanRogye/stealth600x-tx-recovery reads its NVkeys from Turtle Beach's own
+// firmware files (product category AB1565_ULL2_DONGLE) and talks RACE to it on output report 6, replies on input
+// report 7, as here. Swarm II asks the newer Stealth 700 Gen 3 and Pro II through its own CoAP tunnel (HaloBattery,
+// which holds the 600X back for want of a capture); D6 0C is the chip's own battery request, the one the 500P
+// answers. The 600X Gen 3 is not confirmed on hardware yet.
 const PRODUCTS = new Map([
   [0x3329, new Set([0x4b19, 0x4b18, 0x4b29, 0x4b28, 0x4b1e, 0x4ba9])],
   [0x34f0, new Set([0x3210, 0x5310])],
-  [0x10f5, new Set([0x2280])],
+  [0x10f5, new Set([0x2280, 0x2232, 0x223c])],
 ]);
 const REPORT_OUT = 0x06;
 const REPORT_SIZE = 62;
