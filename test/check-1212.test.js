@@ -421,7 +421,8 @@ test('GameSir heartbeat on every FFF0 channel: Cyclone 2 on 100b, empty 0575 rec
       channels: [{ usagePage: 0xfff0, usage: 0x01, path: 'a' }, { usagePage: 0xfff0, usage: 0x40, path: 'b' }] };
     assert.ok(c.matches(c2));
     assert.deepStrictEqual(await c.readBattery(c2), { capacity: 57, charging: true });
-    assert.deepStrictEqual(writes.filter(([p]) => p === 'a')[0][1], [0x0f, 0xf2, 0x00]);
+    // FFF0:0040 is tried first (2026-12-19 review), so the live channel answers before the empty one is asked
+    assert.strictEqual(writes[0][0], 'b');
     assert.deepStrictEqual(writes.filter(([p]) => p === 'b')[0][1], [0x0f, 0xf2, 0x00]);
     // 0575 with only all-zero frames (the #495 scan): no pad behind the receiver
     Object.assign(session, { read: async () => empty });

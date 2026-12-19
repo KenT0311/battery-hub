@@ -109,12 +109,18 @@ async function readAnswer(channelPath) {
   }
 }
 
+// Each answer is a PowerShell call (1-3 s, up to 8 s when both report sizes time out), so asking gets
+// a budget, and the read as a whole a limit below hid-client.js's 20 s.
+const ASK_BUDGET_MS = 5000;
+const READ_LIMIT_MS = 17000;
+
 async function ask(d, request) {
   const command = commandChannel(d);
   if (!command) return null;
   const out = await session.acquire(command.path);
   await session.write(command.path, out, request); // only the 3 bytes, as the program's hid_write sends them
-  for (let i = 0; i < ASK_TRIES; i += 1) {
+  const stop = Date.now() + ASK_BUDGET_MS;
+  for (let i = 0; i < ASK_TRIES && Date.now() < stop; i += 1) {
     await sleep(50);
     const reading = parseAnswer(await readAnswer(command.path));
     if (reading) return reading;
@@ -123,6 +129,7 @@ async function ask(d, request) {
 }
 
 async function readBattery(d) {
+  const started = Date.now();
   const status = statusChannel(d);
   if (!status) throw new Error('no status channel');
   const dev = await session.acquire(status.path);
@@ -135,7 +142,8 @@ async function readBattery(d) {
   }
   const command = LISTEN_ONLY.has(d.productId) ? null : commandChannel(d);
   const out = command ? await session.acquire(command.path) : null;
-  const deadline = Date.now() + (SLOW_PUSHERS.has(d.productId) ? SLOW_TIMEOUT_MS : TIMEOUT_MS);
+  // Asking costs a PowerShell call per answer; the whole read stays well inside the worker's 20 s limit.
+  const deadline = Math.min(Date.now() + (SLOW_PUSHERS.has(d.productId) ? SLOW_TIMEOUT_MS : TIMEOUT_MS), started + READ_LIMIT_MS);
   let nextPoke = 0;
   while (Date.now() < deadline) {
     if (out && Date.now() >= nextPoke) {

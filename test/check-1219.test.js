@@ -50,3 +50,72 @@ test('AJAZZ AJ179 V2 cable 248a:5c2e/5d2e/5e2e (#548): same 0x10 request on MI_0
     assert.deepEqual(e.steps[0].parse(reply), { capacity: 58, charging: true });
   }
 });
+
+// ---- 2026-12-19 round 9 ----
+
+test('Turtle Beach Pure Air 10f5:5012 / cable 5010 (#552): the Burst II Air read, target 1 / 0, own card family', async () => {
+  const Module = require('node:module');
+  const ch = [{ path: 'cfg', usagePage: 0xff00, usage: 0x01 }, { path: 'x', usagePage: 0xff02, usage: 0x01 }, { path: 'm', usagePage: 1, usage: 2 }];
+  const air = (productId) => ({ vendorId: 0x10f5, productId, channels: ch });
+  assert.equal(detectDriver(air(0x5012)).id, 'turtle-beach');
+  assert.equal(detectDriver(air(0x5010)).id, 'turtle-beach');
+  const load = Module._load;
+  const sent = [];
+  let last = null;
+  const fake = {
+    acquire: async (p) => p,
+    sendFeatureReport: async (_p, _d, b) => { sent.push(b); last = b; },
+    getFeatureReport: async () => {
+      const cmd = last[2]; const payload = last.slice(6, 6 + last[3]);
+      let body = [];
+      if (cmd === 0x82 && payload[0] === 0x40) body = [...payload.slice(0, 9), 0x00, 57];
+      else if (cmd === 0x82 && payload[0] === 0x81) body = [0x81, 0, 0, 0, 0, 0, 15, 0, 0, 0, 0];
+      return [0x03, cmd, 0x00, body.length, 0x00, ...body, ...new Array(64).fill(0)].slice(0, 64);
+    },
+  };
+  Module._load = function (request, parent, isMain) {
+    if (request === '../session' && /turtle-beach\.js$/.test(parent.filename)) return fake;
+    return load.call(this, request, parent, isMain);
+  };
+  const file = require.resolve('../src/main/hid/drivers/turtle-beach');
+  delete require.cache[file];
+  try {
+    const tb = require(file);
+    assert.deepEqual(await tb.readBattery(air(0x5012)), { capacity: 15, charging: false });
+    assert.deepEqual(sent.map((p) => p[2]), [0x80, 0x82, 0x82, 0x81]);
+    assert.ok(sent.every((p) => p[5] === 1));
+    sent.length = 0;
+    assert.deepEqual(await tb.readBattery(air(0x5010)), { capacity: 15, charging: false });
+    assert.deepEqual(sent.map((p) => p[2]), [0x82, 0x82]);
+    assert.ok(sent.every((p) => p[5] === 0));
+  } finally { Module._load = load; delete require.cache[file]; }
+  const { familyOf } = require('../src/main/hid/cable');
+  if (familyOf) {
+    assert.deepEqual(familyOf(air(0x5012), 'turtle-beach'), { key: 'family:Turtle Beach Pure Air', cable: false });
+    assert.deepEqual(familyOf(air(0x5010), 'turtle-beach'), { key: 'family:Turtle Beach Pure Air', cable: true });
+    assert.deepEqual(familyOf(air(0x5002), 'turtle-beach'), { key: 'family:Turtle Beach Burst II Air', cable: true });
+  }
+  const ids = require('../src/main/hid/unconfirmed').IDS;
+  assert.ok(ids.has('10f5:5012') && ids.has('10f5:5010'));
+});
+
+test('GameSir: a FFF0 channel that refuses the heartbeat is skipped, FFF0:0040 asked first (review 12-19)', async () => {
+  const c = require('../src/main/hid/drivers/controllers');
+  const session = require('../src/main/hid/session');
+  const live = new Array(64).fill(0); live[0] = 0x12; live[1] = live[2] = live[3] = live[4] = 0x80; live[35] = 1; live[36] = 44;
+  const saved = { ...session };
+  const order = [];
+  try {
+    Object.assign(session, { acquire: async (p) => ({ p }), readQueued: async () => [],
+      write: async (p) => { order.push(p); if (p === 'bad') throw new Error('Cannot write to hid device'); },
+      read: async () => live });
+    const g7 = { vendorId: 0x3537, productId: 0x10c6, product: 'GameSir-G7 Pro 8K',
+      channels: [{ usagePage: 0xfff0, usage: 0x01, path: 'bad' }, { usagePage: 0xfff0, usage: 0x40, path: 'good' }] };
+    assert.deepStrictEqual(await c.readBattery(g7), { capacity: 44, charging: true });
+    assert.strictEqual(order[0], 'good');
+    const refusesFirst = { ...g7, channels: [{ usagePage: 0xfff0, usage: 0x01, path: 'bad' }, { usagePage: 0xfff0, usage: 0x02, path: 'good' }] };
+    order.length = 0;
+    assert.deepStrictEqual(await c.readBattery(refusesFirst), { capacity: 44, charging: true });
+    assert.deepStrictEqual(order.slice(0, 2), ['bad', 'good']);
+  } finally { Object.assign(session, saved); }
+});

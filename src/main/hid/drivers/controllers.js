@@ -161,15 +161,24 @@ function parseGameSirC2(f) {
 }
 // An empty receiver's frame: sticks (bytes 1-4, about 128 at rest on a live pad) and level all zero.
 const isEmptyGameSir = (f) => f.length >= 37 && f[0] === 0x12 && !f[1] && !f[2] && !f[3] && !f[4] && !f[36];
-// Every 0xFFF0 channel, with the heartbeat; only empty frames everywhere means no pad behind it.
+// Every 0xFFF0 channel, with the heartbeat, FFF0:0040 first (the one 2.1.1 used for the G7); only empty
+// frames everywhere means no pad behind it. A channel Windows refuses the heartbeat on is skipped.
 async function readGameSir(d, parse) {
   let empty = false;
-  for (const c of d.channels.filter((ch) => ch.usagePage === 0xfff0)) {
-    const reading = await listen(c, (f) => { if (f && isEmptyGameSir(f)) empty = true; return f ? parse(f) : null; },
-      { ms: 2000, request: GAMESIR_HEARTBEAT, repoke: 700 });
+  let refused = null;
+  const channels = d.channels.filter((ch) => ch.usagePage === 0xfff0)
+    .sort((a, b) => Number(b.usage === 0x40) - Number(a.usage === 0x40));
+  for (const c of channels) {
+    let reading = null;
+    try {
+      reading = await listen(c, (f) => { if (f && isEmptyGameSir(f)) empty = true; return f ? parse(f) : null; },
+        { ms: 2000, request: GAMESIR_HEARTBEAT, repoke: 700 });
+    } catch (err) { refused = err; continue; }
     if (reading) return reading;
   }
-  return empty ? { offline: true } : null;
+  if (empty) return { offline: true };
+  if (refused && channels.length === 1) throw refused;
+  return null;
 }
 // 0575 is also what an idle G7 Pro 8K receiver shows (ferloom, myfinder): take it only when it names a Cyclone.
 const isCyclone2 = (d) => GAMESIR_C2.has(d.productId) && (d.productId !== 0x0575 || /cyclone/i.test(d.product || ''));
