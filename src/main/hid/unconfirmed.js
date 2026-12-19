@@ -33,6 +33,8 @@ const IDS = new Set([
   '1038:225d', // SteelSeries Arctis Nova Pro Wireless (table.js 'Not confirmed on hardware here'; unsure, README may list plain)
   '10f5:5002', // Turtle Beach Burst II Air cable (README, CHANGELOG, turtle-beach.js)
   '10f5:5004', // Turtle Beach Burst II Air receiver (README, CHANGELOG, turtle-beach.js)
+  '10f5:5012', // Turtle Beach Pure Air transmitter (#552, turtle-beach.js: Swarm II puts it beside the Burst II Air)
+  '10f5:5010', // Turtle Beach Pure Air cable (#552, Swarm II device list)
   '1532:052c', // Razer Kraken V3 Pro
   '1532:0536', // Razer Barracuda X (2021) 2.4 GHz dongle (README, CHANGELOG, table.js)
   '1532:0552', // Razer Barracuda X (2022) dongles, own request (CHANGELOG 'not confirmed here yet', barracuda-x.js; unsure, README lists it plain)

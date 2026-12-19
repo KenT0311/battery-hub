@@ -19,6 +19,7 @@ All notable changes to this project are documented here. Versions follow
 - Older Logitech Unifying mice and keyboards that use HID++ 1.0 (issue #529): Battery Hub only spoke HID++ 2.0, so these were never read. It now reads their battery register the way Solaar does: a level in percent, or in four steps on the oldest ones. Not confirmed on hardware yet.
 - Havit MS65WB mouse on its HS6209 receiver (32c2:0012, issue #543): level, asked the same way as the other HS6209 receivers. Not confirmed on hardware yet.
 - G-Wolves Fenrir Pro on its 8K Receiver-N (33e4:3617, issue #546) and its cable (3608), and G-Wolves' other mice on the same newer protocol: HSK Pro 2.0 (6817, cable 6808), HTXU (5617, cable 5608), HTM Plus (cable 3808) and the shared 8K receiver (3817). Level and charging, asked the way G-Wolves' own web driver asks these models. Not confirmed on hardware yet.
+- Turtle Beach Pure Air mouse on its transmitter (10f5:5012, issue #552) and its cable (5010): level and charging, asked the same way as the Burst II Air (Turtle Beach's Swarm II puts both mice on the same platform). Not confirmed on hardware yet.
 
 ### Fixed
 - AJAZZ AJ179 V2 while it charges on its cable (248a:5c2e, 5d2e, 5e2e, issue #548): it showed up as a separate "AJAZZ AJ179" that Battery Hub could not read. The cable is now read with the same battery request as the receiver and joins the mouse's card. Not confirmed on hardware yet.
