@@ -32,6 +32,7 @@ All notable changes to this project are documented here. Versions follow
 ### Changed
 - Confirmed by their owners: the Glorious Model O 2 Wireless on its receiver (093a:822d), the FGG MADLIONS MAD G on its MAG 1K dongle (373b:100f), the Corsair Virtuoso MAX again on 2.1.1, the Turtle Beach Stealth 500P on its dongle (10f5:2280), the MelGeek MG-Dongle (0416:e324) and the Logitech G522 LIGHTSPEED headset (046d:0b18).
 - Claw's Nexus Air mouse on its receiver (3554:F512) is now named in the device list: its owner reports Battery Hub reads it, the same way as the VXE mice on Compx receivers.
+- Device list: the Fevell Z1 (04f3:026f) works with Set up, as its owner reports (#554).
 
 ## [2.1.1] - 2026-12-15
 

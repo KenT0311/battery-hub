@@ -195,6 +195,7 @@ Battery Hub reads the devices below directly, plus any Bluetooth device that rep
 | YJX-chip 2.4G receiver | AJAZZ, XCTECH and other mice on YJX receivers (the same platform as MCHOSE G-series mice) |
 | Compx 2.4G receiver | AULA F87 Pro and F99 Pro, Lingbao K98, MCHOSE G75 keyboards; not confirmed yet: HATOR HELLYBERRY HK75WL, BASIKE BA-KEY391 and Royal Kludge keyboards on the receiver 258a:0150, the Zebronics mouse receiver (3554:fc0a) |
 | EVGA | not confirmed yet: X20 mouse on its 2.4G receiver (3842:2402) and on its cable (3842:2420) |
+| Fevell | Z1 (04f3:026f, added with Set up) |
 
 </details>
 
