@@ -59,9 +59,13 @@ async function containersOf(paths) {
 
 // A device with a serial is "vendor:product:serial". One without is "vendor:product:~<container>",
 // so each physical device keeps its own id; without a container id it stays "vendor:product:".
-function keyOf(info, containerOf) {
+// A serialless collection of a model that also has collections with a serial is the case of #536
+// (Windows lost the serial on one collection): it keeps "vendor:product:", which shareSerialless
+// and the cards made from it rely on.
+function keyOf(info, containerOf, withSerial = new Set()) {
   const base = `${info.vendorId}:${info.productId}:`;
   if (info.serialNumber) return base + info.serialNumber;
+  if (withSerial.has(base)) return base;
   const container = containerOf(info.path);
   return container ? `${base}~${container.replace(/-/g, '').slice(0, 12)}` : base;
 }
@@ -77,9 +81,10 @@ async function listLogicalDevices() {
 
 function groupDevices(raw, containerOf) {
   const groups = new Map();
+  const withSerial = new Set(raw.filter((info) => info.serialNumber).map((info) => `${info.vendorId}:${info.productId}:`));
 
   for (const info of raw) {
-    const key = keyOf(info, containerOf);
+    const key = keyOf(info, containerOf, withSerial);
     if (!groups.has(key)) {
       groups.set(key, {
         id: key,
@@ -99,7 +104,25 @@ function groupDevices(raw, containerOf) {
     });
   }
 
+  shareSerialless(groups);
   return Array.from(groups.values());
+}
+
+// Windows sometimes fails to read the serial number on one collection of a device and not on the
+// others, so that collection lands in a group of its own, with no serial. Issue #536: a Razer
+// DeathAdder V2 X HyperSpeed's group had every collection but the mouse one, the only one Razer's
+// request goes to. When exactly one group of the same device has a serial, it gets the serialless
+// group's collections too. The serialless group stays, so a card made from it keeps working.
+function shareSerialless(groups) {
+  const all = Array.from(groups.values());
+  for (const bare of all.filter((g) => !g.serialNumber)) {
+    const named = all.filter((g) => g !== bare && g.serialNumber && g.vendorId === bare.vendorId && g.productId === bare.productId);
+    if (named.length !== 1) continue;
+    const [into] = named;
+    const has = (c) => into.channels.some((o) => o.path === c.path
+      || (o.usagePage === c.usagePage && o.usage === c.usage && o.interface === c.interface));
+    for (const c of bare.channels) if (!has(c)) into.channels.push({ ...c });
+  }
 }
 
 // Several collections can share a usage page (a mouse has keyboard, mouse and system-control
@@ -110,4 +133,4 @@ function findChannel(logicalDevice, usagePage, usage) {
   return onPage.find((c) => c.usage === usage) || onPage[0];
 }
 
-module.exports = { fallbackName, listLogicalDevices, groupDevices, parseContainers, instanceOfPath, findChannel };
+module.exports = { fallbackName, listLogicalDevices, groupDevices, parseContainers, instanceOfPath, findChannel, shareSerialless };

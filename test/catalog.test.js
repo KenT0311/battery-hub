@@ -68,3 +68,10 @@ test('a card saved under the old serial-less id moves to the one connected devic
   const moves = planSerialMoves({ [old]: { id: old } }, live);
   assert.deepEqual(moves.map((m) => [m.from.id, m.to.id]), [[old, live[0].id]]);
 });
+
+test('a collection that lost its serial (#536) keeps the serialless id and still joins its device', () => {
+  const raw = [collection('a', 0x01, 'SER1'), collection('b', 0xff00, 'SER1'), collection('c', 0x01)];
+  const devices = groupDevices(raw, () => 'aaaaaaaa-0000');
+  assert.deepEqual(devices.map((d) => d.id), [`${0x3554}:${0xf58a}:SER1`, `${0x3554}:${0xf58a}:`]);
+  assert.deepEqual(devices[0].channels.map((c) => c.path), ['a', 'b']);
+});
