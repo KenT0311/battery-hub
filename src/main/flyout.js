@@ -56,11 +56,31 @@ function create() {
   win.on('closed', () => { win = null; });
 }
 
+// The panel sits next to the taskbar, wherever it is (issue #567: with the taskbar at the top it opened
+// at the bottom of the screen). The taskbar's edge is where the work area stops short of the display.
+function taskbarEdge(bounds, workArea) {
+  if (workArea.y > bounds.y) return 'top';
+  if (workArea.x > bounds.x) return 'left';
+  if (workArea.x + workArea.width < bounds.x + bounds.width) return 'right';
+  return 'bottom';
+}
+
+function placement(trayBounds, height, display) {
+  const { workArea } = display;
+  const bounds = display.bounds || workArea;
+  const clamp = (v, lo, hi) => Math.round(Math.max(lo, Math.min(v, hi)));
+  const edge = taskbarEdge(bounds, workArea);
+  const alongX = clamp(trayBounds.x + trayBounds.width / 2 - WIDTH / 2, workArea.x + EDGE, workArea.x + workArea.width - WIDTH - EDGE);
+  const alongY = clamp(trayBounds.y + trayBounds.height / 2 - height / 2, workArea.y + EDGE, workArea.y + workArea.height - height - EDGE);
+  if (edge === 'top') return { x: alongX, y: workArea.y + EDGE, width: WIDTH, height };
+  if (edge === 'left') return { x: workArea.x + EDGE, y: alongY, width: WIDTH, height };
+  if (edge === 'right') return { x: workArea.x + workArea.width - WIDTH - EDGE, y: alongY, width: WIDTH, height };
+  return { x: alongX, y: workArea.y + workArea.height - height - EDGE, width: WIDTH, height };
+}
+
 function place(trayBounds) {
   const height = CHROME + ROW * Math.max(1, items.length);
-  const { workArea } = screen.getDisplayNearestPoint({ x: trayBounds.x, y: trayBounds.y });
-  const x = Math.round(Math.min(trayBounds.x + trayBounds.width / 2 - WIDTH / 2, workArea.x + workArea.width - WIDTH - EDGE));
-  win.setBounds({ x: Math.max(workArea.x + EDGE, x), y: workArea.y + workArea.height - height - EDGE, width: WIDTH, height });
+  win.setBounds(placement(trayBounds, height, screen.getDisplayNearestPoint({ x: trayBounds.x, y: trayBounds.y })));
 }
 
 // devices come in the cards' order (tray.list()), most urgent first or the user's own.
@@ -122,4 +142,4 @@ function destroy() {
 
 const current = () => items;
 
-module.exports = { prepare, toggle, update, hide, destroy, current };
+module.exports = { prepare, toggle, update, hide, destroy, current, placement };

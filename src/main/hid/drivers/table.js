@@ -1667,9 +1667,15 @@ const DEVICES = [
     // The X9's protocol behind a C-Media dongle (HeadsetControl mchose_v9_pro, issue #43).
     // 291d:385d is C-Media's generic dongle id, also on the GamePro Skadi (#318) and the Secret Gear SX2
     // Ultra (#488), which don't answer this; MCHOSE's M HUB itself takes only "V9 PRO" / "G9 PRO" names.
+    // Headset firmware 0024 / dongle 0012 answers 55 65 <level> 00 on battery: an owner's probe on real
+    // hardware (#43) got 55 65 28 00 at 40 %, as M HUB showed. So state 0 counts as on battery here.
     name: 'MCHOSE V9 PRO', kind: 'headset', vendorId: 0x291d, productIds: [0x385d], product: /\b[VG]9\s*PRO\b/i,
     channel: { usagePage: 0xff90 },
-    steps: [{ request: pad([0x55, 0x65, 0x01], 64), parse: mchoseStatus }],
+    steps: [{
+      request: pad([0x55, 0x65, 0x01], 64),
+      parse: (f) => mchoseStatus(f) || (f.length >= 4 && f[0] === 0x55 && f[1] === 0x65 && f[3] === 0 && f[2] >= 1 && f[2] <= 100
+        ? { capacity: f[2], charging: false } : null),
+    }],
   },
   {
     // ENDORFY Viro Wireless on its 2.4G receiver 3738:00ee (issue #401), as ENDORFY's own Viro Studio 1.0.0.4

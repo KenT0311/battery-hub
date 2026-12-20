@@ -119,3 +119,71 @@ test('GameSir: a FFF0 channel that refuses the heartbeat is skipped, FFF0:0040 a
     assert.deepStrictEqual(order.slice(0, 2), ['bad', 'good']);
   } finally { Object.assign(session, saved); }
 });
+
+// ---- 2026-12-20 check ----
+
+test('tray panel opens next to the taskbar on every edge (#567)', () => {
+  const Module = require('node:module');
+  const load = Module._load;
+  Module._load = function (request, ...rest) {
+    if (request === 'electron') return { BrowserWindow: class {}, screen: {} };
+    if (request === './store') return { getSetting: () => true };
+    return load.call(this, request, ...rest);
+  };
+  const file = require.resolve('../src/main/flyout');
+  delete require.cache[file];
+  const { placement } = require(file);
+  Module._load = load;
+  delete require.cache[file];
+  const bounds = { x: 0, y: 0, width: 1920, height: 1080 };
+  const tray = (x, y) => ({ x, y, width: 24, height: 24 });
+  // bottom (the usual): above the taskbar
+  assert.deepEqual(placement(tray(1800, 1050), 200, { bounds, workArea: { x: 0, y: 0, width: 1920, height: 1032 } }), { x: 1608, y: 820, width: 300, height: 200 });
+  // top: below the taskbar
+  assert.deepEqual(placement(tray(1800, 10), 200, { bounds, workArea: { x: 0, y: 48, width: 1920, height: 1032 } }), { x: 1608, y: 60, width: 300, height: 200 });
+  // left and right: beside it, level with the icon
+  const left = placement(tray(10, 900), 200, { bounds, workArea: { x: 60, y: 0, width: 1860, height: 1080 } });
+  assert.equal(left.x, 72); assert.equal(left.y, 812);
+  const right = placement(tray(1890, 900), 200, { bounds, workArea: { x: 0, y: 0, width: 1860, height: 1080 } });
+  assert.equal(right.x, 1548); assert.equal(right.y, 812);
+});
+
+test('MCHOSE V9 PRO firmware 0024 answers state 0 on battery (#43): 55 65 28 00 = 40 %', () => {
+  const dev = { vendorId: 0x291d, productId: 0x385d, product: 'MCHOSE V9 PRO', channels: [{ path: 'a', usagePage: 0xff90, usage: 1 }] };
+  const e = find(dev);
+  assert.equal(e.name, 'MCHOSE V9 PRO');
+  const parse = e.steps[0].parse;
+  assert.deepEqual(parse([0x55, 0x65, 0x28, 0x00, ...new Array(60).fill(0)]), { capacity: 40, charging: false });
+  assert.deepEqual(parse([0x55, 0x65, 0x32, 0x03]), { capacity: 50, charging: true });
+  assert.equal(parse([0x55, 0x65, 0x00, 0x00]), null);
+  // other headsets on the shared parser keep the strict states
+  const x9 = find({ vendorId: 0x3837, productId: 0x6045, channels: [{ path: 'b', usagePage: 0xff90, usage: 1 }] });
+  assert.equal(x9.steps[0].parse([0x55, 0x65, 0x28, 0x00]), null);
+});
+
+test('Bolt receiver c548 (#569): one card per paired device, Bolt pairing 0x50+slot and name 0x60+slot with 01', async () => {
+  const ls = require('../src/main/hid/drivers/lightspeed');
+  ls._reset();
+  const bolt = { id: '1133:50504:', vendorId: 0x046d, productId: 0xc548, product: 'USB Receiver',
+    channels: [{ path: 's', usagePage: 0xff00, usage: 0x01 }, { path: 'l', usagePage: 0xff00, usage: 0x02 }] };
+  assert.ok(ls.isTarget(bolt));
+  const asked = [];
+  const regs = {
+    0x51: [0x51, 0x01, 0x6b, 0xb3, 0x11, 0x22, 0x33, 0x44], // keyboard, wpid b36b
+    0x52: [0x52, 0x02, 0x82, 0xb0, 0x55, 0x66, 0x77, 0x88], // mouse, wpid b082
+    0x61: [0x61, 0x01, 0x0a, ...Buffer.from('MX Keys S\0\0')], 0x62: [0x62, 0x01, 0x0e, ...Buffer.from('MX Master 3S\0\0\0')],
+  };
+  const ask = () => async (sub, p1 = 0) => {
+    asked.push([sub, p1]);
+    if (regs[sub]) return regs[sub];
+    throw new Error('register error 2');
+  };
+  const out = await ls.expandReceivers([bolt], { ask });
+  const kids = out.filter((d) => d.receiver);
+  assert.deepEqual(kids.map((k) => [k.id, k.product, k.receiver.slot, k.deviceType]), [
+    ['1133:50504::b36b', 'MX Keys S', 1, 'keyboard'], ['1133:50504::b082', 'MX Master 3S', 2, 'mouse']]);
+  assert.ok(asked.some(([s, p]) => s === 0x61 && p === 0x01));
+  assert.ok(!asked.some(([s]) => s >= 0x20 && s < 0x30), 'no Unifying sub-addresses on Bolt');
+  assert.deepEqual(ls.request(0x61, 0x01), [0x10, 0xff, 0x83, 0xb5, 0x61, 0x01, 0x00]);
+  ls._reset();
+});
