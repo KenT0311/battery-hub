@@ -133,13 +133,15 @@ async function readBattery(d) {
   const status = statusChannel(d);
   if (!status) throw new Error('no status channel');
   const dev = await session.acquire(status.path);
-  // The mouse also reports on its own, so the newest report waiting is a reading too.
+  // The mouse also reports on its own, so the newest report waiting is a reading too. A mouse that can be
+  // asked is asked first: only the answer carries the charging state, and a pushed BB frame waiting in the
+  // queue could be old (issue #413: a wrong level while it charged from the PC, where A HUB said charging).
   const queued = (await session.readQueued(status.path, dev)).map(parseStatus).filter(Boolean);
-  if (queued.length) return queued[queued.length - 1];
   const request = ASK.get(d.productId);
   if (request && process.platform === 'win32') {
-    try { const answer = await ask(d, request); if (answer) return answer; } catch { /* not taken: listen for the BB frame */ }
+    try { const answer = await ask(d, request); if (answer) return answer; } catch { /* not taken: use the frames */ }
   }
+  if (queued.length) return queued[queued.length - 1];
   const command = LISTEN_ONLY.has(d.productId) ? null : commandChannel(d);
   const out = command ? await session.acquire(command.path) : null;
   // Asking costs a PowerShell call per answer; the whole read stays well inside the worker's 20 s limit.

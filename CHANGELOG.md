@@ -14,6 +14,7 @@ All notable changes to this project are documented here. Versions follow
 ### Fixed
 - MCHOSE V9 PRO on its C-Media dongle (291d:385d, issue #43): newer headset firmware (0024) answers the battery request with a state byte of 0 on battery, which Battery Hub threw away, so the card said "not answering". An owner's test on real hardware got 55 65 28 00 at 40 %, as MCHOSE M HUB showed; that answer now counts as the level, on battery.
 - Two Logitech devices on one Bolt receiver (046d:c548, issue #569), such as an MX Keys S and an MX Master 3S, showed as one "USB Receiver" card. Each paired device now gets its own card, as on Lightspeed receivers; Bolt keeps its pairing list at other receiver registers (as Solaar reads them). Not confirmed on hardware yet.
+- Rapoo MT760PRO on its NearLink receiver (issue #413): while it charged from the PC, the card could show an old level from a frame the mouse had pushed earlier. Battery Hub now asks the mouse first, as Rapoo's A HUB Office does; its answer carries the charging state. Not confirmed on hardware yet.
 - With the Windows taskbar at the top (or on a side) of the screen, the tray panel opened at the bottom of the screen (issue #567). It now opens next to the taskbar.
 
 ### Changed
