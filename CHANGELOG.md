@@ -10,6 +10,8 @@ All notable changes to this project are documented here. Versions follow
 - AJAZZ AK820 Pro running the Jackrabbit QMK firmware, on its 2.4G dongle (0c45:fdfd, issue #307): level, charging and voltage, asked with the firmware's own RAW81 message, which its owner tested on the real keyboard. A keyboard on AJAZZ's stock firmware is asked the old way, as before.
 - ASUS ROG Raikiri II Xbox Wireless controller on its dongle (0b05:1c92, issue #565): level and charging, asked with ROG's battery query on the dongle's control channel, as tested with Armoury Crate side by side in another project. Not confirmed on hardware yet.
 - GameSir G7 Pro on its 2.4G dongle in PC mode (3537:6701, issue #560): Windows' own reading for it is a fixed 10 %. Battery Hub now asks the pad the way GameSir's app asks the G7 Pro. Not confirmed on hardware yet.
+- Finalmouse UltralightX on its dongle (361d:0100, issue #571): level, asked the way Finalmouse's own XPANEL web app asks it. Not confirmed on hardware yet.
+- Fractal Design Scape headset on its dongle (36bc:0001, issue #566): level, asked the way Fractal's own Adjust Pro web app asks it. Not confirmed on hardware yet.
 
 ### Fixed
 - MCHOSE V9 PRO on its C-Media dongle (291d:385d, issue #43): newer headset firmware (0024) answers the battery request with a state byte of 0 on battery, which Battery Hub threw away, so the card said "not answering". An owner's test on real hardware got 55 65 28 00 at 40 %, as MCHOSE M HUB showed; that answer now counts as the level, on battery.

@@ -318,6 +318,24 @@ function smxBonobo(f) {
   return { capacity: Math.min(100, Math.max(0, Math.round((100 * (raw - 750)) / 235))) };
 }
 // MelGeek Hive's 256 protocol: 10 60 answers and F0 B0 pushes, after the report id when there is one.
+// Finalmouse XPANEL's cell curve (is(): 3.00-4.38 V -> 0.2-100 %, linear between points).
+const FINALMOUSE_CURVE = curve([4380, 4170, 3880, 3740, 3660, 3620, 3000], [100, 75, 50, 25, 10, 5, 0]);
+// An input report 5 from the Finalmouse ULX dongle: 05 <2+len> <cmd> <len> <payload>.
+function finalmouseBattery(f, productId, reading) {
+  if (f.length < 5 || f[0] !== 0x05 || f[1] !== f[3] + 2) return null;
+  const cmd = f[2] & 0x7f, len = f[3];
+  const charging = reading && typeof reading._charging === 'boolean' ? reading._charging : null;
+  const fromMv = (mv) => (mv < 2500 || mv > 4600 ? null : { capacity: fromVoltage(mv, FINALMOUSE_CURVE), charging, voltageMv: mv });
+  if (cmd === 0x24 && len >= 1) return f[4] === 0 ? OFFLINE : null; // the mouse isn't linked
+  if (cmd === 0x25 && len >= 1) { if (reading) reading._charging = f[4] === 1; return null; }
+  if (cmd === 0x26 && len >= 1) {
+    if (f[4] <= 100) return { capacity: f[4], charging };
+    return len >= 3 ? fromMv(f[5] | (f[6] << 8)) : null;
+  }
+  if (cmd === 0x05 && len >= 2) return fromMv(f[4] | (f[5] << 8));
+  return null;
+}
+
 function melgeekBattery(f) {
   const o = [1, 0].find((i) => (f[i] === 0x10 && f[i + 1] === 0x60) || (f[i] === 0xf0 && f[i + 1] === 0xb0));
   if (o === undefined || f.length < o + 11) return null;
@@ -2665,6 +2683,32 @@ const DEVICES = [
     productIds: [0x183a, 0x187a, 0x1854, 0x185e, 0x1862, 0x185a, 0x1876, 0x1842, 0x184a],
     channel: { interface: 3 },
     steps: [{ request: [0x00, 0x92], parse: aeroxBattery }],
+  },
+  {
+    // Finalmouse UltralightX dongle 361d:0100 (issue #571), from Finalmouse's own XPANEL web app (WebHID,
+    // read 2026-12-20): output report 4 = <2+len> <80|cmd> <len> <payload>, answers on input report 5 as
+    // <2+len> <cmd> <len> <payload>. XPANEL asks "all" (cmd 60) and takes the battery from the burst:
+    // 26 = state of charge (> 100 = none) + mV, 05 = cell mV (XPANEL's own curve), 25 = charging, 24 = link
+    // (0 = mouse not linked). The owner's scan has the dongle's own 0D frames (signal strength, -22 dBm),
+    // not the battery. Which of 26 / 05 the ULX firmware sends isn't known, so either is taken; the short
+    // request is padded by Windows to the collection's own length. Not confirmed on hardware yet.
+    name: 'Finalmouse UltralightX', kind: 'mouse', vendorId: 0x361d, productIds: [0x0100],
+    channel: { usagePage: 0xff00, usage: 0x01 },
+    steps: [{ request: [0x04, 0x02, 0xe0, 0x00], parse: finalmouseBattery, timeoutMs: 3000 }],
+    fallbackSteps: [{ request: [0x04, 0x02, 0x85, 0x00], parse: finalmouseBattery, timeoutMs: 3000 }],
+  },
+  {
+    // Fractal Design Scape headset on its dongle 36bc:0001 (issue #566), from Fractal's own Adjust Pro web
+    // app (WebHID, classes BTDongle and Headset, read 2026-12-20): output report 2 = <device> <command> on
+    // the FF00/0001 collection, answered on input report 2 as <device> <command> <status 0> <data>.
+    // 11 21 = the dongle's state (data[3] 1 = headset connected); F1 21 = the headset's state through the
+    // dongle, battery % at data[14]. Adjust Pro has no charging flag. Not confirmed on hardware yet.
+    name: 'Fractal Design Scape', kind: 'headset', vendorId: 0x36bc, productIds: [0x0001],
+    channel: { usagePage: 0xff00, usage: 0x01 },
+    steps: [
+      { request: [0x02, 0x11, 0x21], parse: (f) => (f.length < 5 || f[0] !== 0x02 || f[1] !== 0x11 || f[2] !== 0x21 || f[3] !== 0 ? null : f[4] === 1 ? {} : OFFLINE) },
+      { request: [0x02, 0xf1, 0x21], parse: (f) => (f.length < 16 || f[0] !== 0x02 || f[1] !== 0xf1 || f[2] !== 0x21 || f[3] !== 0 || f[15] > 100 ? null : { capacity: f[15] }) },
+    ],
   },
 ];
 

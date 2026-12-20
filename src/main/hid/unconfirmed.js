@@ -142,6 +142,8 @@ const IDS = new Set([
   '3537:10c6', // GameSir G7 Pro 8K (#512, heartbeat 0F F2 00, report 0x12 bytes 35/36)
   '3537:10b8', // GameSir G7 Pro 8K (#512, heartbeat 0F F2 00, report 0x12 bytes 35/36)
   '3537:6701', // GameSir G7 Pro 2.4G dongle, PC mode (#560, 0F 0B then 0F F2, report 0x12)
+  '361d:0100', // Finalmouse UltralightX dongle (#571, XPANEL: report 4 ask all, report 5 cmd 26/05)
+  '36bc:0001', // Fractal Design Scape dongle (#566, Adjust Pro: 02 11 21, 02 F1 21 data[14])
   '20bc:5130', // BEITONG BTP-KP70A XInput dongle (#458, BEITONG iControl 1.0.6 kp70.js)
   '258a:2031', // Glorious Series One PRO Wireless receiver (#472, Glorious CORE 2.1.24)
   '258a:2018', // Glorious Series One PRO Wireless cable (#472, Glorious CORE 2.1.24)

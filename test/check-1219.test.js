@@ -249,3 +249,43 @@ test('GameSir G7 Pro dongle 3537:6701 (#560): 0F 0B first, then 0F F2, report 0x
   } finally { Object.assign(session, saved); }
   assert.ok(require('../src/main/hid/unconfirmed').IDS.has('3537:6701'));
 });
+
+test('Finalmouse UltralightX dongle 361d:0100 (#571): ask all on report 4, battery from 26 or 05 on report 5', () => {
+  const dev = { vendorId: 0x361d, productId: 0x0100, channels: [
+    { path: 'a', usagePage: 0x0001, usage: 2 }, { path: 'b', usagePage: 0xff00, usage: 1 }] };
+  const e = find(dev);
+  assert.equal(e.name, 'Finalmouse UltralightX');
+  assert.equal(detectDriver(dev).id, 'tabled');
+  const s = e.steps[0];
+  assert.deepEqual(s.request, [0x04, 0x02, 0xe0, 0x00]);
+  assert.deepEqual(e.fallbackSteps[0].request, [0x04, 0x02, 0x85, 0x00]);
+  const pad = (a) => [...a, ...new Array(64 - a.length).fill(0)];
+  assert.equal(s.parse(pad([0x05, 0x03, 0x0d, 0x01, 0xea]), 0x0100, {}), null, "the owner's scan: signal strength, not battery");
+  const reading = {};
+  assert.equal(s.parse(pad([0x05, 0x03, 0x25, 0x01, 0x01]), 0x0100, reading), null);
+  assert.deepEqual(s.parse(pad([0x05, 0x05, 0x26, 0x03, 60, 0x10, 0x0f]), 0x0100, reading), { capacity: 60, charging: true });
+  assert.deepEqual(s.parse(pad([0x05, 0x04, 0x05, 0x02, 0x28, 0x0f]), 0x0100, {}), { capacity: 50, charging: null, voltageMv: 3880 });
+  assert.deepEqual(s.parse(pad([0x05, 0x05, 0x26, 0x03, 0xff, 0x8c, 0x10]), 0x0100, {}), { capacity: 83, charging: null, voltageMv: 4236 });
+  assert.equal(s.parse(pad([0x05, 0x04, 0x05, 0x02, 0xff, 0xff]), 0x0100, {}), null, 'no reading');
+  assert.ok(s.parse(pad([0x05, 0x03, 0x24, 0x01, 0x00]), 0x0100, {}).offline);
+  assert.ok(require('../src/main/hid/unconfirmed').IDS.has('361d:0100'));
+});
+
+test('Fractal Design Scape dongle 36bc:0001 (#566): 02 11 21 connected, 02 F1 21 battery at data[14]', () => {
+  const dev = { vendorId: 0x36bc, productId: 0x0001, channels: [
+    { path: 'a', usagePage: 0x000c, usage: 1 }, { path: 'b', usagePage: 0xff13, usage: 1 }, { path: 'c', usagePage: 0x000b, usage: 5 }, { path: 'd', usagePage: 0xff00, usage: 1 }] };
+  const e = find(dev);
+  assert.equal(e.name, 'Fractal Design Scape');
+  assert.equal(e.kind, 'headset');
+  assert.equal(detectDriver(dev).id, 'tabled');
+  const [s1, s2] = e.steps;
+  assert.deepEqual(s1.request, [0x02, 0x11, 0x21]);
+  assert.deepEqual(s1.parse([0x02, 0x11, 0x21, 0x00, 0x01, 0, 0, 0]), {});
+  assert.ok(s1.parse([0x02, 0x11, 0x21, 0x00, 0x00, 0, 0, 0]).offline);
+  assert.equal(s1.parse([0x02, 0x11, 0x21, 0x01, 0x01]), null, 'status not OK');
+  assert.deepEqual(s2.request, [0x02, 0xf1, 0x21]);
+  const f = new Array(64).fill(0); f[0] = 0x02; f[1] = 0xf1; f[2] = 0x21; f[15] = 100;
+  assert.deepEqual(s2.parse(f), { capacity: 100 });
+  f[15] = 0xff; assert.equal(s2.parse(f), null);
+  assert.ok(require('../src/main/hid/unconfirmed').IDS.has('36bc:0001'));
+});
