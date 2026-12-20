@@ -187,3 +187,32 @@ test('Bolt receiver c548 (#569): one card per paired device, Bolt pairing 0x50+s
   assert.deepEqual(ls.request(0x61, 0x01), [0x10, 0xff, 0x83, 0xb5, 0x61, 0x01, 0x00]);
   ls._reset();
 });
+
+test('AK820 Pro with Jackrabbit firmware (#307): RAW81 HC_CONN first, the stock request as fallback', () => {
+  const dev = { vendorId: 0x0c45, productId: 0xfdfd, channels: [{ path: 'a', usagePage: 0xff60, usage: 0x61, interface: 3 }] };
+  const e = find(dev);
+  assert.equal(e.name, 'AJAZZ AK820 Pro (2.4G dongle)');
+  assert.equal(e.fallbackSteps[0].request[1], 32, 'stock 20 01 request kept as fallback');
+  const window = new Set([0x5a, 0x5b, 0x5c, 0x61]);
+  const crc = (bytes) => { let c = 0xffff; for (const b of bytes) { c ^= b << 8; for (let i = 0; i < 8; i++) c = c & 0x8000 ? ((c << 1) ^ 0x1021) & 0xffff : (c << 1) & 0xffff; } return c; };
+  assert.equal(crc([...Buffer.from('123456789')]), 0x29b1); // Python binascii.crc_hqx(b'123456789', 0xFFFF)
+  for (let n = 0; n < 50; n++) {
+    const r = e.steps[0].request();
+    assert.equal(r.length, 33); assert.equal(r[0], 0x00);
+    const p = r.slice(1);
+    assert.equal(p[0], 0xc6);
+    assert.ok(!p.some((b) => window.has(b)), 'no window byte');
+    assert.ok(!window.has((0x81 + p.reduce((a, b) => a + b, 0)) & 0xff));
+    assert.equal((p[4] << 8) | p[5], crc([...p.slice(0, 4), ...p.slice(6)]));
+    const body = p.slice(7).map((b) => b ^ p[6]);
+    assert.deepEqual(body.slice(0, 3), [0x13, 0x02, 0x00]);
+    assert.ok(body.slice(2).every((b) => b === 0));
+  }
+  const reply = new Array(32).fill(0);
+  reply[0] = 0x07; reply[1] = 0x13; reply[2] = 0x02; reply[5] = 83;
+  reply[24] = 514 & 0xff; reply[25] = 514 >> 8; reply[26] = 3888 & 0xff; reply[27] = 3888 >> 8; reply[30] = 1;
+  assert.deepEqual(e.steps[0].parse(reply), { capacity: 51, charging: false, voltageMv: 3888 }); // the owner's 51.4 %
+  reply[30] = 2; assert.equal(e.steps[0].parse(reply).charging, true);
+  reply[6] = 0x08; assert.equal(e.steps[0].parse(reply), null, 'no battery');
+  assert.equal(e.steps[0].parse([0x20, 0x01, 0x00, 0x00]), null);
+});

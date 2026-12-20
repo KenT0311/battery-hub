@@ -6,6 +6,9 @@ All notable changes to this project are documented here. Versions follow
 
 ## [Unreleased]
 
+### Added
+- AJAZZ AK820 Pro running the Jackrabbit QMK firmware, on its 2.4G dongle (0c45:fdfd, issue #307): level, charging and voltage, asked with the firmware's own RAW81 message, which its owner tested on the real keyboard. A keyboard on AJAZZ's stock firmware is asked the old way, as before.
+
 ### Fixed
 - MCHOSE V9 PRO on its C-Media dongle (291d:385d, issue #43): newer headset firmware (0024) answers the battery request with a state byte of 0 on battery, which Battery Hub threw away, so the card said "not answering". An owner's test on real hardware got 55 65 28 00 at 40 %, as MCHOSE M HUB showed; that answer now counts as the level, on battery.
 - Two Logitech devices on one Bolt receiver (046d:c548, issue #569), such as an MX Keys S and an MX Master 3S, showed as one "USB Receiver" card. Each paired device now gets its own card, as on Lightspeed receivers; Bolt keeps its pairing list at other receiver registers (as Solaar reads them). Not confirmed on hardware yet.

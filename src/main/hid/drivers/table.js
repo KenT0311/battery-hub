@@ -497,6 +497,51 @@ function hyperxCoreStep() {
   }, { wait: 20, tries: 8 });
 }
 
+// Jackrabbit firmware's RAW81 v2 framing (jdlien/ak820-pro, raw81; as the #307 owner's tested reader
+// builds it): C6 <session> <sequence hi lo> <CRC-16/CCITT-FALSE of the rest, hi lo> <mask> <25 bytes of the
+// command after its 07, each XOR mask>. The dongle treats 5A 5B 5C 61 as window bytes, so none of them may
+// appear in the packet or in the 81 + packet byte sum. The keyboard answers 07 13 02 ..: byte 6 bit 3 set =
+// no battery, 24-25 the level in permille (LE), 26-27 mV, 30 the state (2 charging, 3 full, 4 USB), byte 5
+// the radio module's raw percent.
+const RAW81_WINDOW = new Set([0x5a, 0x5b, 0x5c, 0x61]);
+function crc16Ccitt(bytes) {
+  let crc = 0xffff;
+  for (const b of bytes) {
+    crc ^= b << 8;
+    for (let i = 0; i < 8; i += 1) crc = crc & 0x8000 ? ((crc << 1) ^ 0x1021) & 0xffff : (crc << 1) & 0xffff;
+  }
+  return crc;
+}
+function raw81Packet(session, sequence, command) {
+  const body = command.slice(1).concat(new Array(25).fill(0)).slice(0, 25);
+  let mask = 0;
+  while (RAW81_WINDOW.has(mask) || body.some((b) => RAW81_WINDOW.has(b ^ mask))) mask += 1;
+  const header = [0xc6, session, sequence >> 8, sequence & 0xff];
+  const tail = [mask, ...body.map((b) => b ^ mask)];
+  const crc = crc16Ccitt(header.concat(tail));
+  return header.concat([crc >> 8, crc & 0xff], tail);
+}
+function raw81Request() {
+  const clean = (bytes) => !bytes.some((b) => RAW81_WINDOW.has(b));
+  for (let tries = 0; tries < 4096; tries += 1) {
+    const session = 1 + Math.floor(Math.random() * 255);
+    const sequence = Math.floor(Math.random() * 65536);
+    if (session === 0x81 || !clean([session, sequence >> 8, sequence & 0xff])) continue;
+    const packet = raw81Packet(session, sequence, [0x07, 0x13, 0x02]);
+    if (clean(packet) && !RAW81_WINDOW.has((0x81 + packet.reduce((a, b) => a + b, 0)) & 0xff)) return packet;
+  }
+  return null;
+}
+function raw81Battery(f) {
+  if (f.length < 31 || f[0] !== 0x07 || f[1] !== 0x13 || f[2] !== 0x02) return null;
+  if (f[6] & 0x08) return null; // no battery
+  const permille = f[24] | (f[25] << 8);
+  const capacity = permille <= 1000 ? Math.floor((permille + 5) / 10) : (f[5] <= 100 ? f[5] : null);
+  if (capacity === null) return null;
+  const mv = f[26] | (f[27] << 8);
+  return { capacity, charging: f[30] === 2, ...(mv > 0 && mv < 0xffff ? { voltageMv: mv } : {}) };
+}
+
 function mchoseStatus(f) {
   if (f.length < 4 || f[0] !== 0x55) return null;
   if (f[1] === 0x0a) return OFFLINE;
@@ -1290,9 +1335,14 @@ const DEVICES = [
     // two owners then saw 100 % while the keyboard showed 3 and 4 of its 5 bars (#314: Bluetooth said
     // 60 %; #334), so that byte is not the level and the bars were dropped. The card says the dongle
     // gives no level (#314, #333, #334) rather than that the keyboard doesn't answer.
+    // An AK820 Pro running jdlien's Jackrabbit QMK firmware (github.com/jdlien/ak820-pro) does answer, over
+    // the same dongle, a RAW81 v2 packet carrying HC_CONN 07 13 02; its owner tested this on real hardware
+    // (#307: 51 %, 3888 mV). That is tried first, briefly; a stock keyboard doesn't answer it and gets the
+    // stock request below, as before.
     name: 'AJAZZ AK820 Pro (2.4G dongle)', kind: 'keyboard', vendorId: 0x0c45, productIds: [0xfdfd],
     channel: [{ interface: 3, usagePage: 0xff60 }, { interface: 3 }],
-    steps: [{
+    steps: [{ request: () => { const p = raw81Request(); return p ? [0x00, ...p] : null; }, parse: raw81Battery, timeoutMs: 400 }],
+    fallbackSteps: [{
       request: [0,32,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,33],
       parse(f) {
         if (f.length < 4 || f[0] !== 0x20 || f[1] !== 0x01 || f[2] !== 0x00) return null;
