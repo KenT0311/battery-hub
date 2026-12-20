@@ -14,6 +14,9 @@ All notable changes to this project are documented here. Versions follow
 - Two Logitech devices on one Bolt receiver (046d:c548, issue #569), such as an MX Keys S and an MX Master 3S, showed as one "USB Receiver" card. Each paired device now gets its own card, as on Lightspeed receivers; Bolt keeps its pairing list at other receiver registers (as Solaar reads them). Not confirmed on hardware yet.
 - With the Windows taskbar at the top (or on a side) of the screen, the tray panel opened at the bottom of the screen (issue #567). It now opens next to the taskbar.
 
+### Changed
+- Confirmed by their owners: AirPods Max over Bluetooth, in steps of 10 % (the headphones only broadcast their level in tens).
+
 ## [2.1.2] - 2026-12-19
 
 ### Added

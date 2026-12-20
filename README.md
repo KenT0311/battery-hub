@@ -108,7 +108,7 @@ Battery Hub reads the devices below directly, plus any Bluetooth device that rep
 
 | Family | Devices |
 | --- | --- |
-| Bluetooth | Any paired device that reports its battery to Windows; not confirmed yet: AirPods Max and Beats headphones (Studio3, Solo3, BeatsX, Powerbeats3) while connected, in steps of 10 % |
+| Bluetooth | Any paired device that reports its battery to Windows; AirPods Max while connected, in steps of 10 %; not confirmed yet: Beats headphones (Studio3, Solo3, BeatsX, Powerbeats3) the same way |
 | Xbox | Wireless controllers |
 | PlayStation | DualSense, DualSense Edge, DualShock 4 (USB and Bluetooth) |
 | Sony | INZONE Buds (USB dongle), INZONE H5, INZONE H9 II, INZONE H9 (first version, over its dongle's serial port, while INZONE Hub is closed; not confirmed yet: the H7); PULSE 3D, Gold and Platinum wireless headsets |
