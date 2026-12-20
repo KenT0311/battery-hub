@@ -707,6 +707,23 @@ function asusMice() {
     steps: [{ request: pad([0x00, 0x12, 0x07], 65), parse: asusMouseQuarters }],
   });
   entries.push({ name: 'ASUS ROG Harpe II Ace (receiver)', family: 'ASUS ROG Harpe II Ace', kind: 'mouse', vendorId: 0x0b05, productIds: [0x1ad0], channel: { usagePage: 0xff01 }, steps: [{ request: pad([0x03, 0x12, 0x07], 64), parse: asusMouse }] });
+  // ROG Raikiri II Xbox Wireless controller on its dongle (0b05:1c92, issue #565): the same ROG 12 query as
+  // report B0 with 04, on FF03/0001: B0 12 04 00 00 <level> .. <charging at 10>. HaloBattery's Raikiri build
+  // (its issue #269) read 65 % on a real dongle while Armoury Crate showed 65 %; the owner's scan here has
+  // B0 12 04 00 00 60 .. (96 %, near the 99 % they saw) and B0 FF AA, ROG's "nothing answered". The
+  // charging byte is ASUS GearLink's label, not seen changing on hardware. Not confirmed here yet.
+  entries.push({
+    name: 'ASUS ROG Raikiri II', kind: 'controller', vendorId: 0x0b05, productIds: [0x1c92],
+    channel: { usagePage: 0xff03, usage: 0x01 },
+    steps: [{
+      request: pad([0xb0, 0x12, 0x04], 64),
+      parse: (f) => {
+        if (f.length >= 3 && f[0] === 0xb0 && f[1] === 0xff && f[2] === 0xaa) return OFFLINE;
+        if (f.length < 11 || f[0] !== 0xb0 || f[1] !== 0x12 || f[2] !== 0x04 || f[5] < 1 || f[5] > 100) return null;
+        return { capacity: f[5], charging: f[10] === 1 };
+      },
+    }],
+  });
   return entries;
 }
 

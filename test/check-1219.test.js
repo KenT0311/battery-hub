@@ -216,3 +216,36 @@ test('AK820 Pro with Jackrabbit firmware (#307): RAW81 HC_CONN first, the stock 
   reply[6] = 0x08; assert.equal(e.steps[0].parse(reply), null, 'no battery');
   assert.equal(e.steps[0].parse([0x20, 0x01, 0x00, 0x00]), null);
 });
+
+test('ROG Raikiri II 0b05:1c92 (#565): B0 12 04 on FF03, level at 5, B0 FF AA is off', () => {
+  const dev = { vendorId: 0x0b05, productId: 0x1c92, product: 'ROG RAIKIRI II XBOX WIRELESS', channels: [
+    { path: 'a', usagePage: 0x0001, usage: 5 }, { path: 'b', usagePage: 0xff13, usage: 1 }, { path: 'c', usagePage: 0xff03, usage: 1 }, { path: 'd', usagePage: 0xffc3, usage: 1 }] };
+  const e = find(dev);
+  assert.equal(e.name, 'ASUS ROG Raikiri II');
+  assert.equal(detectDriver(dev).id, 'tabled');
+  const s = e.steps[0];
+  assert.deepEqual(s.request.slice(0, 4), [0xb0, 0x12, 0x04, 0x00]); assert.equal(s.request.length, 64);
+  assert.deepEqual(s.parse([0xb0, 0x12, 0x04, 0x00, 0x00, 0x60, 0x02, 0x14, 0x45, 0x10, 0x00, 0]), { capacity: 96, charging: false }); // the owner's scan
+  assert.equal(s.parse([0xb0, 0x12, 0x00, 0x00, 0x00, 0x00, 0x14, 0x00, 0x03, 0, 0, 0]), null);
+  assert.ok(s.parse([0xb0, 0xff, 0xaa, 0x00]).offline);
+  assert.ok(require('../src/main/hid/unconfirmed').IDS.has('0b05:1c92'));
+});
+
+test('GameSir G7 Pro dongle 3537:6701 (#560): 0F 0B first, then 0F F2, report 0x12 byte 36', async () => {
+  const c = require('../src/main/hid/drivers/controllers');
+  const session = require('../src/main/hid/session');
+  const f = new Array(64).fill(0); f[0] = 0x12; f[1] = f[2] = f[3] = f[4] = 0x80; f[35] = 0; f[36] = 88;
+  const saved = { ...session };
+  const writes = [];
+  const g7 = { vendorId: 0x3537, productId: 0x6701, product: 'GameSir-G7 Pro', channels: [
+    { usagePage: 0x0001, usage: 5, path: 'p' }, { usagePage: 0xfff0, usage: 0x40, path: 'v' }] };
+  assert.ok(c.matches(g7));
+  try {
+    Object.assign(session, { acquire: async () => ({}), readQueued: async () => [], write: async (_p, _d, b) => { writes.push(b); },
+      read: async () => (writes.some((w) => w[1] === 0xf2) ? f : []) });
+    assert.deepEqual(await c.readBattery(g7), { capacity: 88, charging: false });
+    assert.deepEqual(writes[0], [0x0f, 0x0b, 0x00]);
+    assert.ok(writes.some((w) => w[1] === 0xf2), 'falls back to the 8K heartbeat');
+  } finally { Object.assign(session, saved); }
+  assert.ok(require('../src/main/hid/unconfirmed').IDS.has('3537:6701'));
+});
