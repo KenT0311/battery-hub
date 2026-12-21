@@ -110,9 +110,17 @@ async function readOnCable(card, members) {
   return { pluggedIn: members.some((m) => m.family.cable === true) };
 }
 
+// Cards that came back online without a level yet: their next reading still has the time they were off
+// before it (commitReading). A headset says it is on before it sends its level, and a first read can fail.
+const backWithoutLevel = new Set();
+function noteComingBack(id) {
+  if ((store.getDevices()[id] || {}).online === false) backWithoutLevel.add(id);
+}
+
 // On its cable with no level to be had there or from its receiver: the last level, charging.
 function commitPluggedIn(id, onUpdate) {
   if (!isTracked(id)) return;
+  noteComingBack(id);
   trend.delete(id);
   const cfg = store.getDevices()[id];
   const last = cfg.lastReading;
@@ -146,8 +154,9 @@ function commitReading(id, reading, onUpdate) {
   // Off or gone since the last point. While Battery Hub itself wasn't running nobody knows, so a long
   // gap before the first reading of a run counts the same.
   const last = (cfg.history || [])[(cfg.history || []).length - 1];
-  const away = cfg.online === false || (!readThisRun.has(id) && !!last && now - last.t > UNKNOWN_GAP_MS);
+  const away = cfg.online === false || backWithoutLevel.has(id) || (!readThisRun.has(id) && !!last && now - last.t > UNKNOWN_GAP_MS);
   readThisRun.add(id);
+  backWithoutLevel.delete(id);
   const patch = {
     lastReading: { ...reading, charging },
     lastReadingAt: now,
@@ -230,6 +239,7 @@ function onHeadsetStatus(id, state, onUpdate) {
   else if (state === 'off') patch = { online: false, lastError: 'headset is off' };
   else if (state === 'python-missing') patch = { online: true, lastError: 'needs Python + hid module' };
   else patch = { online: true };
+  if (patch.online) noteComingBack(id);
   store.upsertDevice(id, patch);
   onUpdate({ ...store.getDevices()[id] });
 }
@@ -582,6 +592,7 @@ async function pollAllDevices(onUpdate, only = null) {
         trend.delete(id);
         Object.assign(patch, { lastReading: null, lastReadingAt: null });
       }
+      noteComingBack(id);
       store.upsertDevice(id, patch);
       onUpdate({ ...store.getDevices()[id] });
       if (isNapping(result.error.message, saved.lastReadingAt)) napping.push(id);

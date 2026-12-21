@@ -816,3 +816,53 @@ test('a failed USB list leaves USB cards as they are and still reads the ones Wi
     Object.assign(devices, others);
   }
 });
+
+test('the first level after a headset comes back keeps the mark that it was off', async () => {
+  const HOUR = 3600 * 1000;
+  const originalStart = monitor.start;
+  let onReading = null;
+  let onStatus = null;
+  monitor.start = (id, reading, status) => { onReading = reading; onStatus = status; };
+  try {
+    await withCards([{ id: 'hsoff', driverId: 'mchose', online: true, lastReading: { capacity: 80, charging: false }, lastReadingAt: Date.now(), history: [{ t: Date.now() - 5 * HOUR, c: 90, ch: 0 }] }], async () => {
+      driverImpl.driverById = () => ({ eventDriven: true }); // withCards puts it back
+      await poller.pollOnce(() => {}, { force: true });
+      onReading({ capacity: 80, charging: false }); // read in this run, so only being off can mark the next one
+      onStatus('off');
+      onStatus('connected'); // says it is on before its level comes
+      assert.equal(devices.hsoff.online, true);
+      onReading({ capacity: 70, charging: false });
+      assert.equal(devices.hsoff.history.at(-1).c, 70);
+      assert.equal(devices.hsoff.history.at(-1).off, 1);
+      onReading({ capacity: 60, charging: false });
+      assert.equal(devices.hsoff.history.at(-1).off, undefined); // once per absence
+    });
+  } finally {
+    monitor.start = originalStart;
+  }
+});
+
+test('a first read that fails after the device was gone keeps the mark for the next level', async () => {
+  const saved = { read: hidClient.readBattery, enumerate: hidClient.enumerate };
+  try {
+    await withCards([{ id: 'gone', driverId: 'generic', product: 'Mouse', online: true, history: [{ t: Date.now() - 1000, c: 90, ch: 0 }] }], async () => {
+      hidClient.enumerate = async () => [{ id: 'gone' }];
+      hidClient.readBattery = async () => ({ capacity: 80, charging: false });
+      await poller.pollOnce(() => {}, { force: true });
+      hidClient.enumerate = async () => [];
+      await poller.pollOnce(() => {}, { force: true });
+      assert.equal(devices.gone.online, false);
+      hidClient.enumerate = async () => [{ id: 'gone' }];
+      hidClient.readBattery = async () => { throw new Error('unexpected answer'); };
+      await poller.pollOnce(() => {}, { force: true });
+      assert.equal(devices.gone.online, true);
+      hidClient.readBattery = async () => ({ capacity: 70, charging: false });
+      await poller.pollOnce(() => {}, { force: true });
+      assert.equal(devices.gone.history.at(-1).c, 70);
+      assert.equal(devices.gone.history.at(-1).off, 1);
+    });
+  } finally {
+    hidClient.readBattery = saved.read;
+    hidClient.enumerate = saved.enumerate;
+  }
+});
