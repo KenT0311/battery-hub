@@ -12,6 +12,7 @@ All notable changes to this project are documented here. Versions follow
 - GameSir G7 Pro on its 2.4G dongle in PC mode (3537:6701, issue #560): Windows' own reading for it is a fixed 10 %. Battery Hub now asks the pad the way GameSir's app asks the G7 Pro. Not confirmed on hardware yet.
 - Finalmouse UltralightX on its dongle (361d:0100, issue #571): level, asked the way Finalmouse's own XPANEL web app asks it. Not confirmed on hardware yet.
 - Fractal Design Scape headset on its dongle (36bc:0001, issue #566): level, asked the way Fractal's own Adjust Pro web app asks it. Not confirmed on hardware yet.
+- Cosmic Byte Aether mouse on its 2.4G dongle (248a:5b4a, issue #579): level, as Cosmic Byte's own Orbit web app reads it (the level the mouse sends by itself); on its cable (5b49) it shows as charging. Not confirmed on hardware yet.
 - G-Wolves HTX Mini on its 8K Receiver-N (33e4:2717, issue #578) and its cable (2708): level and charging, asked the way G-Wolves' own web driver asks this model (the same way as the VUK). Not confirmed on hardware yet.
 
 ### Fixed

@@ -39,6 +39,9 @@ const EXPLICIT = new Map([
   ['373b:1203', { key: 'family:ATK N9 Ultra', cable: true }],
   // IO Nova SE on its cable (beken.js); its receiver is one of the Xenta ones below
   ['1d57:2015', { key: 'beken:1d57', cable: true }],
+  // Cosmic Byte Aether: dongle and cable (cosmic-byte.js)
+  ['248a:5b4a', { key: 'family:Cosmic Byte Aether', cable: false }],
+  ['248a:5b49', { key: 'family:Cosmic Byte Aether', cable: true }],
   // ASUS ROG OMNI receiver (rog-omni.js); the ASUS mice on their cable name it as their family in table.js
   ['0b05:1ace', { key: 'family:ASUS ROG OMNI receiver', cable: false }],
 ]);

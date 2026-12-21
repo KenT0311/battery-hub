@@ -25,3 +25,24 @@ test('G-Wolves HTX Mini 33e4:2717 (#578): old protocol like the VUK, 00 02 8F 01
   assert.equal(find({ ...dev, productId: 0x3917 }).name, 'G-Wolves VUK', 'VUK untouched');
   assert.equal(find({ ...dev, productId: 0x3908 }).name, 'G-Wolves VUK (cable)');
 });
+
+test('Cosmic Byte Aether 248a:5b4a (#579): input report 9 on FF05, byte 1 the level (Orbit AetherDriver 1.6.0)', () => {
+  const cb = require('../src/main/hid/drivers/cosmic-byte');
+  const cable = require('../src/main/hid/cable');
+  // the reporter's channels
+  const dev = { vendorId: 0x248a, productId: 0x5b4a, channels: [
+    { path: 'a', usagePage: 0x01, usage: 2 }, { path: 'b', usagePage: 0xff05, usage: 1 }, { path: 'c', usagePage: 0x0c, usage: 1 },
+    { path: 'd', usagePage: 0x01, usage: 0x80 }, { path: 'e', usagePage: 0x01, usage: null }, { path: 'f', usagePage: 0x01, usage: 6 }] };
+  assert.equal(detectDriver(dev).id, 'cosmic-byte');
+  assert.equal(detectDriver({ ...dev, productId: 0x5b49 }).id, 'cosmic-byte');
+  assert.notEqual((detectDriver({ ...dev, productId: 0x5c2e }) || {}).id, 'cosmic-byte');
+  // the reporter's frame at 56 %
+  const frame = [0x09, 0x38, 0x10, 0x08, 0x00, 0x1f, 0x1f, 0x01, ...new Array(24).fill(0)];
+  assert.deepEqual(cb.parsePush(frame), { capacity: 56, charging: false });
+  assert.deepEqual(cb.parsePush([0x09, 0x64, 0x10], 0x5b49), { charging: true }, 'the cable always says 100');
+  assert.equal(cb.parsePush([0x09, 0x86, 0x01]), null, 'a command echo');
+  assert.equal(cb.parsePush([0x09, 0x00, 0x10]), null);
+  assert.equal(cb.parsePush([0x05, 0x38]), null);
+  assert.equal(cable.familyOf(dev, 'cosmic-byte').cable, false);
+  assert.equal(cable.familyOf({ ...dev, productId: 0x5b49 }, 'cosmic-byte').cable, true);
+});
