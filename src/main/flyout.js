@@ -17,7 +17,6 @@ const FREE_AFTER_MS = 60 * 1000;
 
 let win = null;
 let hiddenAt = 0;
-let polishWindow = () => {};
 let hideTimer = null;
 let items = [];
 let freeTimer = null;
@@ -44,7 +43,9 @@ function create() {
     },
   });
   win.loadFile(path.join(__dirname, '..', 'renderer', 'flyout.html'));
-  win.once('ready-to-show', () => polishWindow(win));
+  // A panel whose page crashed would open blank: free it, and the next click builds a new one.
+  const own = win;
+  win.webContents.on('render-process-gone', () => setImmediate(() => { if (win === own) destroy(); }));
   win.on('will-resize', (e) => e.preventDefault());
   win.on('blur', () => {
     // Only a panel on screen closes on blur: a new one can gain and lose focus while its page loads,
@@ -130,10 +131,6 @@ function hide() {
   hideTimer = setTimeout(() => { if (win && !win.isDestroyed()) win.hide(); }, EXIT_MS);
 }
 
-function prepare(polish) {
-  polishWindow = polish;
-}
-
 function destroy() {
   clearTimeout(freeTimer);
   if (win && !win.isDestroyed()) win.destroy();
@@ -142,4 +139,4 @@ function destroy() {
 
 const current = () => items;
 
-module.exports = { prepare, toggle, update, hide, destroy, current, placement };
+module.exports = { toggle, update, hide, destroy, current, placement };

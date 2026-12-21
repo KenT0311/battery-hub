@@ -42,3 +42,39 @@ test('R18: an old Windows scan is not passed on as a reading', (t) => {
   system._remember([{ id: 'bt:x', name: 'Mouse', capacity: 79, connected: true }]);
   assert.equal(system.get('bt:x').capacity, 79);
 });
+
+test('E5: startup switched off in Task Manager stays off, and the app\'s switch follows', () => {
+  const loginItem = require('../src/main/login-item');
+  // A stand-in for Electron's two calls: a value is found only by its exact arguments.
+  const fakeApp = (item) => ({
+    item,
+    writes: 0,
+    getLoginItemSettings({ args }) { return { launchItems: this.item && this.item.args.join(' ') === args.join(' ') ? [this.item] : [] }; },
+    setLoginItemSettings({ openAtLogin, args }) { this.writes++; this.item = openAtLogin ? { args, enabled: true } : null; },
+  });
+  const options = { baseArgs: [], startMinimized: true };
+
+  const off = fakeApp({ args: ['--hidden'], enabled: false });
+  assert.equal(loginItem.sync(off, true, options), false);
+  assert.equal(off.writes, 0, 'nothing is written, so Windows keeps it off');
+  loginItem.write(off, true, options); // the person turns the app's switch on again
+  assert.equal(loginItem.state(off, options), 'on');
+
+  const backOn = fakeApp({ args: [], enabled: true }); // written before Start minimized was turned on
+  assert.equal(loginItem.sync(backOn, false, options), true);
+
+  const fresh = fakeApp(null);
+  assert.equal(loginItem.sync(fresh, true, options), true);
+  assert.deepEqual(fresh.item.args, ['--hidden']);
+  const unwanted = fakeApp(null);
+  assert.equal(loginItem.sync(unwanted, false, options), false);
+  assert.equal(unwanted.writes, 0);
+});
+
+test('E6: the SHIELD battery request is one whole report', () => {
+  const { shieldRequest } = require('../src/main/hid/drivers/controllers');
+  const requests = shieldRequest();
+  assert.equal(requests.length, 1);
+  assert.deepEqual(requests[0].slice(0, 2), [0x04, 0x07]);
+  assert.equal(requests[0].length, 3);
+});

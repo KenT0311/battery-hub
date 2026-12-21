@@ -246,7 +246,12 @@ async function getLiveDevices(force) {
   if (!force && liveCache && (Date.now() - liveCacheAt) < LIVE_TTL_MS) return liveCache;
   const fresh = wantFresh;
   wantFresh = false;
-  liveCache = await hidClient.enumerate({ fresh });
+  try {
+    liveCache = await hidClient.enumerate({ fresh });
+  } catch (e) {
+    wantFresh = wantFresh || fresh; // still owed to the next list
+    throw e;
+  }
   liveCacheAt = Date.now();
   return liveCache;
 }
@@ -403,8 +408,17 @@ function readWindowsRoute(route) {
 
 
 async function pollAllDevices(onUpdate, only = null) {
-  let live = await getLiveDevices(false);
-  await reconcile(live);
+  // Windows not listing USB devices says nothing about the ones it reads itself (Bluetooth, Xbox) or a
+  // headset with its own reader, so those are still read. A card read over USB keeps what it shows.
+  let live = [];
+  let usbListed = true;
+  try {
+    live = await getLiveDevices(false);
+  } catch (e) {
+    usbListed = false;
+    console.error('listing USB devices failed:', e && e.message);
+  }
+  if (usbListed) await reconcile(live);
   // A card saved as "Unknown device" takes the name the device list now gives it (Razer ids, #336).
   const before = store.getDevices();
   for (const d of live) {
@@ -470,8 +484,10 @@ async function pollAllDevices(onUpdate, only = null) {
 
     // Try each connection, best first, until one answers.
     let result = null;
+    let skippedUsb = false; // a connection of this card could not be looked at
     for (const route of routes) {
       let attempt;
+      if (!usbListed && !system.isSystemId(route.id)) { skippedUsb = true; continue; }
       if (system.isSystemId(route.id)) {
         if (systemScan) await systemScan;
         attempt = readWindowsRoute(route);
@@ -495,9 +511,16 @@ async function pollAllDevices(onUpdate, only = null) {
         // wouldn't help and would defeat the cache every poll, so we leave it and keep the
         // last-known value.
         if ((attempt.status === 'no-candidates' || attempt.status === 'stale') && !rescannedThisPoll) {
-          live = await getLiveDevices(true);
-          liveDrivers = withDrivers(live);
           rescannedThisPoll = true;
+          try {
+            live = await getLiveDevices(true);
+            liveDrivers = withDrivers(live);
+          } catch (e) {
+            usbListed = false;
+            skippedUsb = true;
+            console.error('listing USB devices failed:', e && e.message);
+            continue;
+          }
           attempt = await attemptRead(target, driver, live);
         }
       }
@@ -513,6 +536,7 @@ async function pollAllDevices(onUpdate, only = null) {
       if (!result || result.status === 'no-candidates') result = { ...result, ...attempt };
     }
 
+    if (skippedUsb && (!result || !['ok', 'pending'].includes(result.status))) continue; // not known, so nothing changes
     if (result.status === 'pending') { sawPending = true; continue; } // the first Windows scan is still running
     if (pluggedIn) {
       // On its cable: charging unless full, whatever its receiver says.

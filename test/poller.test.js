@@ -789,3 +789,30 @@ test('a VXE-type mouse its receiver reports asleep stays on its card with its la
   assert.equal(devices.mouse.lastReading.capacity, 34);
   delete devices.mouse;
 });
+
+test('a failed USB list leaves USB cards as they are and still reads the ones Windows reads', async () => {
+  const btId = 'bt:aabbccddeeff';
+  const saved = { enumerate: hidClient.enumerate, isSystemId: system.isSystemId, hasScanned: system.hasScanned, get: system.get, error: console.error };
+  const others = Object.fromEntries(Object.entries(devices));
+  for (const id of Object.keys(devices)) delete devices[id];
+  devices.pad = { id: 'pad', driverId: 'generic', online: true, lastReading: { capacity: 70 }, lastReadingAt: 5 };
+  devices[btId] = { id: btId, driverId: 'system', product: 'Headphones' };
+  const logged = [];
+  hidClient.enumerate = async () => { throw new Error('listing timed out'); };
+  system.isSystemId = (id) => id === btId;
+  system.hasScanned = () => true;
+  system.get = (id) => (id === btId ? { connected: true, capacity: 60, charging: false } : null);
+  console.error = (...a) => logged.push(a.join(' '));
+  try {
+    await poller.pollOnce(() => {}, { force: true });
+    assert.equal(devices[btId].lastReading.capacity, 60);
+    assert.deepEqual(devices.pad, { id: 'pad', driverId: 'generic', online: true, lastReading: { capacity: 70 }, lastReadingAt: 5 });
+    assert.ok(logged.some((l) => /listing timed out/.test(l)));
+  } finally {
+    hidClient.enumerate = saved.enumerate;
+    Object.assign(system, { isSystemId: saved.isSystemId, hasScanned: saved.hasScanned, get: saved.get });
+    console.error = saved.error;
+    for (const id of Object.keys(devices)) delete devices[id];
+    Object.assign(devices, others);
+  }
+});

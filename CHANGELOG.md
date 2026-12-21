@@ -28,6 +28,12 @@ All notable changes to this project are documented here. Versions follow
 - A device could stay marked as charging, with no charger, after its level rose a little and settled one point lower. Any drop now ends the guess.
 - Two different devices whose makers gave them the same dummy serial number (000000000000) were joined into one card.
 - If the Windows battery watcher stopped answering, Bluetooth and Xbox cards kept showing its last level as fresh. The card now shows the age of that level, and the watcher is started again.
+- When Windows failed to list the USB devices, Bluetooth and Xbox cards were not read either. They are now, and the log says why the list failed.
+- Start with Windows, switched off in Task Manager or Windows Settings, came back on at the next start. It now stays off, and the switch in Battery Hub shows it.
+- NVIDIA SHIELD controller: its battery request was sent in pieces, so it never answered. Not confirmed on hardware yet.
+- Sony INZONE H9 / H7 on their serial dongle: a slow first answer was cut off too early.
+- The "Restart and install" button could disappear after an update was downloaded, for example when the window was reopened offline.
+- A window whose page crashed stayed blank. It is now opened again. Windows shutting down is no longer logged as a crash.
 
 ### Changed
 - Confirmed by their owners: AirPods Max over Bluetooth, in steps of 10 % (the headphones only broadcast their level in tens).

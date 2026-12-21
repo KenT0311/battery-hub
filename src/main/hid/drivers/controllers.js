@@ -122,7 +122,7 @@ function parseSteam2026(f) {
 
 // ---- NVIDIA SHIELD: output report 4, command 7 (battery); the answer is report 3, level 0-5 at f[5].
 let shieldSeq = 0;
-const shieldRequest = () => [0x04, 0x07, (shieldSeq = (shieldSeq + 1) & 0xff)];
+const shieldRequest = () => [[0x04, 0x07, (shieldSeq = (shieldSeq + 1) & 0xff)]]; // a list of requests, as listen() writes them
 function parseShield(f) {
   if (f.length < 6 || f[0] !== 0x03 || f[1] !== 0x07 || f[5] > 5) return null;
   return { capacity: f[5] * 20 }; // SDL maps level 0 to 0 %
@@ -278,4 +278,4 @@ async function readBattery(d) {
   return reading;
 }
 
-module.exports = { id: 'controllers', matches, readBattery, parseFlydigi, parseFlydigiDock, parse8BitDo, parseUltimate2, parseDeviceType, parseSteam2015, parseSteam2026, parseShield, parseLuna, parseSInput, parseGameSirC2, parseGameSirG7, flydigiRequest, sleep };
+module.exports = { id: 'controllers', matches, readBattery, parseFlydigi, parseFlydigiDock, parse8BitDo, parseUltimate2, parseDeviceType, parseSteam2015, parseSteam2026, parseShield, parseLuna, parseSInput, parseGameSirC2, parseGameSirG7, flydigiRequest, shieldRequest, sleep };
