@@ -2593,8 +2593,11 @@ const DEVICES = [
   // feature report 0 of 64 bytes, 00 02 8F <1 on the receiver, 0 on the cable>, then the reply
   // A1 02 8F .. <charging> <level> (with or without a byte before it). The collection is the one with the
   // 64-byte feature report (0xFFFF here). Not confirmed on hardware.
-  ...[[[0x3917], 1, false], [[0x3908], 0, true]].map(([productIds, link, wired]) => ({
-    name: wired ? 'G-Wolves VUK (cable)' : 'G-Wolves VUK', family: 'G-Wolves VUK', kind: 'mouse', vendorId: 0x33e4, productIds, wired,
+  // The HTX Mini on its 8K Receiver-N 33e4:2717 (issue #578) and its cable 2708 is old protocol too
+  // (mouse.fit 1.0.0.56 env-models.json: "HTX Mini", IsNewProtocol 0, PIDWireless 2717, PIDWired 2708).
+  ...[['G-Wolves VUK', [0x3917], 1, false], ['G-Wolves VUK', [0x3908], 0, true],
+    ['G-Wolves HTX Mini', [0x2717], 1, false], ['G-Wolves HTX Mini', [0x2708], 0, true]].map(([family, productIds, link, wired]) => ({
+    name: wired ? `${family} (cable)` : family, family, kind: 'mouse', vendorId: 0x33e4, productIds, wired,
     channel: { usagePage: 0xffff },
     steps: [{
       via: 'feature', request: pad([0x00, 0x00, 0x02, 0x8f, link], 65), reportId: 0x00, length: 65, wait: 50, tries: 4,
