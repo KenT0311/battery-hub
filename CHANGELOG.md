@@ -47,6 +47,7 @@ All notable changes to this project are documented here. Versions follow
 - A card that can't be read says why in plain words instead of the driver's own error. The error itself is still in the support check.
 - Screen readers get the name and state of every switch, and the level on every card.
 - The old reading alert no longer tells you to connect the device another way.
+- Battery colours are the same everywhere: red up to 20 %, orange up to 45 %, as on the cards. The tray panel turned orange only at 20 % and red at 10 %, and the tray face at 25 % and 10 %.
 
 ## [2.1.2] - 2026-12-19
 
