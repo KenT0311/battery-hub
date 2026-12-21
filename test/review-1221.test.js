@@ -62,6 +62,7 @@ test('E5: startup switched off in Task Manager stays off, and the app\'s switch 
 
   const backOn = fakeApp({ args: [], enabled: true }); // written before Start minimized was turned on
   assert.equal(loginItem.sync(backOn, false, options), true);
+  assert.deepEqual(backOn.item.args, ['--hidden'], 'and brought up to date');
 
   const fresh = fakeApp(null);
   assert.equal(loginItem.sync(fresh, true, options), true);

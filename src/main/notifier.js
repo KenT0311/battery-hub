@@ -25,7 +25,7 @@ const ALERTS = {
   charged: (name, cap) => ({ title: 'Fully charged', body: `${name} is charged (${cap}%).`, icon: ICON }),
   stale: (name, days) => ({
     title: 'Old reading',
-    body: `${name}: last reading ${days} ${days === 1 ? 'day' : 'days'} ago. Connect it in a way Battery Hub can read, like Bluetooth, to update it.`,
+    body: `${name}: last reading ${days} ${days === 1 ? 'day' : 'days'} ago. The next one comes when Battery Hub can read it again.`,
     icon: ICON,
   }),
 };

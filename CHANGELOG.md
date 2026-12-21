@@ -34,9 +34,19 @@ All notable changes to this project are documented here. Versions follow
 - Sony INZONE H9 / H7 on their serial dongle: a slow first answer was cut off too early.
 - The "Restart and install" button could disappear after an update was downloaded, for example when the window was reopened offline.
 - A window whose page crashed stayed blank. It is now opened again. Windows shutting down is no longer logged as a crash.
+- "Time left" on headsets and controllers came out far too long, because the hours they were switched off counted too. It now counts the time they are on.
+- The battery history kept about 4 days, or only hours when a level flickered by one point. It now keeps the 7 days it shows.
+- Spanish, Chinese and Hebrew: the texts that still showed in English (sending a report, the check in Help, setting up a device, old reading alerts) are translated.
+- Setting up a device: going back during a scan and opening another device could show the first scan on the second. Leaving the page now ends the scan.
+- The language list was unreadable in the light theme, and small grey text was too faint in both themes.
+- Start minimized also hid the window when you opened Battery Hub yourself. It now only applies to the start with Windows (in the Microsoft Store copy, still to every start).
 
 ### Changed
 - Confirmed by their owners: AirPods Max over Bluetooth, in steps of 10 % (the headphones only broadcast their level in tens).
+- Remove on a card asks for a second click, because it also deletes the name, the settings and the history.
+- A card that can't be read says why in plain words instead of the driver's own error. The error itself is still in the support check.
+- Screen readers get the name and state of every switch, and the level on every card.
+- The old reading alert no longer tells you to connect the device another way.
 
 ## [2.1.2] - 2026-12-19
 

@@ -370,9 +370,11 @@ app.whenReady().then(() => {
   tray.watchTaskbarTheme(nativeTheme);
   // The installer opens the window whatever the startup setting. Started hidden, there is no window
   // until it is opened from the tray.
+  // Start minimized is about the start with Windows, which passes --hidden: opening the app by hand shows
+  // the window. The Store's startup task can't pass anything, so there every start is a hidden one.
   // Without tray icons a hidden start would leave the app running with nothing to open it from.
   const startHidden = !process.argv.includes('--show') && store.getSetting('trayEnabled')
-    && (store.getSetting('startMinimized') || process.argv.includes('--hidden'));
+    && (process.argv.includes('--hidden') || (IS_STORE && store.getSetting('startMinimized')));
   if (!startHidden) createWindow(true);
   scheduleUpdateChecks();
   scheduleReplyChecks();

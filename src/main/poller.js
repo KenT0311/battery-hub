@@ -131,6 +131,9 @@ function isTracked(id) {
   return !!cfg && !cfg.hidden;
 }
 
+const UNKNOWN_GAP_MS = 30 * 60 * 1000;
+const readThisRun = new Set();
+
 // Persist a fresh reading and push it to the renderer. Shared by the poll path and
 // the event-driven monitor path.
 function commitReading(id, reading, onUpdate) {
@@ -140,13 +143,18 @@ function commitReading(id, reading, onUpdate) {
     : reading.charging;
   const cfg = store.getDevices()[id] || { id };
   const now = Date.now();
+  // Off or gone since the last point. While Battery Hub itself wasn't running nobody knows, so a long
+  // gap before the first reading of a run counts the same.
+  const last = (cfg.history || [])[(cfg.history || []).length - 1];
+  const away = cfg.online === false || (!readThisRun.has(id) && !!last && now - last.t > UNKNOWN_GAP_MS);
+  readThisRun.add(id);
   const patch = {
     lastReading: { ...reading, charging },
     lastReadingAt: now,
     lastError: null,
     failedReads: 0,
     online: true,
-    history: pushHistory(cfg.history, reading.capacity, charging, now),
+    history: pushHistory(cfg.history, reading.capacity, charging, now, away),
   };
   store.upsertDevice(id, patch);
   onUpdate({ ...cfg, ...patch });

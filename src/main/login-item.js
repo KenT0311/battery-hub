@@ -9,13 +9,14 @@ function argsFor({ baseArgs = [], startMinimized }) {
   return [...baseArgs, ...(startMinimized ? [HIDDEN] : [])];
 }
 
-// 'on' | 'off' (switched off in Windows) | 'missing'. Electron only finds a value whose command line is
+// 'on' | 'outdated' (on, but written for the other Start minimized) | 'off' (switched off in Windows) |
+// 'missing'. Electron only finds a value whose command line is
 // exactly the one asked for, so both forms are looked up: the one with --hidden and the one without.
 function state(app, options) {
   const forms = [options.startMinimized, !options.startMinimized];
   for (const startMinimized of forms) {
     const found = (app.getLoginItemSettings({ args: argsFor({ ...options, startMinimized }) }).launchItems || []);
-    if (found.length) return found.some((item) => item.enabled) ? 'on' : 'off';
+    if (found.length) return found.some((item) => item.enabled) ? (startMinimized === options.startMinimized ? 'on' : 'outdated') : 'off';
   }
   return 'missing';
 }
@@ -31,7 +32,8 @@ function sync(app, wanted, options) {
     if (wanted) write(app, true, options);
     return wanted;
   }
-  return now === 'on';
+  if (now === 'outdated') write(app, true, options);
+  return now !== 'off';
 }
 
 module.exports = { state, write, sync };

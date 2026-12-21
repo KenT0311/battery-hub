@@ -152,7 +152,7 @@ const stale = (extra = {}) => ({
 test('a reading older than the device\'s limit alerts once, naming its age', () => {
   const patch = notifier.checkStale(stale(), NOW);
   assert.deepEqual(sent.map((n) => n.title), ['Old reading']);
-  assert.equal(sent[0].body, 'Fuxi-H6: last reading 3 days ago. Connect it in a way Battery Hub can read, like Bluetooth, to update it.');
+  assert.equal(sent[0].body, 'Fuxi-H6: last reading 3 days ago. The next one comes when Battery Hub can read it again.');
   assert.deepEqual(patch, { staleAlertedFor: NOW - 3 * DAY }, 'which reading was alerted is kept on the device');
 });
 
