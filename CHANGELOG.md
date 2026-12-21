@@ -22,6 +22,7 @@ All notable changes to this project are documented here. Versions follow
 - Rapoo MT760PRO on its NearLink receiver (issue #413): while it charged from the PC, the card could show an old level from a frame the mouse had pushed earlier. Battery Hub now asks the mouse first, as Rapoo's A HUB Office does; its answer carries the charging state. Not confirmed on hardware yet.
 - With the Windows taskbar at the top (or on a side) of the screen, the tray panel opened at the bottom of the screen (issue #567). It now opens next to the taskbar.
 - A damaged settings file no longer stops Battery Hub from starting. The damaged file is kept beside it, and the app goes back to the last good copy it saved (it now keeps one), or starts with fresh settings, and tells you which.
+- A device that got stuck while being read (some do when they lose power mid-answer) stayed unreadable until Battery Hub was restarted. The device reader now restarts itself after the second read in a row that never came back.
 
 ### Changed
 - Confirmed by their owners: AirPods Max over Bluetooth, in steps of 10 % (the headphones only broadcast their level in tens).
