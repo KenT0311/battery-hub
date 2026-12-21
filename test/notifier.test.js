@@ -99,6 +99,28 @@ test('fully charged fires when charging ends near full, only if enabled', () => 
   assert.equal(sent.length, 0);
 });
 
+test('full while still on its cable alerts at 100 %, once, and not again when unplugged', () => {
+  settings.notifyCharging = false;
+  [[90, true], [99, true], [100, true], [100, true], [100], [99]].forEach((r) => notifier.check(device(...r)));
+  assert.deepEqual(sent.map((n) => n.title), ['Fully charged']);
+  [[98, true], [100, true]].forEach((r) => notifier.check(device(...r)));
+  assert.equal(sent.length, 1, 'a short top-up is not a new charge');
+  [[60], [61, true], [100, true]].forEach((r) => notifier.check(device(...r)));
+  assert.equal(sent.length, 2);
+});
+
+test('a device already full on its cable when the app starts stays quiet', () => {
+  [[100, true], [100, true], [100]].forEach((r) => notifier.check(device(...r)));
+  assert.equal(sent.length, 0);
+});
+
+test('a level saved before the app started raises no alert, the first new one does', () => {
+  notifier.check(device(10, false, { lastReadingAt: Date.now() - 3 * 24 * 3600000 }));
+  assert.equal(sent.length, 0);
+  notifier.check(device(10, false, { lastReadingAt: Date.now() + 1000 }));
+  assert.deepEqual(sent.map((n) => n.title), ['Low battery']);
+});
+
 test('every alert has a title, a message and an icon', () => {
   for (const make of Object.values(notifier.ALERTS)) {
     const alert = make('Mouse', 50);

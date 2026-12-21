@@ -23,6 +23,8 @@ All notable changes to this project are documented here. Versions follow
 - With the Windows taskbar at the top (or on a side) of the screen, the tray panel opened at the bottom of the screen (issue #567). It now opens next to the taskbar.
 - A damaged settings file no longer stops Battery Hub from starting. The damaged file is kept beside it, and the app goes back to the last good copy it saved (it now keeps one), or starts with fresh settings, and tells you which.
 - A device that got stuck while being read (some do when they lose power mid-answer) stayed unreadable until Battery Hub was restarted. The device reader now restarts itself after the second read in a row that never came back.
+- Low battery and charging alerts could come from a level saved days ago, right after Battery Hub started. They now wait for a level read since the start.
+- "Fully charged" only came after unplugging. It now comes when the device reaches 100 % on its cable, once per charge.
 
 ### Changed
 - Confirmed by their owners: AirPods Max over Bluetooth, in steps of 10 % (the headphones only broadcast their level in tens).
