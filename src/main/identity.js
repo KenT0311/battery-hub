@@ -95,6 +95,15 @@ function planReceiverMoves(devices, live) {
 // connected device when it is the only one of that vendor and product, no card has it, and no other card
 // of that model is missing too (then which is which can't be told). Devices told apart by an identity
 // (a Bluetooth address, a receiver slot) never move this way. [{ from: card, to: live device }]
+//
+// A receiver without a serial is told apart by its Windows container id (~..., catalog.js), which it
+// didn't have before and which changes with the USB port. Its devices' ids start with the receiver's,
+// so their cards follow it by the same rules, for the same wireless PID.
+const SERIALLESS_CHILD = /^(\d+:\d+):(?:~[0-9a-f]+)?:([0-9a-f]{4})$/;
+const childKey = (id) => {
+  const m = SERIALLESS_CHILD.exec(String(id));
+  return m && `${m[1]}:${m[2]}`;
+};
 function planSerialMoves(devices, live) {
   const cards = Object.values(devices);
   const claimed = new Set(cards.flatMap((c) => routesOf(c).map((r) => r.id)));
@@ -106,6 +115,15 @@ function planSerialMoves(devices, live) {
     if (missing.some((c) => c !== card && c.id.startsWith(`${vendorId}:${productId}:`))) continue;
     const same = live.filter((d) => d.vendorId === vendorId && d.productId === productId && !d.receiver);
     if (same.length !== 1 || claimed.has(same[0].id) || identityOf(same[0])) continue;
+    moves.push({ from: card, to: same[0] });
+    claimed.add(same[0].id);
+  }
+  const children = cards.filter((c) => !c.hidden && !liveIds.has(c.id) && childKey(c.id) && !identityOf(c));
+  for (const card of children) {
+    const key = childKey(card.id);
+    if (children.some((c) => c !== card && childKey(c.id) === key)) continue;
+    const same = live.filter((d) => d.receiver && childKey(d.id) === key);
+    if (same.length !== 1 || claimed.has(same[0].id)) continue;
     moves.push({ from: card, to: same[0] });
     claimed.add(same[0].id);
   }

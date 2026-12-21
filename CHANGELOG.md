@@ -15,6 +15,7 @@ All notable changes to this project are documented here. Versions follow
 - MCHOSE S9 PRO headset on its C-Media dongle (291d:385d, issue #583): level and charging, asked the same way as the V9 PRO (MCHOSE's own M HUB reads both with one message). Not confirmed on hardware yet.
 - Cosmic Byte Aether mouse on its 2.4G dongle (248a:5b4a, issue #579): level, as Cosmic Byte's own Orbit web app reads it (the level the mouse sends by itself); on its cable (5b49) it shows as charging. Not confirmed on hardware yet.
 - G-Wolves HTX Mini on its 8K Receiver-N (33e4:2717, issue #578) and its cable (2708): level and charging, asked the way G-Wolves' own web driver asks this model (the same way as the VUK). Not confirmed on hardware yet.
+- CHERRY XTRFY K63W Pro on its USB cable (046a:0142): level and charging, tested on the real keyboard. By Tsuki-07 (#564).
 
 ### Fixed
 - MCHOSE V9 PRO on its C-Media dongle (291d:385d, issue #43): newer headset firmware (0024) answers the battery request with a state byte of 0 on battery, which Battery Hub threw away, so the card said "not answering". An owner's test on real hardware got 55 65 28 00 at 40 %, as MCHOSE M HUB showed; that answer now counts as the level, on battery.
@@ -40,6 +41,7 @@ All notable changes to this project are documented here. Versions follow
 - Setting up a device: going back during a scan and opening another device could show the first scan on the second. Leaving the page now ends the scan.
 - The language list was unreadable in the light theme, and small grey text was too faint in both themes.
 - Start minimized also hid the window when you opened Battery Hub yourself. It now only applies to the start with Windows (in the Microsoft Store copy, still to every start).
+- Two identical dongles without a serial number, such as two of the same mouse, showed as one device and only one was read. Each now gets its own card. By onkeld2313 (#551).
 
 ### Changed
 - Confirmed by their owners: AirPods Max over Bluetooth, in steps of 10 % (the headphones only broadcast their level in tens).
