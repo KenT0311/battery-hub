@@ -46,3 +46,16 @@ test('Cosmic Byte Aether 248a:5b4a (#579): input report 9 on FF05, byte 1 the le
   assert.equal(cable.familyOf(dev, 'cosmic-byte').cable, false);
   assert.equal(cable.familyOf({ ...dev, productId: 0x5b49 }, 'cosmic-byte').cable, true);
 });
+
+test('MCHOSE S9 PRO 291d:385d (#583): the V9 PRO entry by name (M HUB BLK 55 65 01); other 385d names left out', () => {
+  // the reporter's channels
+  const dev = { vendorId: 0x291d, productId: 0x385d, product: 'MCHOSE S9 PRO', channels: [
+    { path: 'a', usagePage: 0xff82, usage: 1 }, { path: 'b', usagePage: 0x0c, usage: 1 }, { path: 'c', usagePage: 0xff22, usage: 1 },
+    { path: 'd', usagePage: 0x0b, usage: 1 }, { path: 'e', usagePage: 0xff90, usage: 1 }] };
+  const e = find(dev);
+  assert.equal(e.name, 'MCHOSE V9 PRO');
+  assert.deepEqual(e.steps[0].request.slice(0, 3), [0x55, 0x65, 0x01]);
+  assert.deepEqual(e.steps[0].parse([0x55, 0x65, 0x28, 0x02]), { capacity: 40, charging: false });
+  assert.equal(find({ ...dev, product: 'GEAR SX1 Ultra' }), null, '#577 shares the id');
+  assert.equal(find({ ...dev, product: 'Secret Gear SX2 Ultra' }), null);
+});

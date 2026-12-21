@@ -1751,10 +1751,11 @@ const DEVICES = [
   {
     // The X9's protocol behind a C-Media dongle (HeadsetControl mchose_v9_pro, issue #43).
     // 291d:385d is C-Media's generic dongle id, also on the GamePro Skadi (#318) and the Secret Gear SX2
-    // Ultra (#488), which don't answer this; MCHOSE's M HUB itself takes only "V9 PRO" / "G9 PRO" names.
+    // Ultra (#488), which don't answer this; MCHOSE's M HUB itself takes only the "V9 PRO", "G9 PRO" and
+    // "S9 PRO" names (the S9 PRO, issue #583: M HUB main-CFtD5eBZ.js, read 2026-12-21, same BLK profile).
     // Headset firmware 0024 / dongle 0012 answers 55 65 <level> 00 on battery: an owner's probe on real
     // hardware (#43) got 55 65 28 00 at 40 %, as M HUB showed. So state 0 counts as on battery here.
-    name: 'MCHOSE V9 PRO', kind: 'headset', vendorId: 0x291d, productIds: [0x385d], product: /\b[VG]9\s*PRO\b/i,
+    name: 'MCHOSE V9 PRO', kind: 'headset', vendorId: 0x291d, productIds: [0x385d], product: /\b[VGS]9\s*PRO\b/i,
     channel: { usagePage: 0xff90 },
     steps: [{
       request: pad([0x55, 0x65, 0x01], 64),
