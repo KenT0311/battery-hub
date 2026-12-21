@@ -46,6 +46,33 @@ if (!IS_STORE) app.setAppUserModelId('Battery Hub');
 const { detectDriver } = require('./hid/drivers');
 const hidClient = require('./hid/hid-client');
 const unconfirmed = require('./hid/unconfirmed');
+// Single instance — a second launch just focuses the running window. Crucially we
+// `return` here so a second instance does NOT run any of the setup below: otherwise it
+// would briefly boot its own poller (fighting the primary for the mouse's exclusive HID
+// handle) and tray before quitting — a race that can crash both. `return` is valid at the
+// top level of a CommonJS module (Node wraps it in a function). It comes before the settings
+// are opened, so only one copy of the app ever checks or repairs that file.
+const gotLock = app.requestSingleInstanceLock();
+if (!gotLock) {
+  app.quit();
+  return;
+}
+
+// A damaged settings file is set aside and the last good copy used (settings-file.js); without this
+// the app never started again. One that can't be read at all is left alone: say so and stop.
+const settingsFile = require('./settings-file');
+const SETTINGS_FILE = path.join(app.getPath('userData'), 'battery-hub.json');
+let settingsState;
+try {
+  settingsState = settingsFile.prepare(SETTINGS_FILE);
+} catch (e) {
+  logLine('FATAL', `settings file can't be read: ${e && e.message}`);
+  dialog.showErrorBox('Battery Hub', `Battery Hub can't read its settings file, so it stopped to keep your settings safe.\n\n${SETTINGS_FILE}\n${e && e.message}\n\nAnother program may be using it. Try again in a moment.`);
+  app.exit(1);
+  return;
+}
+if (settingsState.kept) logLine('ERROR', `settings file was damaged (${settingsState.status}), kept as ${settingsState.kept}`);
+
 const store = require('./store');
 const poller = require('./poller');
 const usbWatch = require('./usb-watch');
@@ -67,16 +94,6 @@ let freeWindowTimer = null;
 let downloadedUpdate = null; // told again to a rebuilt window, so its Restart & install still shows
 let isQuitting = false;
 
-// Single instance — a second launch just focuses the running window. Crucially we
-// `return` here so a second instance does NOT run any of the setup below: otherwise it
-// would briefly boot its own poller (fighting the primary for the mouse's exclusive HID
-// handle) and tray before quitting — a race that can crash both. `return` is valid at the
-// top level of a CommonJS module (Node wraps it in a function).
-const gotLock = app.requestSingleInstanceLock();
-if (!gotLock) {
-  app.quit();
-  return;
-}
 app.on('second-instance', () => { if (app.isReady()) showWindow(); }); // a window can't be built before 'ready'
 
 const windowColor = () => (nativeTheme.shouldUseDarkColors ? '#1f2226' : '#eceff0');
@@ -160,6 +177,21 @@ function pushTray(deviceState) {
       flyout.update(tray.list());
     } catch (e) { logLine('ERROR', `tray update failed: ${e && e.stack || e}`); }
   }
+}
+
+const SETTINGS_BACKUP_EVERY_MS = 6 * 60 * 60 * 1000; // besides the copy each start makes
+
+// The settings file was damaged at this start: say what happened. Whatever the alert settings say,
+// because those may be the ones that were lost.
+function tellSettingsState() {
+  if (!settingsState.kept) return;
+  notifier.post({
+    title: 'Settings file was damaged',
+    body: settingsState.status === 'restored'
+      ? 'Battery Hub went back to its last good copy. The damaged file was kept.'
+      : 'Battery Hub started with fresh settings, so add your devices again. The damaged file was kept.',
+    icon: ICON,
+  });
 }
 
 const STALE_CHECK_MS = 30 * 60 * 1000;
@@ -328,6 +360,10 @@ app.whenReady().then(() => {
     if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send('devices-changed');
   });
   poller.start(broadcast);
+  tellSettingsState();
+  setInterval(() => {
+    try { settingsFile.backup(SETTINGS_FILE); } catch (e) { logLine('ERROR', `settings copy failed: ${e && e.message}`); }
+  }, SETTINGS_BACKUP_EVERY_MS);
   // Windows says when a HID device comes or goes: a device on its charging cable shows in seconds.
   usbWatch.start(() => poller.onUsbChange());
   // A device with no reading sends no updates, so its old reading alert is checked on a clock.

@@ -4,6 +4,9 @@
 // English. Loaded as a plain script in the windows and required in Node, like estimate.js.
 const BH_STRINGS = {
   ru: {
+    "Settings file was damaged": "Файл настроек был повреждён",
+    "Battery Hub went back to its last good copy. The damaged file was kept.": "Battery Hub вернулся к последней исправной копии. Повреждённый файл сохранён.",
+    "Battery Hub started with fresh settings, so add your devices again. The damaged file was kept.": "Battery Hub запущен с новыми настройками, поэтому добавьте устройства заново. Повреждённый файл сохранён.",
     "Your reports": "Ваши отчёты",
     "Reports sent from here without a GitHub account, with the replies to them.": "Отчёты, отправленные отсюда без аккаунта GitHub, и ответы на них.",
     "No GitHub account? Send it from here instead: the replies show up in Settings → Help → Your reports, and you can answer them there.": "Нет аккаунта GitHub? Отправьте отчёт отсюда. Ответы появятся в разделе «Настройки → Помощь → Ваши отчёты», где вы сможете ответить.",
@@ -274,6 +277,9 @@ const BH_STRINGS = {
     "Updates come from the Microsoft Store. Open it and check for updates.": "Обновления приходят из Microsoft Store. Откройте его и проверьте наличие обновлений.",
   },
   es: {
+    "Settings file was damaged": "El archivo de ajustes estaba dañado",
+    "Battery Hub went back to its last good copy. The damaged file was kept.": "Battery Hub volvió a su última copia buena. El archivo dañado se ha guardado.",
+    "Battery Hub started with fresh settings, so add your devices again. The damaged file was kept.": "Battery Hub se inició con ajustes nuevos, así que añade tus dispositivos otra vez. El archivo dañado se ha guardado.",
     'Devices': 'Dispositivos',
     'Add device': 'Añadir dispositivo',
     'Settings': 'Ajustes',
@@ -453,6 +459,9 @@ const BH_STRINGS = {
   },
 
   zh: {
+    "Settings file was damaged": "设置文件已损坏",
+    "Battery Hub went back to its last good copy. The damaged file was kept.": "Battery Hub 已恢复到上一份完好的副本，损坏的文件已保留。",
+    "Battery Hub started with fresh settings, so add your devices again. The damaged file was kept.": "Battery Hub 已使用全新设置启动，请重新添加设备。损坏的文件已保留。",
     'Devices': '设备',
     'Add device': '添加设备',
     'Settings': '设置',
@@ -632,6 +641,9 @@ const BH_STRINGS = {
   },
 
   he: {
+    "Settings file was damaged": "קובץ ההגדרות נפגם",
+    "Battery Hub went back to its last good copy. The damaged file was kept.": "Battery Hub חזר לעותק התקין האחרון. הקובץ הפגום נשמר.",
+    "Battery Hub started with fresh settings, so add your devices again. The damaged file was kept.": "Battery Hub הופעל עם הגדרות חדשות, לכן יש להוסיף שוב את המכשירים. הקובץ הפגום נשמר.",
     'Devices': 'מכשירים',
     'Add device': 'הוספת מכשיר',
     'Settings': 'הגדרות',
@@ -813,6 +825,9 @@ const BH_STRINGS = {
   // Português do Brasil. Termos do Windows em pt-BR (Configurações, Bandeja do sistema); avisos sem
   // depender do gênero do dispositivo; "receptor" para dongle.
   pt: {
+    "Settings file was damaged": "O arquivo de configurações estava danificado",
+    "Battery Hub went back to its last good copy. The damaged file was kept.": "O Battery Hub voltou para a última cópia boa. O arquivo danificado foi guardado.",
+    "Battery Hub started with fresh settings, so add your devices again. The damaged file was kept.": "O Battery Hub iniciou com configurações novas, então adicione seus dispositivos de novo. O arquivo danificado foi guardado.",
     'Left': 'Esquerdo',
     'Right': 'Direito',
     'Case': 'Estojo',

@@ -21,6 +21,7 @@ All notable changes to this project are documented here. Versions follow
 - Two Logitech devices on one Bolt receiver (046d:c548, issue #569), such as an MX Keys S and an MX Master 3S, showed as one "USB Receiver" card. Each paired device now gets its own card, as on Lightspeed receivers; Bolt keeps its pairing list at other receiver registers (as Solaar reads them). Not confirmed on hardware yet.
 - Rapoo MT760PRO on its NearLink receiver (issue #413): while it charged from the PC, the card could show an old level from a frame the mouse had pushed earlier. Battery Hub now asks the mouse first, as Rapoo's A HUB Office does; its answer carries the charging state. Not confirmed on hardware yet.
 - With the Windows taskbar at the top (or on a side) of the screen, the tray panel opened at the bottom of the screen (issue #567). It now opens next to the taskbar.
+- A damaged settings file no longer stops Battery Hub from starting. The damaged file is kept beside it, and the app goes back to the last good copy it saved (it now keeps one), or starts with fresh settings, and tells you which.
 
 ### Changed
 - Confirmed by their owners: AirPods Max over Bluetooth, in steps of 10 % (the headphones only broadcast their level in tens).
