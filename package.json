@@ -15,6 +15,11 @@
     "store": "node scripts/build-store.js",
     "store:test": "node scripts/build-store.js --test"
   },
+  "overrides": {
+    "electron-updater": {
+      "semver": "^7.8.6"
+    }
+  },
   "dependencies": {
     "electron-store": "^8.2.0",
     "electron-updater": "^6.8.11",
