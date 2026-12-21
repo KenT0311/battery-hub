@@ -599,6 +599,13 @@ test('a level that last went down is not charging', () => {
   assert.strictEqual(poller.inferCharging('trend-d', 41, 2 * T_MIN), false);
 });
 
+test('a level that recovered, dropped a point and stays there is not charging', () => {
+  const at = [50, 52, 55, 60, 59, 59, 59].map((c, i) => poller.inferCharging('trend-r', c, i * T_MIN));
+  assert.deepStrictEqual(at.slice(4), [false, false, false]);
+  assert.strictEqual(poller.inferCharging('trend-r', 60, 8 * T_MIN), false);
+  assert.strictEqual(poller.inferCharging('trend-r', 61, 9 * T_MIN), true, 'a new climb still counts');
+});
+
 test('a saved guessed "charging" on the headset is cleared when the app starts and when it comes and goes', async () => {
   const others = { ...devices };
   for (const k of Object.keys(devices)) delete devices[k];

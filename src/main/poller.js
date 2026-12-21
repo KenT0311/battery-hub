@@ -1,5 +1,5 @@
 const { driverById, detectDriver } = require('./hid/drivers');
-const { identityOf, routesOf, planMerges, planReceiverMoves, planSerialMoves } = require('./identity');
+const { identityOf, sameMaker, routesOf, planMerges, planReceiverMoves, planSerialMoves } = require('./identity');
 const cable = require('./hid/cable');
 const system = require('./system-batteries');
 const hidClient = require('./hid/hid-client');
@@ -55,7 +55,9 @@ let holds = 0;       // something else needs the devices to itself (a calibratio
 // climbs by at least two points within the window, and hasn't gone down since, is
 // being charged. One point up is often just noise (40, 39, 40). A rise across a long
 // silence (the device was off or asleep) or a big jump in one step is a battery
-// recovering after rest or a reconnect, not charging, so either starts over. Levels that only come
+// recovering after rest or a reconnect, not charging, so either starts over. So does any drop: a level
+// that settles again after a recovery (55, 60, 59, 59) would otherwise stay "charging" for the rest of
+// the window. Levels that only come
 // in coarse steps (an Xbox controller's 5, 35, 65, 100; Bluetooth devices that count in tens) move
 // by a whole step at a time, so a step between two such levels isn't a jump.
 const trend = new Map(); // id -> { c, at }[] (most recent last)
@@ -69,7 +71,7 @@ function inferCharging(id, capacity, now = Date.now()) {
   const prev = history[history.length - 1];
   const step = prev ? Math.abs(capacity - prev.c) : 0;
   const coarse = prev && capacity % 5 === 0 && prev.c % 5 === 0;
-  if (prev && (now - prev.at > TREND_GAP_MS || (step > TREND_MAX_STEP && !coarse))) history = [];
+  if (prev && (capacity < prev.c || now - prev.at > TREND_GAP_MS || (step > TREND_MAX_STEP && !coarse))) history = [];
   history = history.filter((r) => now - r.at <= TREND_WINDOW_MS);
   history.push({ c: capacity, at: now });
   trend.set(id, history);
@@ -361,7 +363,7 @@ async function reconcile(live) {
   const claimed = new Set(Object.values(store.getDevices()).flatMap((c) => routesOf(c).map((r) => r.id)));
   for (const route of routes) {
     if (!route.identity || claimed.has(route.id)) continue;
-    const card = Object.values(store.getDevices()).find((c) => identityOf(c) === route.identity);
+    const card = Object.values(store.getDevices()).find((c) => identityOf(c) === route.identity && sameMaker(c, route));
     if (!card) continue;
     const { identity, ...link } = route;
     store.upsertDevice(card.id, { links: [...(card.links || []), link] });
@@ -386,11 +388,13 @@ function isClaimed(device) {
     console.error('cable check failed:', e && e.message);
   }
   const identity = identityOf(device);
-  return !!identity && cards.some((c) => identityOf(c) === identity);
+  return !!identity && cards.some((c) => identityOf(c) === identity && sameMaker(c, device));
 }
 
 // Windows-reported batteries come from a watcher that keeps running.
 function readWindowsRoute(route) {
+  // No scan yet, or none lately (the watcher hung or was stopped): the card keeps its last level with
+  // that level's age, instead of an old scan passed on as a new reading.
   if (!system.hasScanned()) return { status: 'pending' };
   const found = system.get(route.id);
   if (found && found.connected) return { status: 'ok', reading: { capacity: found.capacity, charging: typeof found.charging === 'boolean' ? found.charging : null } };

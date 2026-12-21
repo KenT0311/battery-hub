@@ -25,6 +25,9 @@ All notable changes to this project are documented here. Versions follow
 - A device that got stuck while being read (some do when they lose power mid-answer) stayed unreadable until Battery Hub was restarted. The device reader now restarts itself after the second read in a row that never came back.
 - Low battery and charging alerts could come from a level saved days ago, right after Battery Hub started. They now wait for a level read since the start.
 - "Fully charged" only came after unplugging. It now comes when the device reaches 100 % on its cable, once per charge.
+- A device could stay marked as charging, with no charger, after its level rose a little and settled one point lower. Any drop now ends the guess.
+- Two different devices whose makers gave them the same dummy serial number (000000000000) were joined into one card.
+- If the Windows battery watcher stopped answering, Bluetooth and Xbox cards kept showing its last level as fresh. The card now shows the age of that level, and the watcher is started again.
 
 ### Changed
 - Confirmed by their owners: AirPods Max over Bluetooth, in steps of 10 % (the headphones only broadcast their level in tens).
