@@ -43,6 +43,7 @@ All notable changes to this project are documented here. Versions follow
 - The language list was unreadable in the light theme, and small grey text was too faint in both themes.
 - Start minimized also hid the window when you opened Battery Hub yourself. It now only applies to the start with Windows (in the Microsoft Store copy, still to every start).
 - Two identical dongles without a serial number, such as two of the same mouse, showed as one device and only one was read. Each now gets its own card. By onkeld2313 (#551).
+- Rapoo VT9 PRO 4K, first version, on its receiver (24ae:1205, issue #466): the mouse sends its level only while it moves, so after a start or an update the card could say it is not answering. Battery Hub now listens longer and says it is waiting for the mouse to send its level. Not confirmed on hardware yet.
 
 ### Changed
 - Confirmed by their owners: AirPods Max over Bluetooth, in steps of 10 % (the headphones only broadcast their level in tens).
