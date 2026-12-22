@@ -17,6 +17,7 @@ All notable changes to this project are documented here. Versions follow
 - G-Wolves HTX Mini on its 8K Receiver-N (33e4:2717, issue #578) and its cable (2708): level and charging, asked the way G-Wolves' own web driver asks this model (the same way as the VUK). Not confirmed on hardware yet.
 - CHERRY XTRFY K63W Pro on its USB cable (046a:0142): level and charging, tested on the real keyboard. By Tsuki-07 (#564).
 - Attack Shark G3 Pro on its 2.4G receiver (1d57:fa60) and its cable (1d57:212c): level and charging, tested on the real mouse. By serge-create (#582).
+- MCHOSE G87 V2 keyboard on its 1K 2.4G receiver (3837:201b, issue #591): level and charging, asked the way MCHOSE's own M HUB asks it. Not confirmed on hardware yet.
 
 ### Fixed
 - MCHOSE V9 PRO on its C-Media dongle (291d:385d, issue #43): newer headset firmware (0024) answers the battery request with a state byte of 0 on battery, which Battery Hub threw away, so the card said "not answering". An owner's test on real hardware got 55 65 28 00 at 40 %, as MCHOSE M HUB showed; that answer now counts as the level, on battery.

@@ -30,3 +30,20 @@ test('Rapoo VT9 PRO 4K 24ae:1205 is heard for longer than 4 s, and waits while t
     Object.assign(session, saved);
   }
 });
+
+test('MCHOSE G87 V2 1K receiver 3837:201b: 13 4A 01 and the 0A push on ff02:0002, as M HUB reads it (#591)', () => {
+  const compx = require('../src/main/hid/drivers/compx');
+  const channels = [[1, 2], [1, 6], [0xff02, 1], [0xff00, 1], [0xff02, 2], [1, 0x80], [0xff01, 1], [0x0c, 1], [1, 0x0e]]
+    .map(([usagePage, usage], i) => ({ usagePage, usage, path: `p${i}` }));
+  assert.equal(detectDriver({ vendorId: 0x3837, productId: 0x201b, product: 'MCHOSE 2.4G Wireless', channels }).id, 'compx');
+  // the owner's scan, then the answer to the question
+  assert.equal(compx.parseFrame(hex('130a010004020100000000000000000000000025')), null); // awake, no level
+  assert.deepEqual(compx.parseFrame(hex('130a010004055e00000000000000000000000085')), { capacity: 94, charging: false });
+  assert.deepEqual(compx.parseFrame(hex('130a010004055f00000000000000000000000086')), { capacity: 95, charging: false });
+  const query = compx.frame(0x4a, 0x01);
+  assert.equal(query[19], 0x5e);
+  const answer = [0x13, 0x4a, 0x01, 0x00, 0x02, 0x5f, 0x10, ...new Array(12).fill(0)];
+  answer.push(answer.reduce((a, b) => a + b, 0) & 0xff);
+  assert.deepEqual(compx.parseFrame(answer), { capacity: 95, charging: true });
+  assert.ok(IDS.has('3837:201b'));
+});
