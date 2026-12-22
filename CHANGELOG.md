@@ -6,6 +6,8 @@ All notable changes to this project are documented here. Versions follow
 
 ## [Unreleased]
 
+## [2.1.3] - 2026-12-22
+
 ### Added
 - AJAZZ AK820 Pro running the Jackrabbit QMK firmware, on its 2.4G dongle (0c45:fdfd, issue #307): level, charging and voltage, asked with the firmware's own RAW81 message, which its owner tested on the real keyboard. A keyboard on AJAZZ's stock firmware is asked the old way, as before.
 - ASUS ROG Raikiri II Xbox Wireless controller on its dongle (0b05:1c92, issue #565): level and charging, asked with ROG's battery query on the dongle's control channel, as tested with Armoury Crate side by side in another project. Not confirmed on hardware yet.
