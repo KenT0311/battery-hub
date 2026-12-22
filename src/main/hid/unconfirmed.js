@@ -81,6 +81,7 @@ const IDS = new Set([
   '258a:201d', // Glorious Series 2 PRO cable (#423, sinowealth.js)
   '1ea7:0064', // HS6209 receiver, B5 01 status (mouse-battery-tray, acer-popgo-companion)
   '1ea7:0066', // HS6209 receiver, B5 01 status (mouse-battery-tray, acer-popgo-companion)
+  '1ea7:0067', // HS6209 receiver, same collections as 32c2:0066 (#588)
   '1ea7:0169', // HS6209 receiver, B5 01 status (mouse-battery-tray, acer-popgo-companion)
   '32c2:0012', // HS6209 receiver, Havit MS65WB (#543), B5 01 status like 32c2:0018
   '32c2:0018', // HS6209 receiver, B5 01 status (mouse-battery-tray, acer-popgo-companion)

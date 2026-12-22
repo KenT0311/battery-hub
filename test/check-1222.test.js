@@ -47,3 +47,11 @@ test('MCHOSE G87 V2 1K receiver 3837:201b: 13 4A 01 and the 0A push on ff02:0002
   assert.deepEqual(compx.parseFrame(answer), { capacity: 95, charging: true });
   assert.ok(IDS.has('3837:201b'));
 });
+
+test('the 1ea7:0067 receiver is read as an HS6209 one, by its FFB5 collection (#588)', () => {
+  const device = (list) => ({ vendorId: 0x1ea7, productId: 0x0067, product: '2.4G Wireless', channels: list.map(([usagePage, usage], i) => ({ usagePage, usage, path: `p${i}` })) });
+  assert.equal(detectDriver(device([[1, 6], [1, 2], [0xffb5, 1], [0x0c, 1], [1, 0x80]])).id, 'hs6209');
+  // the same id on an unrelated nRF52 product, without that collection
+  assert.notEqual((detectDriver(device([[1, 2], [0xff00, 0x50]])) || {}).id, 'hs6209');
+  assert.ok(IDS.has('1ea7:0067'));
+});
