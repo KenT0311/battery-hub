@@ -32,6 +32,9 @@ const EXPLICIT = new Map([
   // CHERRY MX 3.0S Wireless (akko.js): dongle 00ea, cable 00e3
   ['046a:00ea', { key: 'family:CHERRY MX 3.0S Wireless', cable: false }],
   ['046a:00e3', { key: 'family:CHERRY MX 3.0S Wireless', cable: true }],
+  // CHERRY XTRFY 1K mouse receiver and the M64 Wireless on its cable (kysona.js)
+  ['046a:0330', { key: 'family:CHERRY XTRFY mice', cable: false }],
+  ['046a:0332', { key: 'family:CHERRY XTRFY mice', cable: true }],
   // ATK N9 PRO and N9 Ultra (atk-serial.js): dongle, cable
   ['373b:11cb', { key: 'family:ATK N9 PRO', cable: false }],
   ['373b:11ca', { key: 'family:ATK N9 PRO', cable: true }],

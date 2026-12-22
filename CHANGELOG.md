@@ -19,6 +19,8 @@ All notable changes to this project are documented here. Versions follow
 - Attack Shark G3 Pro on its 2.4G receiver (1d57:fa60) and its cable (1d57:212c): level and charging, tested on the real mouse. By serge-create (#582).
 - MCHOSE G87 V2 keyboard on its 1K 2.4G receiver (3837:201b, issue #591): level and charging, asked the way MCHOSE's own M HUB asks it. Not confirmed on hardware yet.
 - 2.4G mice on the receiver 1ea7:0067 (issue #588): level, asked the same way as the other HS6209 receivers, whose layout it shares. Not confirmed on hardware yet.
+- CHERRY XTRFY mice on their 1K receiver (046a:0330, issue #594), and the M64 Wireless on its cable (046a:0332): level and charging, asked the same way as the other mice on Compx receivers. Not confirmed on hardware yet.
+- Fantech KANATA WIRELESS WG9RD on its 2.4G receiver (b6a4:40a1, issue #593) and its cable (40a0), and the other mice YXT's own web driver supports: level and charging, asked the way that driver asks them. Not confirmed on hardware yet.
 
 ### Fixed
 - MCHOSE V9 PRO on its C-Media dongle (291d:385d, issue #43): newer headset firmware (0024) answers the battery request with a state byte of 0 on battery, which Battery Hub threw away, so the card said "not answering". An owner's test on real hardware got 55 65 28 00 at 40 %, as MCHOSE M HUB showed; that answer now counts as the level, on battery.

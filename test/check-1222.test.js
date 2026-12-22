@@ -55,3 +55,57 @@ test('the 1ea7:0067 receiver is read as an HS6209 one, by its FFB5 collection (#
   assert.notEqual((detectDriver(device([[1, 2], [0xff00, 0x50]])) || {}).id, 'hs6209');
   assert.ok(IDS.has('1ea7:0067'));
 });
+
+test('CHERRY XTRFY 1K receiver 046a:0330 is read with the Compx mouse frame (#594)', () => {
+  const { parseFrame } = require('../src/main/hid/drivers/kysona');
+  const { familyOf } = require('../src/main/hid/cable');
+  const channels = [[0xff05], [0xff03], [0x0c, 1], [1, 0x80], [0xff02, 2], [0xff04, 2], [1, 2], [1, 6]]
+    .map(([usagePage, usage], i) => ({ usagePage, usage, path: `p${i}` }));
+  assert.equal(detectDriver({ vendorId: 0x046a, productId: 0x0330, product: 'Cherry XTRFY 1K Mouse Receiver', channels }).id, 'kysona');
+  assert.equal(detectDriver({ vendorId: 0x046a, productId: 0x0332, product: 'CHERRY XTRFY M64', channels }).id, 'kysona');
+  assert.deepEqual(parseFrame(hex('0804000000025f000ff4000000000000e5')), { capacity: 95, charging: false, voltageMv: 4084 });
+  assert.equal(familyOf({ vendorId: 0x046a, productId: 0x0332 }, 'kysona').cable, true);
+  // CHERRY's other products keep their own drivers
+  assert.notEqual((detectDriver({ vendorId: 0x046a, productId: 0xa087, channels }) || {}).id, 'kysona');
+  assert.ok(IDS.has('046a:0330') && IDS.has('046a:0332'));
+});
+
+test('Fantech WG9RD b6a4:40a1 is asked as YXT\'s own web driver asks it: feature 6, 81, level and charging bit (#593)', async () => {
+  const { familyOf } = require('../src/main/hid/cable');
+  const channels = [[1, 2], [1, 6], [0x0c, 1], [1, 0x80], [0xff00, 1], [0xff01, 1]].map(([usagePage, usage], i) => ({ usagePage, usage, path: `p${i}` }));
+  const device = { vendorId: 0xb6a4, productId: 0x40a1, product: 'Fantech KANATA WIRELESS WG9RD 2.4GHz', channels };
+  const driver = detectDriver(device);
+  assert.equal(driver.id, 'tabled');
+  assert.equal(familyOf({ vendorId: 0xb6a4, productId: 0x40a0 }, 'tabled').cable, true);
+  assert.equal(familyOf({ vendorId: 0xb6a4, productId: 0x40a0 }, 'tabled').key, familyOf(device, 'tabled').key);
+  const saved = { ...session };
+  const sent = [];
+  let state = [1, 68, 2];
+  let echoes = 1;
+  Object.assign(session, {
+    acquire: async (path) => ({ path }),
+    sendFeatureReport: async (path, dev, data) => { sent.push({ path, data: [...data] }); },
+    getFeatureReport: async (path, dev, id, length) => {
+      if (length !== 41) throw new Error('could not get feature report'); // Windows takes only the exact size
+      const f = [...sent[sent.length - 1].data];
+      if (echoes-- > 0) return f; // our request, before the answer is there
+      f.splice(9, 3, ...state);
+      return f;
+    },
+  });
+  try {
+    assert.deepEqual(await driver.readBattery(device), { charging: false, capacity: 68 });
+    assert.equal(sent[0].path, 'p5');
+    assert.equal(sent[0].data.length, 41);
+    assert.deepEqual(sent[0].data.filter((b, i) => i !== 4).slice(0, 8), [6, 0, 0, 0x81, 0, 0, 0, 3]);
+    assert.notEqual(sent[0].data[4], sent[1].data[4]);
+    state = [1, 0x80 | 45, 2];
+    assert.deepEqual(await driver.readBattery(device), { charging: true, capacity: 45 });
+    state = [0, 0, 2];
+    await assert.rejects(driver.readBattery(device), /mouse is off/);
+  } finally {
+    Object.assign(session, saved);
+  }
+  assert.notEqual((detectDriver({ ...device, productId: 0x4101 }) || {}).id, 'tabled'); // a keyboard id, not read
+  assert.ok(IDS.has('b6a4:40a1'));
+});

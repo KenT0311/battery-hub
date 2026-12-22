@@ -678,6 +678,29 @@ function deluxRequest() {
   return pad([0x0c, 0x01, 0x20, 0x00, deluxSeq], 33);
 }
 
+// YXT mice (vendor b6a4), as YXT's own web driver reads them (device.yxt-tech.com, ReadConnStaBatLev, read
+// 2026-12-22; issue #593): feature report 6, 41 bytes with the id, on FF01/0001. Request: byte 3 = 81 (read
+// CONNSTA_BATLEV), 4 a sequence number, 8 = 3 (bytes wanted). Answer: 81 at 3, 0 at 5, 8 not 0, then 9 = the
+// mouse is linked, 10 = level with bit 7 for charging, 11 = the chip. MarcoVilera/peripheral-battery reads the
+// WG9RD the same way; wushuai0802/myfinder-device-battery checked 40c1 on hardware (75 %).
+let yxtSeq = 0;
+function yxtRequest() {
+  yxtSeq = (yxtSeq % 255) + 1;
+  return pad([0x06, 0x00, 0x00, 0x81, yxtSeq, 0x00, 0x00, 0x00, 0x03], 41);
+}
+function yxtBattery(f) {
+  if (f.length < 12 || f[0] !== 0x06 || f[3] !== 0x81 || f[5] !== 0x00 || f[8] === 0x00) return null;
+  if (!f[9] && !f[10] && !f[11]) return null; // our own request read back, no answer yet
+  if (!f[9]) return OFFLINE;
+  const capacity = f[10] & 0x7f;
+  return capacity < 1 || capacity > 100 ? null : { capacity, charging: (f[10] & 0x80) !== 0 };
+}
+const YXT_STEPS = [{ via: 'feature', request: yxtRequest, reportId: 0x06, length: 41, wait: 120, tries: 5, parse: yxtBattery }];
+// [cable, receiver]: the mice in that driver's list. Its keyboards (4100/4101) are left out.
+const YXT_MICE = [[0x40a0, 0x40a1, 'Fantech KANATA WIRELESS WG9RD'], [0x4000, 0x4001, 'YXT M100'], [0x4002, 0x4003, 'YXT M120'],
+  [0x4080, 0x4081, 'YXT M200'], [0x4090, 0x4091, 'YXT M210'], [0x40a2, 0x40a3, 'YXT M320'], [0x40b0, 0x40b1, 'YXT M400'],
+  [0x40c0, 0x40c1, 'YXT M450']];
+
 // ASUS ROG and TUF mice in G-Helper's lists (AsusMouse.cs, Models/*.cs) with a percent-level battery,
 // read like the Gladius III AimPoint: 12 07 on interface N, page 0xFF01 when Windows shows it, else
 // the interface's collection. Some take a 64-byte report (+ in G-Helper). [wireless, cable, name, iface, 64-byte cable]
@@ -2635,6 +2658,11 @@ const DEVICES = [
       },
     }],
   })),
+  ...YXT_MICE.flatMap(([cable, receiver, family]) => [[receiver, false], [cable, true]].map(([id, wired]) => ({
+    name: wired ? `${family} (cable)` : family, family, kind: 'mouse', ...(wired ? { wired: true } : {}), vendorId: 0xb6a4, productIds: [id],
+    // asked a second time when nothing came: the 40c1 only answers after a first read of the report
+    channel: { usagePage: 0xff01, usage: 0x01 }, steps: YXT_STEPS, fallbackSteps: YXT_STEPS,
+  }))),
   {
     // Delux M800 Pro / Kmart wireless mouse receiver and cable (fuyue521 misc_mice.cpp; OpenMouse's kmart,
     // confirmed on 5b2f): feature report 0C 01 20 00 <sequence> (the sequence must change), level at 18,
