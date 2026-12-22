@@ -111,7 +111,6 @@ const IDS = new Set([
   '3554:f5f7', // Scyrox S-center mice (#506, Scyrox's S-center: level from the voltage)
   '3554:f515', // Scyrox S-center mice (#506, Scyrox's S-center: level from the voltage)
   '3554:f5f6', // Scyrox S-center mice (#506, Scyrox's S-center: level from the voltage)
-  '41e4:1001', // MCHOSE G7 Max (#511, MCHOSE's G7 MAX driver: feature report 3, 03 22 50 00 02 4F 81)
   '41e4:1003', // MCHOSE G7 Max (#511, MCHOSE's G7 MAX driver: feature report 3, 03 22 50 00 02 4F 81)
   '41e4:1204', // MCHOSE G7 Max (#511, MCHOSE's G7 MAX driver: feature report 3, 03 22 50 00 02 4F 81)
   '093a:822a', // Glorious Model O 2 Wireless cable (#502, Glorious CORE 2.1.24: listens for 06 FB <level> <charging>)
