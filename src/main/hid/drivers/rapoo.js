@@ -19,7 +19,7 @@ const VENDOR = 0x24ae;
 // Rapoo's Telink mice (the MT760 family) push a different frame on the same channel, report 0xBB:
 //   BB B0 <mode> <cpi> <cpi> <valid> <percent> ...
 // Rapoo's AHUB web driver (Telink8273_Mouse, as X-Battery quotes it) only listens for it: byte 5 = 1 means
-// byte 6 is the level, 0 that it isn't. MyFinder captured BB B0 01 40 06 01 58 (88 %) from an MT760
+// byte 6 is the level (2: while charging), 0 that it isn't. MyFinder captured BB B0 01 40 06 01 58 (88 %) from an MT760
 // receiver (1870); the MT760PRO NearLink receiver 186a (issue #413) sent BB B0 02 00 00 01 31 01 at 49 %
 // (owner: 50 %). The first VT9 PRO 4K's receiver 1205 (issue #466) sends it every few seconds:
 // BB B0 51 00 19 01 63 at the owner's 99 %, and nothing at all while the mouse lies still (its first scan was
@@ -50,6 +50,12 @@ const REPOKE_MS = 1000;
 const STATUS_ON_CONTROL = new Set([0x187b]);
 const statusChannel = (d) => d.channels.find((c) => c.usagePage === 0xff00 && c.usage === 0x02)
   || (STATUS_ON_CONTROL.has(d.productId) ? d.channels.find((c) => c.usagePage === 0xff00 && c.usage === 0x0e) : undefined);
+// A receiver can list ff00:0002 twice, and the mouse may report on either one (HaloBattery, on a 185a), so
+// all of them are heard. That may be why the VT9 PRO 4K's receiver (issue #466) stays silent on some PCs.
+const statusChannels = (d) => {
+  const listed = d.channels.filter((c) => c.usagePage === 0xff00 && c.usage === 0x02);
+  return listed.length ? listed : [statusChannel(d)].filter(Boolean);
+};
 const commandChannel = (d) => d.channels.find((c) => c.usagePage === 0xff00 && c.usage === 0x0e);
 
 function matches(d) {
@@ -57,11 +63,15 @@ function matches(d) {
 }
 
 function parseStatus(f) {
-  if (f.length >= 7 && f[0] === 0xbb && f[1] === 0xb0) return f[5] === 1 && f[6] >= 1 && f[6] <= 100 ? { capacity: f[6] } : null;
+  if (f.length >= 7 && f[0] === 0xbb && f[1] === 0xb0) {
+    // 2 = charging (BB B0 71 84 03 02 5F from a VT1 Pro Max on its cable); then the level can be 7F, unknown
+    if ((f[5] !== 1 && f[5] !== 2) || f[6] < 1 || f[6] > 100) return null;
+    return f[5] === 2 ? { capacity: f[6], charging: true } : { capacity: f[6] };
+  }
   if (f.length >= 9 && f[0] === 0xbd) return (f[7] === 1 || f[7] === 2) && f[8] >= 1 && f[8] <= 100 ? { capacity: f[8], charging: f[7] === 2 } : null;
   if (f.length < 9 || f[0] !== 0x07) return null;
-  const link = f[1] & 0xf0;
-  if (link !== 0x10 && link !== 0x20) return null;
+  if ((f[1] & 0xf0) > 0x20 || (f[1] & 0x0f) > 2) return null; // low nibble: 0 receiver, 1 Bluetooth, 2 cable
+  if (f.length === 19 && (f[1] & 0x0f) === 0 && !(f[18] & 0x80)) return null; // the receiver says no mouse is linked
   if (f[8] < 2 || f[8] > 100) return null; // reads 0 or 1 for a moment after plugging in
   return { capacity: f[8], charging: !!(f[7] & 0x02) };
 }
@@ -134,11 +144,16 @@ async function readBattery(d) {
   const started = Date.now();
   const status = statusChannel(d);
   if (!status) throw new Error('no status channel');
-  const dev = await session.acquire(status.path);
+  const heard = [{ path: status.path, dev: await session.acquire(status.path) }];
+  for (const c of statusChannels(d)) {
+    if (c.path === status.path) continue;
+    try { heard.push({ path: c.path, dev: await session.acquire(c.path) }); } catch { /* the first one is enough */ }
+  }
   // The mouse also reports on its own, so the newest report waiting is a reading too. A mouse that can be
   // asked is asked first: only the answer carries the charging state, and a pushed BB frame waiting in the
   // queue could be old (issue #413: a wrong level while it charged from the PC, where A HUB said charging).
-  const queued = (await session.readQueued(status.path, dev)).map(parseStatus).filter(Boolean);
+  const queued = [];
+  for (const { path: p, dev } of heard) queued.push(...(await session.readQueued(p, dev)).map(parseStatus).filter(Boolean));
   const request = ASK.get(d.productId);
   if (request && process.platform === 'win32') {
     try { const answer = await ask(d, request); if (answer) return answer; } catch { /* not taken: use the frames */ }
@@ -154,8 +169,10 @@ async function readBattery(d) {
       await session.write(command.path, out, UNLOCK);
       nextPoke = Date.now() + REPOKE_MS;
     }
-    const reading = parseStatus(await session.read(status.path, dev, 100));
-    if (reading) return reading;
+    for (const { path: p, dev } of heard) {
+      const reading = parseStatus(await session.read(p, dev, Math.round(100 / heard.length)));
+      if (reading) return reading;
+    }
   }
   // The MT760PRO (186a) sends its level only now and then (issue #413: one frame while it was switched off
   // and on during a scan, nothing for minutes on the card). Rapoo's web driver only listens; A HUB Office's
