@@ -12,6 +12,7 @@
 //                         refuses the write ("Cannot write"): for a vendor whose own app takes the id
 //                         from the collection's report descriptor, which the scans don't show. The id
 //                         Windows took is tried first next time.
+//   optional: true        the step may stay unanswered or be refused: what the other steps read still counts
 // An entry's fallbackSteps run when its steps got no answer at all: a second framing for a device
 // whose sources disagree. With fallbackOnRefusal they also run when Windows refuses the request
 // ("Cannot write"), e.g. a report id the collection doesn't have.
@@ -126,7 +127,13 @@ async function runStep(channel, step, productId, reading) {
 async function runSteps(channel, entry, steps, productId) {
   const reading = { charging: null };
   for (const step of steps) {
-    const part = await runStep(channel, step, productId, reading);
+    let part;
+    try {
+      part = await runStep(channel, step, productId, reading);
+    } catch (e) {
+      if (!step.optional) throw e;
+      part = {};
+    }
     if (part.offline) throw new Error(`${entry.kind} is off`);
     Object.assign(reading, part);
   }
