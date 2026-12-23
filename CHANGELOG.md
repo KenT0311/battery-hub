@@ -6,6 +6,9 @@ All notable changes to this project are documented here. Versions follow
 
 ## [Unreleased]
 
+### Fixed
+- A headset or mouse that is asleep or off could show 0 % and put a drop to zero in its history (HyperX Cloud III Wireless, issue #601): some receivers answer for a sleeping device with zeros. A 0 % straight after a clearly higher level now counts as asleep or off, for every device, and false zeros already saved leave the chart with the next reading.
+
 ## [2.1.3] - 2026-12-22
 
 ### Added
