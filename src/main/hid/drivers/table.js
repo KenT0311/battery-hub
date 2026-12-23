@@ -1998,12 +1998,13 @@ const DEVICES = [
     // Not confirmed on hardware for 0536.
     name: 'Razer BlackShark V2 Pro (2020), Nari, Barracuda X (2021)', kind: 'headset', vendorId: 0x1532, productIds: [0x0528, 0x051c, 0x0536],
     channel: { usagePage: 0xff00, usage: 0x01 },
-    steps: [avneraStep([0xff, 0x0a, 0x00, 0xfd, 0x04, 0x12, 0xf1, 0x02, 0x05], (f) => {
+    steps: [avneraStep([0xff, 0x0a, 0x00, 0xfd, 0x04, 0x12, 0xf1, 0x02, 0x05], (f, productId) => {
       if (f.length < 14 || f[0] !== 0xff || f[1] !== 0x0f || f[3] !== 0xfe) return null;
       const mv = (f[12] << 8) | f[13];
       if (mv === 0) return OFFLINE;
-      if (f[11] === 0x06) return { capacity: 100, charging: false, voltageMv: mv };
-      return { capacity: fromVoltage(mv, LI_ION), charging: f[11] === 0x09, voltageMv: mv };
+      const nari = productId === 0x051c;
+      if (f[11] === 0x06 || (nari && f[9] === 0x06)) return { capacity: 100, charging: false, voltageMv: mv };
+      return { capacity: fromVoltage(mv, LI_ION), charging: f[11] === 0x09 || (nari && f[9] === 0x05), voltageMv: mv };
     }, { wait: 100 })],
   },
   {
@@ -2019,9 +2020,9 @@ const DEVICES = [
       if (f.length < 15 || f[0] !== 0xff || f[1] !== 0x0f || f[3] !== 0xfe) return null;
       const mv = (f[12] << 8) | f[13];
       if (mv === 0) return OFFLINE;
-      if (f[11] === 0x06) return { capacity: 100, charging: false, voltageMv: mv };
+      if (f[11] === 0x06 || f[9] === 0x06) return { capacity: 100, charging: false, voltageMv: mv };
       const capacity = f[14] >= 1 && f[14] <= 100 ? f[14] : fromVoltage(mv, LI_ION);
-      return { capacity, charging: f[11] === 0x09, voltageMv: mv };
+      return { capacity, charging: f[11] === 0x09 || f[9] === 0x05, voltageMv: mv };
     }, { wait: 100 })],
   },
   {
