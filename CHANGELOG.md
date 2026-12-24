@@ -6,7 +6,7 @@ All notable changes to this project are documented here. Versions follow
 
 ## [Unreleased]
 
-## [2.1.4] - unreleased
+## [2.1.4] - 2026-12-24
 
 ### Fixed
 - A mouse whose receiver has two identical channels could stay on "waiting" for good, although Set up saw its level (Rapoo VT9 PRO 4K, issue #466): both channels are heard now, also for devices added with Set up. Not confirmed on hardware yet.
