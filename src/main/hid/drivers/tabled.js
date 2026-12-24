@@ -134,6 +134,8 @@ async function runSteps(channel, entry, steps, productId) {
       if (!step.optional) throw e;
       part = {};
     }
+    // an "off" from an optional question doesn't undo a level already read
+    if (part.offline && step.optional && typeof reading.capacity === 'number') continue;
     if (part.offline) throw new Error(`${entry.kind} is off`);
     Object.assign(reading, part);
   }
